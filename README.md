@@ -1,6 +1,4 @@
-# AuraGenome-V
-
-**TrackPilot: choosing which foundation-model tracks to rely on for a cell type, from a handful of measured variants.**
+*TrackPilot: choosing which foundation-model tracks to rely on for a cell type, from a handful of measured variants.**
 
 > The paper (`paper/main.tex`, `paper/main.pdf`) is the current statement of methods, results and their limits. The
 > notes below are the project log in the order the work was done; some early wording is broader than the final
