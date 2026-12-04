@@ -1,28 +1,41 @@
-name: pilot pipeline
+name: tests
 
 on:
   push:
   pull_request:
 
 jobs:
-  pipeline:
+  test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: Install
-        run: pip install -r requirements.txt
-      - name: Download and check ground truth
+        run: |
+          pip install -r requirements.txt
+          pip install -e ".[test]"
+      - name: Unit tests (package)
+        run: pytest -q
+      - name: Command-line example
+        working-directory: examples
+        run: |
+          trackpilot suggest example_predictions.tsv.gz -k 8 -o panel.tsv
+          python -c "import pandas as pd; p = pd.read_csv('panel.tsv', sep='\t'); m = pd.read_csv('example_measurements.tsv', sep='\t'); m[m.variant_id.isin(p.variant_id)].to_csv('measured.tsv', sep='\t', index=False)"
+          trackpilot predict example_predictions.tsv.gz measured.tsv -o predictions.tsv --report report.html
+      - name: Download and check ground truth (Kircher et al. 2019)
         run: python pilot/scripts/download_data.py pilot
       - name: Build variant table
         run: python pilot/scripts/build_variant_table.py pilot
-      - name: AlphaGenome plan (no API call)
+      - name: AlphaGenome scoring plan (no API call)
         run: python pilot/scripts/alphagenome_score.py pilot --dry-run
-      - name: Signal pipeline on simulated predictions
-        run: python pilot/scripts/compute_signals.py pilot --simulate
-      - name: Syntax check (GPU script)
-        run: python -m py_compile pilot/scripts/borzoi_score.py
-      - name: Syntax check (A1 analysis scripts)
-        run: python -m py_compile pilot/scripts/proxy_select.py pilot/scripts/prereg_test.py pilot/scripts/a1_report.py
+      - name: Supplementary tables regenerate from the tracked results
+        run: |
+          python paper/make_supplement.py
+          git diff --exit-code paper/supp_tables.tex
+      - name: Syntax check (analysis scripts)
+        run: python -m py_compile pilot/scripts/*.py paper/*.py

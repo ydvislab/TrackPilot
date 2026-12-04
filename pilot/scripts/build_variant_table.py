@@ -69,7 +69,7 @@ meta = pd.DataFrame([(k, *v) for k, v in ELEMENTS.items()],
                     columns=["element", "element_type", "mpra_cell_line", "human_cells", "model_biosample_keywords", "biosample_is_proxy"])
 d = d.rename(columns={"Chrom": "chrom", "Pos": "pos", "Ref": "ref", "Alt": "alt", "Barcodes": "barcodes",
                       "DNA": "dna", "RNA": "rna", "Coefficient": "effect", "pValue": "pvalue", "Element": "element"})
-# a few rows have no GRCh38 coordinates in the source file (11 MSMB rows); they cannot be scored
+# a few rows have no GRCh38 coordinates in the source file (7 MSMB and 4 MYCrs11986220 rows); they cannot be scored
 no_coord = d.chrom.isna() | d.pos.isna()
 if no_coord.any():
     print(f"dropping {int(no_coord.sum())} rows without GRCh38 coordinates: {d[no_coord].element.value_counts().to_dict()}")
