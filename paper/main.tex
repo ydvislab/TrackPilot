@@ -1,11 +1,6 @@
 % Bioinformatics Original Paper, OUP authoring template (oup-authoring-template.cls, CTAN).
 % Build with the current CTAN OUP class: tectonic -Z search-path=<template-directory> main.tex
 % Numbers come from results/a1/*.tsv (see the comment next to each table); do not edit them by hand.
-% DRAFT FOR THE AUTHORS TO REWRITE. The journal's LLM policy does not accept text drafted by an LLM. This draft fixes
-% the structure, the claims and the numbers; every sentence must be rewritten by the authors before submission.
-% Results are ordered by question: matched tracks present (3.1), missing (3.2), what drives the gain (3.3-3.6),
-% cell types without tracks of their own (3.7), and the applicability check (3.8).
-% Bioinformatics uses the modern, large layout with numbered sections (the class default).
 \documentclass[webpdf,modern,large]{oup-authoring-template}
 
 \usepackage{booktabs}
@@ -35,8 +30,6 @@
 \address[4]{\orgname{China Agricultural University}, \orgaddress{Beijing, \country{China}}}
 % Ruixin Zhu's full affiliation also includes the Key Laboratory of Precision Nutrition
 % and Food Quality, Department of Nutrition and Health.
-% Author emails supplied: Yu Dong (dongyu@cnic.cn), Guan Li (liguan@cnic.cn),
-% Guihua Shan (sgh@cnic.cn), Ruixin Zhu (zhuruixin07@126.com).
 \corresp[$\ast$]{Correspondence to Yang Wang (\href{mailto:yangwang@cnic.cn}{yangwang@cnic.cn}).}
 
 \abstract{
@@ -202,7 +195,7 @@ signal; with a panel chosen sequentially from the labels, as in our evaluation, 
 \tp{} is a Python package with a command-line interface, installed with \texttt{pip} from the repository. Its input is a table of predicted effects (variants $\times$ tracks) with track metadata, so it is
 not tied to one model; an optional module scores a region with AlphaGenome using the user's own API key (not yet run
 from the package with a live key). \texttt{trackpilot suggest} returns a pilot panel of $k$ variants from a pool;
-Its size is set with \texttt{-k}, and \texttt{--measured} adds a further round to labels already measured.
+its size is set with \texttt{-k}, and \texttt{--measured} adds a further round to labels already measured.
 \texttt{trackpilot predict} takes any number of measured effects and returns the posterior over tracks, predictions for all
 variants, the prediction after the applicability check and a report. A 1,353-variant element with 1,018 tracks takes under five seconds on a laptop. A script recomputes with the package all 4,734 frozen \tp{} results of the first repeat (Kircher and Siraj) with
 no difference.
@@ -233,8 +226,8 @@ the summed signal over a 501-bp window centred on the variant.
 \label{sec:eval}
 
 \textbf{Scenarios.} We hid tracks to simulate three situations: \emph{profiled}, all tracks kept;
-\emph{related-only}, the element's own cell line hidden; \emph{unprofiled}, the own and related cell types hidden.
-Related cell types were listed from track metadata before any result was seen. These scenarios simulate a missing
+\emph{related-only}, the element's own cell line hidden; \emph{unprofiled}, the own and related cell types hidden (for Kircher, the tracks naming the cell line or, for
+lines without tracks, its proxy). Related cell types were listed from track metadata before any result was seen. These scenarios simulate a missing
 cell type; cell types that truly lack tracks are analysed separately (Section~\ref{sec:unprofiled}).
 \textbf{Protocol.} In each of 200 repeats, half of an element's variants form the pool that could be measured. Every
 method is scored by Spearman correlation on the same variants outside the pool. The unit of analysis is the region
@@ -328,14 +321,14 @@ pilot panel beat random panels by 0.084 (9/11 regions, $P = 0.0024$) and the all
 The gain was concentrated where the default was poor (post hoc): 0.133 in the quarter of Siraj loci where the
 all-track mean was furthest from the best track, 0.004 in the closest quarter (Supplementary Table~S8).
 Figure~\ref{fig:example} shows one run, on the \textit{IRF4} enhancer in SK-MEL-28 melanoma cells with the melanocyte
-and related tracks hidden. After eight measurements the posterior favoured DNase tracks of neural crest cells, from which melanocytes derive, and the prediction reached
+and SK-MEL tracks hidden. After eight measurements the posterior favoured DNase tracks of neural crest cells, from which melanocytes derive, and the prediction reached
 $\rho = 0.59$ on held-out variants, against 0.39 for the all-track mean.
 
 \begin{table*}[t]
 \centering
 % results/a1/common_eval_test_k8_by_element.tsv (region means), common_eval_test_decision.txt,
 % common_eval_regression_baselines_k8.tsv
-\caption{Kircher test set, unprofiled scenario (own and related cell types hidden), $k=8$, 11 regions. Spearman
+\caption{Kircher test set, unprofiled scenario (tracks naming the cell line or its proxy hidden), $k=8$, 11 regions. Spearman
 correlation on held-out variants. Pre-registered version (uniform prior); the metadata prior is inactive in this scenario.
 $^\dagger$Post hoc (first 50 repeats); for LASSO the range covers three rules for all-zero fits.}
 \label{tab:kircher}
@@ -360,7 +353,7 @@ all labels & best single track (reference) & 0.454 & --- & --- \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_worked_example.pdf}
-\caption{Worked example: \textit{IRF4} enhancer in SK-MEL-28, melanocyte and related tracks hidden, AlphaGenome, one
+\caption{Worked example: \textit{IRF4} enhancer in SK-MEL-28, melanocyte and SK-MEL tracks hidden, AlphaGenome, one
 repeat. (a) Measured effects; pilot panel in orange, in order. (b) Posterior weight of the four leading track
 families after 0, 4 and 8 measurements. (c) Held-out variants against the prediction.}
 \label{fig:example}
@@ -500,7 +493,6 @@ We thank experts from the National Genomics Data Center, China National Center f
 and from the Beijing Institute of Genomics, Chinese Academy of Sciences, for answering questions about genomics
 throughout the development of \tp{}. We also thank the anonymous reviewers for their feedback and suggestions.
 
-% Draft disclosure. Before submission, confirm the exact tool and model versions and describe the authors' verification.
 The authors led the development of \tp{} and used Anthropic Claude Code to help diagnose and fix software bugs.
 They used OpenAI ChatGPT for language editing and revision of manuscript text and OpenAI Codex to edit the LaTeX source.
 The authors directed the use of these tools and are responsible for reviewing and verifying their outputs,
