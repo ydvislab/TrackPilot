@@ -1,68 +1,61 @@
 % Bioinformatics Original Paper, OUP authoring template (oup-authoring-template.cls, CTAN).
-% Build: cd paper && tectonic main.tex
+% Build with the current CTAN OUP class: tectonic -Z search-path=<template-directory> main.tex
 % Numbers come from results/a1/*.tsv (see the comment next to each table); do not edit them by hand.
 % DRAFT FOR THE AUTHORS TO REWRITE. The journal's LLM policy does not accept text drafted by an LLM. This draft fixes
 % the structure, the claims and the numbers; every sentence must be rewritten by the authors before submission.
 % Results are ordered by question: matched tracks present (3.1), missing (3.2), what drives the gain (3.3-3.6),
-% cell types without tracks of their own (3.7), and the applicability check (3.8). Items marked TODO are pending.
-\documentclass[webpdf,contemporary,large]{oup-authoring-template}
+% cell types without tracks of their own (3.7), and the applicability check (3.8).
+% Bioinformatics uses the modern, large layout with numbered sections (the class default).
+\documentclass[webpdf,modern,large]{oup-authoring-template}
 
 \usepackage{booktabs}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\tp}{TrackPilot}
+\providecommand{\societylogo}{}
 
 \journaltitle{Bioinformatics}
-\DOI{DOI HERE}
 \copyrightyear{2026}
 \pubyear{2026}
-\access{Advance Access Publication Date: Day Month Year}
 \appnotes{Original Paper}
 
 \begin{document}
 
-\title[TrackPilot]{TrackPilot: choosing which genomic foundation-model tracks to trust for a cell type from a few
-measured variants}
+\title[TrackPilot]{TrackPilot: adapting genomic foundation model predictions with targeted variant measurements}
 
-\author[1,$\ast$]{\todo{First Author}}
-\author[1]{\todo{Co-author}}
-\authormark{\todo{Author} et al.}
-\address[1]{\orgdiv{\todo{Department}}, \orgname{\todo{Institution}}, \orgaddress{\country{\todo{Country}}}}
-\corresp[$\ast$]{Corresponding author. \todo{email}}
-
-\received{Date}{0}{Year}
-\revised{Date}{0}{Year}
-\accepted{Date}{0}{Year}
+\author[1]{Yu Dong}
+\author[1,2]{Yuetong Han}
+\author[1,2]{Guan Li}
+\author[1,2,$\ast$]{Yang Wang}
+\author[1,2,3]{Guihua Shan}
+\author[4]{Ruixin Zhu}
+\address[1]{\orgname{Computer Network Information Center}, \orgaddress{Beijing, \country{China}}}
+\address[2]{\orgname{University of Chinese Academy of Sciences}, \orgaddress{Beijing, \country{China}}}
+\address[3]{\orgname{Hangzhou Institute for Advanced Study, UCAS}, \orgaddress{Hangzhou, \country{China}}}
+\address[4]{\orgname{China Agricultural University}, \orgaddress{Beijing, \country{China}}}
+% Ruixin Zhu's full affiliation also includes the Key Laboratory of Precision Nutrition
+% and Food Quality, Department of Nutrition and Health.
+% Author emails supplied: Yu Dong (dongyu@cnic.cn), Guan Li (liguan@cnic.cn),
+% Guihua Shan (sgh@cnic.cn), Ruixin Zhu (zhuruixin07@126.com).
+\corresp[$\ast$]{Correspondence to Yang Wang (\href{mailto:yangwang@cnic.cn}{yangwang@cnic.cn}).}
 
 \abstract{
-\textbf{Motivation:} Sequence-to-function models such as AlphaGenome predict the effect of a variant on about a
-thousand cell-type-specific tracks. A laboratory studying one cell type must decide which of these predictions to
-use. Matching tracks by cell-type name is unreliable, and many cell types are not profiled at all. Laboratories often
-measure a few variants before a larger study, but there is no principled way to choose those variants or to turn a
-handful of measurements into a choice among a thousand correlated tracks.\\
-\textbf{Results:} We present \tp{}. It treats each track as a hypothesis that the assay is an unknown linear
-function of the track's predictions, integrates the calibration out in closed form, and starts from the tracks whose
-metadata match the cell type. It proposes a pilot panel of variants on which the plausible tracks disagree, and
-returns a posterior-weighted prediction for every unmeasured variant. We evaluated it in pre-registered tests on three
-mutagenesis reporter assays. On 125 loci, eight pilot measurements were non-inferior to the matched tracks
-(mean $+0.010$ in Spearman correlation) and, with these tracks hidden, improved on the all-track mean by 0.047
-($P = 3\times10^{-12}$); eight random measurements made the same inference worse than not measuring. The gain had
-first appeared in a pre-registered test of an earlier version on a second dataset. The Siraj results also held with a
-second model, Enformer, and with checkpoints not trained on these loci; Enformer also reproduced the earlier gain. In cell
-types without tracks of their own the gains were not consistent: pilot panels still beat random ones, but eight
-measurements did not beat the all-track mean in mouse cell lines, and in induced neurons the tracks barely predicted
-the assay.
-A permutation check on the same measurements then falls back to the label-free default and recovers part of the
-loss.\\
-\textbf{Availability and implementation:} \tp{} is a Python package and command-line tool (MIT licence) at
-\url{https://github.com/ydvislab/AuraGenome-V} \todo{final repository, PyPI name, Zenodo DOI of the submitted version}.
-Pre-registrations and all derived results are in the same repository.\\
-\textbf{Contact:} \todo{email}\\
+\textbf{Motivation:} Genomic foundation models predict variant effects across many assay and cell-type tracks.
+With a limited measurement budget, researchers must decide which variants to test and which predictions to trust.\\
+\textbf{Results:} \tp{} selects variants where tracks disagree within a user-defined budget.
+It uses measured effects to calibrate and average track predictions for unmeasured variants,
+with the matched-track mean as a prior anchor when available.
+In a pre-registered benchmark of 125 loci using AlphaGenome, eight measurements per locus met the
+non-inferiority criterion against the matched-track mean.
+With matched and related tracks hidden, Spearman correlation improved by 0.047 over the all-track mean.
+With Enformer, \tp{} achieved a similar gain on a 40-locus subset. In induced neurons, adaptation reduced ranking accuracy.\\
+\textbf{Availability and implementation:} \tp{} is an MIT-licensed Python package and command-line tool available on
+\href{https://github.com/ydvislab/TrackPilot}{GitHub}.\\
+\textbf{Contact:} \href{mailto:yangwang@cnic.cn}{yangwang@cnic.cn}\\
 \textbf{Supplementary information:} Supplementary data are available at \textit{Bioinformatics} online.}
 
-\keywords{variant effect prediction, genomic foundation models, active model selection, Bayesian experimental design,
-massively parallel reporter assays}
+\keywords{Genomic foundation models, Regulatory variant prioritization, Bayesian experimental design,
+Bayesian model averaging, Massively parallel reporter assays}
 
 \maketitle
 
@@ -74,7 +67,8 @@ Deep sequence-to-function models predict the regulatory consequences of non-codi
 of genome tracks for hundreds of human cell types and tissues and can score any single-nucleotide variant on all of
 them \citep{avsec2026alphagenome}. On saturation mutagenesis benchmarks such as the CAGI5 regulatory challenge
 \citep{kircher2019saturation,shigaki2019cagi5} it is among the best available predictors. Its output, however, is not
-one prediction per variant but about a thousand, one per track.
+one prediction per variant but about a thousand, one per track. Tools such as AuraGenome support interactive
+visualization of multiple genomic tracks in a shared view \citep{zhang2025auragenome}.
 
 A laboratory that studies variants in a particular cell type therefore has to choose which tracks to use. The usual
 choice is the tracks whose biosample name matches the cell line. We found this unreliable. Across the 1,018 CAGE,
@@ -502,26 +496,27 @@ close to the cell type carries the assay's signal; for cell types far from every
 a two-command step, with a fallback to the default when the measurements fit no track better than shuffled labels.
 
 \section*{Acknowledgements}
-\todo{acknowledgements}
-\todo{AI-use declaration (journal LLM policy); the authors must rewrite the text.}
+% Draft disclosure. Before submission, confirm the exact tool and model versions and describe the authors' verification.
+The authors used Anthropic Claude to assist with analysis code, working manuscript drafts and translation.
+They used OpenAI Codex to review the manuscript and analyses and to edit the LaTeX source.
+The authors directed this work and are responsible for verifying the code and reported results and approving the final manuscript.
 
-\section*{Author contributions}
-\todo{CRediT roles for each author}
+% \section*{Author contributions}
 
-\section*{Funding}
-\todo{funding}
+% \section*{Funding}
 
 \section*{Conflict of interest}
 None declared.
 
 \section*{Data availability}
-Kircher et al. data are in GEO (GSE126550) \citep{kircher2019saturation}; we used the authors' effect
-estimates at \url{https://github.com/kircherlab/MPRA_SaturationMutagenesis}. Siraj et al. saturation mutagenesis data are available from Zenodo under CC-BY-NC
-\citep{siraj2025data}; they are not redistributed. The neuron MPRA data are ENCODE experiment ENCSR548AQS (files
-ENCFF958ZLG and ENCFF752NFF, CC BY 4.0) \citep{kosicki2025mpra}. Predictions can be regenerated with the scripts in the repository. Pre-registrations, code and all derived tables are at
-\url{https://github.com/ydvislab/AuraGenome-V}.
+Kircher et al. deposited their data in GEO (GSE126550) \citep{kircher2019saturation}. We used the effect estimates from the
+\href{https://github.com/kircherlab/MPRA_SaturationMutagenesis}{Kircher lab repository}. The Siraj et al. saturation
+mutagenesis data are available from Zenodo under CC-BY-NC \citep{siraj2025data} and are not redistributed with TrackPilot.
+The neuron MPRA data are available from ENCODE (ENCSR548AQS, files ENCFF958ZLG and ENCFF752NFF, CC BY 4.0)
+\citep{kosicki2025mpra}. Pre-registrations, code for regenerating predictions, and derived tables are available on
+\href{https://github.com/ydvislab/TrackPilot}{GitHub}.
 
-\bibliographystyle{plainnat}
+\bibliographystyle{abbrvnat}
 \bibliography{refs}
 
 \end{document}
