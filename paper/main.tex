@@ -320,10 +320,11 @@ pre-registered harm threshold ($-0.05$).}
 
 With the element's own and related cell types hidden, the label-free alternative is the mean of all tracks. On Siraj,
 eight measurements improved on it by 0.047 (0.391 to 0.438; $P = 3\times10^{-12}$; P3). With related-cell tracks only,
-sixteen measurements improved on their mean by 0.040 (0.412 to 0.452; $P = 3\times10^{-19}$; P4). The Kircher test, with different elements, cell lines and assay design, agreed: eight
-pilot measurements raised the mean Spearman correlation from 0.296 (all-track mean) to 0.370, while eight random
-measurements gave 0.286 (Table~\ref{tab:kircher}; Supplementary Fig.~S1). Both pre-registered hypotheses held: the
-pilot panel beat random panels by 0.084 (9/11 regions, $P = 0.0024$) and the all-track mean by 0.074 (8/11 regions).
+sixteen measurements improved on their mean by 0.040 (0.412 to 0.452; $P = 3\times10^{-19}$; P4). On the Kircher
+test, with different elements, cell lines and assay design, \tp{} reached a mean Spearman correlation of 0.370 with
+eight measurements (Table~\ref{tab:kircher}; Supplementary Fig.~S1). Both pre-registered hypotheses held. With the
+same posterior-weighted predictor, \tp{} selection beat random selection by 0.084 (0.286 for random selection,
+9/11 regions, $P = 0.0024$). \tp{} beat the all-track mean (0.296) by 0.074 (8/11 regions).
 
 The gain was concentrated where the default was poor (post hoc): 0.133 in the quarter of Siraj loci where the
 all-track mean was furthest from the best track, 0.004 in the closest quarter (Supplementary Table~S8).
@@ -334,26 +335,33 @@ $\rho = 0.59$ on held-out variants, against 0.39 for the all-track mean.
 \begin{table*}[t]
 \centering
 % results/a1/common_eval_test_k8_by_element.tsv (region means), common_eval_test_decision.txt,
-% common_eval_regression_baselines_k8.tsv
-\caption{Kircher test set, unprofiled scenario (own and related cell types hidden), $k=8$, 11 regions. Spearman
-correlation on held-out variants. Pre-registered version (uniform prior); the metadata prior is inactive in this scenario.
-$^\dagger$Post hoc (first 50 repeats); for LASSO the range covers three rules for all-zero fits.}
+% common_eval_regression_baselines_by_region.tsv, common_eval_regression_baselines_k8.tsv
+\caption{Kircher test set, unprofiled scenario (own and related cell types hidden), $k=8$, 11 regions. The bold row
+shows TrackPilot's variant selection and posterior-weighted prediction with a uniform prior. The TrackPilot panel
+is reused in the LASSO and ridge rows. Mean Spearman correlations on held-out variants are averaged across regions.
+$\Delta\rho$ is the mean paired difference (TrackPilot minus comparator), with one-sided Wilcoxon signed-rank tests
+across regions. A hyphen marks comparisons that do not apply. \textsuperscript{\textdagger}Post hoc regression
+comparisons use the first 50 of 200 repeats for both methods. LASSO ranges reflect three rules for handling all-zero
+fits. \textsuperscript{\textdaggerdbl}Post hoc $P$ value. The pre-registered criterion used the mean gain and number
+of improved regions.}
 \label{tab:kircher}
-\begin{tabular}{llccc}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr@{}}
 \toprule
-Panel & Prediction & Mean $\rho$ & \tp{} $-$ this row & Regions $>0$, one-sided $P$ \\
+Measured panel & Predictor & Mean $\rho$ & $\Delta\rho$ & Regions with gain & One-sided $P$ \\
 \midrule
-pilot (\tp{}) & track posterior & 0.370 & --- & --- \\
-random & track posterior & 0.286 & $+0.084$ & 9/11, 0.0024 \\
-largest predicted effect & track posterior & 0.338 & $+0.031$ & --, 0.18 \\
-none & all-track mean & 0.296 & $+0.074$ & 8/11, -- \\
-random & LASSO$^\dagger$ & -- & $+0.110$ to $+0.182$ & 9--10/11, $\le$0.0024 \\
-random & ridge$^\dagger$ & -- & $+0.116$ & 8/11, 0.0068 \\
-pilot & LASSO$^\dagger$ & -- & $+0.034$ to $+0.048$ & 8/11, $\le$0.016 \\
-pilot & ridge$^\dagger$ & -- & $+0.023$ & 8/11, 0.042 \\
-all labels & best single track (reference) & 0.454 & --- & --- \\
+\textbf{\tp{}} & \textbf{Posterior-weighted average} & \textbf{0.370} & - & - & - \\
+\addlinespace[2pt]
+Random & Posterior-weighted average & 0.286 & +0.084 & 9/11 & 0.0024 \\
+Largest predicted effects & Posterior-weighted average & 0.338 & +0.031 & 6/11 & 0.1826 \\
+None & All-track mean & 0.296 & +0.074 & 8/11 & 0.0415\textsuperscript{\textdaggerdbl} \\
+Random & LASSO\textsuperscript{\textdagger} & 0.188--0.259 & +0.110--+0.182 & 9--10/11 & 0.0015--0.0024 \\
+Random & Ridge\textsuperscript{\textdagger} & 0.253 & +0.116 & 8/11 & 0.0068 \\
+\tp{} & LASSO\textsuperscript{\textdagger} & 0.322--0.336 & +0.034--+0.048 & 8/11 & 0.0122--0.0161 \\
+\tp{} & Ridge\textsuperscript{\textdagger} & 0.346 & +0.023 & 8/11 & 0.0415 \\
+\addlinespace[2pt]
+All labels & Best single track (reference) & 0.454 & - & - & - \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}
 
 
@@ -382,8 +390,9 @@ needed to pass it (0.483 against 0.474; four: 0.469).
 
 \subsection{Comparison with regression and active model selection}
 
-With the same eight labels, regression over all tracks was much worse than \tp{} (Table~\ref{tab:kircher}), and on
-the pilot panel itself \tp{}'s inference still beat LASSO and ridge by 0.023--0.048. Against active model selection with our calibrated likelihood (CODA's prior weight fixed on development elements;
+At the same budget of eight labels, \tp{} beat regression on randomly selected variants by 0.110--0.182
+(Table~\ref{tab:kircher}). With the same eight variants selected by \tp{}, posterior-weighted prediction beat
+LASSO and ridge by 0.023--0.048. Against active model selection with our calibrated likelihood (CODA's prior weight fixed on development elements;
 post hoc; Supplementary Table~S5), \tp{} beat the CODA-style selected track by 0.075
 on Siraj with matched tracks kept (111/125 loci), by 0.029--0.034 without them, and by 0.051--0.082 on Kircher.
 Reporting the baseline's posterior average instead of its single track recovered 0.016--0.026; with matched
