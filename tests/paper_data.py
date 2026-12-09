@@ -42,13 +42,14 @@ def load(element, variants_path, pred_dir, version="ALL_FOLDS"):
     return X, y, matched, related
 
 
-def scenarios(X, matched, related):
-    """The paper's three scenarios: profiled (all), related-only (hide_exact), unprofiled (hide_matched)."""
-    out = {"all": TrackPilot(X, matched if matched.any() else None)}
+def scenarios(X, matched, related, **kw):
+    """The paper's three scenarios: profiled (all), related-only (hide_exact), unprofiled (hide_matched).
+    Keyword arguments go to TrackPilot (e.g. families_after_exclude=True for the revision check)."""
+    out = {"all": TrackPilot(X, matched if matched.any() else None, **kw)}
     if matched.any():
-        out["hide_matched"] = TrackPilot(X, None, matched | related)
+        out["hide_matched"] = TrackPilot(X, None, matched | related, **kw)
     if matched.any() and related.any():
-        out["hide_exact"] = TrackPilot(X, related, matched)
+        out["hide_exact"] = TrackPilot(X, related, matched, **kw)
     return out
 
 
