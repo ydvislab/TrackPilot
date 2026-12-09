@@ -18,8 +18,10 @@ X, y, matched, related = load(E, "data/variants_grch38.tsv", "predictions/alphag
 yy = y.to_numpy()
 rho = np.array([rank_corr(X.iloc[:, j].to_numpy(), yy) for j in range(X.shape[1])])
 m = np.asarray(matched)
-rho_all = rank_corr(X.mean(axis=1).to_numpy(), yy)
-rho_mat = rank_corr(X.loc[:, m].mean(axis=1).to_numpy(), yy)
+# Default predictors as in the benchmark: means of tracks scaled to unit standard deviation (not centred).
+Z = X / X.std(ddof=0)
+rho_all = rank_corr(Z.mean(axis=1).to_numpy(), yy)
+rho_mat = rank_corr(Z.loc[:, m].mean(axis=1).to_numpy(), yy)
 print(f"{E}: {len(yy)} variants, {len(rho)} tracks, {m.sum()} matched; per-track rho {rho.min():+.2f} to "
       f"{rho.max():+.2f}; negative {np.mean(rho < 0):.0%} ({(rho < 0).sum()}); matched mean {rho_mat:+.2f}; "
       f"all-track mean {rho_all:+.2f}; matched tracks {rho[m].min():+.2f} to {rho[m].max():+.2f}")
@@ -35,10 +37,10 @@ for r in rho[m]:
     ax.plot([r, r], [-0.10 * top, -0.02 * top], color="#1f5fa8", lw=0.9, solid_capstyle="butt")
 ax.set_ylim(-0.12 * top, top * 1.12)
 for x, lab, c, dx, ha in [(rho_all, f"all-track\nmean {rho_all:+.2f}", "#404040", -0.025, "right"),
-                          (rho_mat, f"matched\n{rho_mat:+.2f}", "#1f5fa8", 0.015, "left")]:
+                          (rho_mat, f"proxy\n{rho_mat:+.2f}", "#1f5fa8", 0.015, "left")]:
     ax.axvline(x, color=c, lw=0.8, ls="--", ymax=0.9)
     ax.text(x + dx, top * 1.08, lab, color=c, ha=ha, va="top", fontsize=6.3, linespacing=1.0)
-ax.text(-0.47, top * 0.62, f"wrong sign\n{np.mean(rho < 0):.0%} of tracks", color="#a33b38", fontsize=6.3,
+ax.text(-0.47, top * 0.62, f"$\\rho < 0$\n{np.mean(rho < 0):.0%} of tracks", color="#a33b38", fontsize=6.3,
         va="top", linespacing=1.0)
 ax.axvline(0, color="black", lw=0.5)
 ax.set_xlabel("Spearman correlation of a track with the assay", labelpad=1.5)
