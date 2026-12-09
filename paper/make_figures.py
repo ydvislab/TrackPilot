@@ -16,10 +16,10 @@ plt.rcParams.update({"font.size": 8, "axes.edgecolor": INK2, "axes.labelcolor": 
                      "ytick.color": INK2, "figure.facecolor": SURFACE, "axes.facecolor": SURFACE,
                      "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
 d = pd.read_csv("results/a1/siraj_ref/siraj_by_locus.tsv", sep="\t", index_col=0)
-panels = [("C1_D_k8", "C1 (matched kept), $k=8$\nv2 $-$ matched mean"),
-          ("C2_D_k16", "C2 (own cell line hidden), $k=16$\nv2 $-$ related-cell mean"),
-          ("C3_D_k8", "C3 (own and related hidden), $k=8$\nv2 $-$ all-track mean")]
-fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.3), sharey=True)
+panels = [("C1_D_k8", "(a) Profiled, $k=8$ (P1, P2)\nTrackPilot $-$ matched mean"),
+          ("C2_D_k16", "(b) Related-only, $k=16$ (P4)\nTrackPilot $-$ related-cell mean"),
+          ("C3_D_k8", "(c) Unprofiled, $k=8$ (P3)\nTrackPilot $-$ all-track mean")]
+fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.05), sharey=True)
 bins = np.arange(-0.15, 0.45001, 0.015)   # covers every locus (range -0.128 to +0.439)
 for ax, (col, title) in zip(axes, panels):
     x = d[col].dropna()

@@ -4,3 +4,9 @@
 *.aux
 *.bbl
 *.out
+
+# OUP class (bundled in TrackPilot-LaTeX.zip, extracted for local builds)
+oup-authoring-template.cls
+*.fls
+*.fdb_latexmk
+*.synctex.gz
