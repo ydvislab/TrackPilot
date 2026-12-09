@@ -81,11 +81,12 @@ class TrackPilot:
     anchor       boolean mask over the tracks whose metadata name the cell type (or None); their mean becomes the
                  anchor hypothesis
     exclude      boolean mask of tracks to leave out (to simulate an unprofiled cell type, as in the paper); track
-                 families are still computed over all tracks
+                 families are still computed over all tracks unless families_after_exclude=True (revision check:
+                 families from the retained tracks only, as if the excluded tracks did not exist)
     """
 
     def __init__(self, predictions: pd.DataFrame, anchor=None, exclude=None, *, anchor_prior=0.95, family_r=0.9,
-                 family_prior=True, alpha=0.1, beta=0.5, anchor_slope_sd=0.5):
+                 family_prior=True, alpha=0.1, beta=0.5, anchor_slope_sd=0.5, families_after_exclude=False):
         X = predictions
         sd = X.std(ddof=0)
         ok = ((sd > 0) & X.notna().all()).to_numpy()
@@ -98,7 +99,8 @@ class TrackPilot:
         self.variants = X.index
         self.tracks = X.columns[ok][keep]
         Z = Z_all[:, keep]
-        clusters = np.unique(track_families(Z_all, family_r)[keep], return_inverse=True)[1]
+        fam = track_families(Z, family_r) if families_after_exclude and not keep.all() else track_families(Z_all, family_r)[keep]
+        clusters = np.unique(fam, return_inverse=True)[1]
         T = Z.shape[1]
         cols, names = [Z], list(self.tracks)
         mass = 0.0

@@ -87,6 +87,60 @@ def job(u):
     return rows
 
 
+def job_workflow(u, fam_after=False):
+    """Revision check (post hoc): the recommended workflow as a laboratory runs it, i.e. a one-round panel chosen
+    before any measurement, then the applicability check. Same units, pools and repeats as job()."""
+    dataset, element, unit, stage, vpath, pdir, version = u
+    X, y, matched, related = load(element, vpath, pdir, version)
+    n, rows = len(y), []
+    for scen, tp in scenarios(X, matched, related, families_after_exclude=fam_after).items():
+        if scen not in SCENS:
+            continue
+        prior = tp.prior_prediction()
+        for rep in REPS:
+            pool = np.random.default_rng([0, rep]).choice(n, int(0.5 * n), replace=False)
+            out = np.ones(n, bool)
+            out[pool] = False
+            order = tp.suggest(K, y.index[pool], one_round=True)
+            lab = y.loc[order]
+            p = check(tp, tp._rows(lab.index), lab.to_numpy(float), rep)
+            rows.append(dict(dataset=dataset, element=element, unit=unit, scenario=scen, rep=rep, p=p,
+                             rho_tp=rank_corr(tp.fit(lab).predict()[out], y[out]),
+                             rho_default=rank_corr(prior[out], y[out])))
+    return rows
+
+
+def workflow_report(pstar, fam_after):
+    """One-round + check against sequential + check (the evaluated configuration), test units, descriptive."""
+    tag = "_fam" if fam_after else ""
+    w = pd.read_csv(f"{OUT}/workflow_test{tag}.tsv.gz", sep="\t")
+    s = pd.read_csv(f"{OUT}/test.tsv.gz", sep="\t")
+    uw, us = unit_means(w, pstar), unit_means(s, pstar)
+    key = ["dataset", "scenario", "unit"]
+    m = uw.merge(us, on=key, suffixes=("_oneround", "_seq"))
+    rows = []
+    for (ds, sc), g in m.groupby(["dataset", "scenario"]):
+        d_g = g.gated_oneround - g.gated_seq
+        d_def = g.gated_oneround - g.rho_default_oneround
+        rows.append(dict(dataset=ds, scenario=sc, units=len(g),
+                         oneround_unchecked=g.rho_tp_oneround.mean(), oneround_checked=g.gated_oneround.mean(),
+                         seq_unchecked=g.rho_tp_seq.mean(), seq_checked=g.gated_seq.mean(),
+                         default=g.rho_default_oneround.mean(),
+                         fallback_oneround=(w[(w.dataset == ds) & (w.scenario == sc)].p > pstar).mean(),
+                         fallback_seq=(s[(s.dataset == ds) & (s.scenario == sc)].p > pstar).mean(),
+                         checked_oneround_minus_seq=d_g.mean(), lb_oneround_minus_seq=lower_bound(d_g),
+                         checked_oneround_minus_default=d_def.mean(), lb_oneround_minus_default=lower_bound(d_def)))
+    t = pd.DataFrame(rows)
+    os.makedirs(REPORT, exist_ok=True)
+    t.round(4).to_csv(f"{REPORT}/workflow{tag}.tsv", sep="\t", index=False)
+    text = (f"workflow check (post hoc, descriptive): one-round panel + applicability check (p* = {pstar}) vs sequential "
+            f"panel + check, test units, k = {K}, {len(REPS)} repeats{', families after masking' if fam_after else ''}\n"
+            "lb_* columns are one-sided 95% bootstrap lower bounds over units (10,000 resamples); read as "
+            "non-inferior when lb > -0.02, the margin used elsewhere in the paper\n" + t.round(3).to_string(index=False))
+    open(f"{REPORT}/workflow{tag}.txt", "w").write(text + "\n")
+    print(text)
+
+
 def gated(d, pstar):
     return np.where(d.p > pstar, d.rho_default, d.rho_tp)
 
@@ -104,13 +158,26 @@ def lower_bound(x):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "choose", "evaluate", "enformer", "curve"])
+    ap.add_argument("cmd", choices=["run", "choose", "evaluate", "enformer", "curve", "workflow", "workflow-report"])
     ap.add_argument("--stage", choices=["dev", "test"])
     ap.add_argument("--pstar", type=float)
     ap.add_argument("--jobs", type=int, default=10)
+    ap.add_argument("--family-after-mask", action="store_true",
+                    help="workflow: compute track families from the retained tracks (revision check)")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
-    if a.cmd == "run":
+    if a.cmd == "workflow":
+        from functools import partial
+        todo = [u for u in units() if u[3] == "test"]
+        print(f"workflow (one-round panel + check), test: {len(todo)} elements", flush=True)
+        with Pool(a.jobs) as pool:
+            res = pool.map(partial(job_workflow, fam_after=a.family_after_mask), todo, chunksize=1)
+        tag = "_fam" if a.family_after_mask else ""
+        pd.DataFrame([r for rr in res for r in rr]).to_csv(f"{OUT}/workflow_test{tag}.tsv.gz", sep="\t", index=False)
+        workflow_report(a.pstar if a.pstar is not None else 0.5, a.family_after_mask)
+    elif a.cmd == "workflow-report":
+        workflow_report(a.pstar if a.pstar is not None else 0.5, a.family_after_mask)
+    elif a.cmd == "run":
         todo = [u for u in units() if u[3] == a.stage]
         print(f"{a.stage}: {len(todo)} elements", flush=True)
         with Pool(a.jobs) as pool:
