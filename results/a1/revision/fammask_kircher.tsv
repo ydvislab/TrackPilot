@@ -1,0 +1,5 @@
+scenario	k	regions	frozen	fammask	change	ci_low	ci_high	max_abs_change
+all	8	11	0.4053	0.4053	0.0	0.0	0.0	0.0
+all	16	11	0.4226	0.4226	0.0	0.0	0.0	0.0
+hide_matched	8	11	0.3726	0.3722	-0.0004	-0.0014	0.0003	0.0049
+hide_matched	16	11	0.3874	0.3878	0.0004	-0.0017	0.0029	0.0101
