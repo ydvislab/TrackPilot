@@ -30,7 +30,7 @@ S7 K562 unprofiled k=8 & TrackPilot $-$ all-track mean & +0.043 [+0.029 to +0.05
 \begin{table}[H]
 \caption{Directional accuracy (post hoc): fraction of significant held-out variants ($P<10^{-5}$, $|\text{effect}|\ge0.1$) whose predicted sign is correct. Labelled methods use the posterior-average prediction; \emph{no offset} drops the fitted offsets (diagnostic). Interval: 95\% bootstrap over units; last column, units better/worse.}\label{tab:s2}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llllrrrrll}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.1cm}rrrrll}
 \toprule
 Set & Contrast & First & Second & $n$ & Acc.\,1 & Acc.\,2 & Diff. & 95\% CI & +/$-$ \\
 \midrule
@@ -75,7 +75,7 @@ P2 $k=16$ & 1/125 harmed & 1/125 harmed & -- & holds \\
 \section*{Choosing the pilot panel and the baselines}
 
 {\small\begin{longtable}{llrlrrll}
-\caption{Acquisition comparators (post hoc; frozen TrackPilot posterior, 50 repeats). Siraj loci in the three scenarios; Kircher test regions with matched tracks, profiled or with no anchor (unprofiled, or all tracks where a region has no matched tracks). Prior-weighted disagreement: the variants on which the prior-weighted tracks unweighted disagreement most, chosen without updating; unweighted disagreement: the largest variance across all tracks. Reading: 95\% interval within $\pm0.02$ = equivalent; above or below 0 = first or second better.}\label{tab:s4}\\
+\caption{Acquisition comparators (post hoc; frozen TrackPilot posterior, 50 repeats). Siraj loci in the three scenarios; Kircher test regions with matched tracks, profiled or with no anchor (unprofiled, or all tracks where a region has no matched tracks). Prior-weighted disagreement: the variants on which the prior-weighted tracks disagree most, chosen without updating; unweighted disagreement: the largest variance across all tracks. Reading: 95\% interval within $\pm0.02$ = equivalent; above or below 0 = first or second better.}\label{tab:s4}\\
 \toprule
 Data & View & $k$ & Contrast & $n$ & Mean & 95\% CI & Reading \\
 \midrule
