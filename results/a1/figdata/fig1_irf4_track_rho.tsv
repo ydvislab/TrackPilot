@@ -1,0 +1,1021 @@
+name	kind	proxy	related	output_type	biosample	biosample_type	rho
+ATAC|CL:0000084 ATAC-seq|.	track	0	0.0	ATAC	T-cell	primary_cell	0.13807
+ATAC|CL:0000100 ATAC-seq|.	track	0	0.0	ATAC	motor neuron	in_vitro_differentiated_cells	0.3497
+ATAC|CL:0000236 ATAC-seq|.	track	0	0.0	ATAC	B cell	primary_cell	0.23173
+ATAC|CL:0000623 ATAC-seq|.	track	0	0.0	ATAC	natural killer cell	primary_cell	0.18761
+ATAC|CL:0000624 ATAC-seq|.	track	0	0.0	ATAC	CD4-positive, alpha-beta T cell	primary_cell	0.21961
+ATAC|CL:0000625 ATAC-seq|.	track	0	0.0	ATAC	CD8-positive, alpha-beta T cell	primary_cell	0.222
+ATAC|CL:0000787 ATAC-seq|.	track	0	0.0	ATAC	memory B cell	primary_cell	0.24487
+ATAC|CL:0000788 ATAC-seq|.	track	0	0.0	ATAC	naive B cell	primary_cell	0.21866
+ATAC|CL:0000792 ATAC-seq|.	track	0	0.0	ATAC	CD4-positive, CD25-positive, alpha-beta regulatory T cell	primary_cell	0.09127
+ATAC|CL:0000895 ATAC-seq|.	track	0	0.0	ATAC	naive thymus-derived CD4-positive, alpha-beta T cell	primary_cell	0.23465
+ATAC|CL:0000899 ATAC-seq|.	track	0	0.0	ATAC	T-helper 17 cell	primary_cell	0.14614
+ATAC|CL:0000900 ATAC-seq|.	track	0	0.0	ATAC	naive thymus-derived CD8-positive, alpha-beta T cell	primary_cell	0.24548
+ATAC|CL:0000907 ATAC-seq|.	track	0	0.0	ATAC	central memory CD8-positive, alpha-beta T cell	primary_cell	0.20665
+ATAC|CL:0000913 ATAC-seq|.	track	0	0.0	ATAC	effector memory CD8-positive, alpha-beta T cell	primary_cell	0.13767
+ATAC|CL:1001606 ATAC-seq|.	track	0	0.0	ATAC	foreskin keratinocyte	primary_cell	0.34565
+ATAC|CLO:0013950 ATAC-seq|.	track	0	0.0	ATAC	GM21619	cell_line	0.29369
+ATAC|CLO:0014043 ATAC-seq|.	track	0	0.0	ATAC	GM21717	cell_line	0.22937
+ATAC|CLO:0014078 ATAC-seq|.	track	0	0.0	ATAC	GM21529	cell_line	0.27065
+ATAC|CLO:0014080 ATAC-seq|.	track	0	0.0	ATAC	GM21528	cell_line	0.22477
+ATAC|CLO:0014083 ATAC-seq|.	track	0	0.0	ATAC	GM21526	cell_line	0.18957
+ATAC|CLO:0014097 ATAC-seq|.	track	0	0.0	ATAC	GM21576	cell_line	0.25333
+ATAC|CLO:0014163 ATAC-seq|.	track	0	0.0	ATAC	GM21447	cell_line	0.27424
+ATAC|CLO:0014886 ATAC-seq|.	track	0	0.0	ATAC	GM21723	cell_line	0.25161
+ATAC|CLO:0014941 ATAC-seq|.	track	0	0.0	ATAC	GM21825	cell_line	0.28153
+ATAC|CLO:0015884 ATAC-seq|.	track	0	0.0	ATAC	GM21390	cell_line	0.24671
+ATAC|CLO:0015895 ATAC-seq|.	track	0	0.0	ATAC	GM21381	cell_line	0.25376
+ATAC|CLO:0015900 ATAC-seq|.	track	0	0.0	ATAC	GM21367	cell_line	0.24818
+ATAC|CLO:0015908 ATAC-seq|.	track	0	0.0	ATAC	GM21360	cell_line	0.26674
+ATAC|CLO:0015947 ATAC-seq|.	track	0	0.0	ATAC	GM21423	cell_line	0.28528
+ATAC|CLO:0024877 ATAC-seq|.	track	0	0.0	ATAC	GM18511	cell_line	0.29742
+ATAC|CLO:0024886 ATAC-seq|.	track	0	0.0	ATAC	GM18519	cell_line	0.24432
+ATAC|CLO:0024890 ATAC-seq|.	track	0	0.0	ATAC	GM18517	cell_line	0.24664
+ATAC|CLO:0024898 ATAC-seq|.	track	0	0.0	ATAC	GM18520	cell_line	0.26061
+ATAC|CLO:0024919 ATAC-seq|.	track	0	0.0	ATAC	GM18508	cell_line	0.26664
+ATAC|CLO:0024933 ATAC-seq|.	track	0	0.0	ATAC	GM18499	cell_line	0.2795
+ATAC|CLO:0024937 ATAC-seq|.	track	0	0.0	ATAC	GM18498	cell_line	0.22427
+ATAC|CLO:0025816 ATAC-seq|.	track	0	0.0	ATAC	GM19035	cell_line	0.22512
+ATAC|CLO:0026238 ATAC-seq|.	track	0	0.0	ATAC	GM18907	cell_line	0.28582
+ATAC|CLO:0026245 ATAC-seq|.	track	0	0.0	ATAC	GM18873	cell_line	0.251
+ATAC|CLO:0026249 ATAC-seq|.	track	0	0.0	ATAC	GM18870	cell_line	0.27385
+ATAC|CLO:0026250 ATAC-seq|.	track	0	0.0	ATAC	GM18867	cell_line	0.20539
+ATAC|CLO:0026253 ATAC-seq|.	track	0	0.0	ATAC	GM18868	cell_line	0.32057
+ATAC|CLO:0026256 ATAC-seq|.	track	0	0.0	ATAC	GM18861	cell_line	0.30325
+ATAC|CLO:0026258 ATAC-seq|.	track	0	0.0	ATAC	GM18858	cell_line	0.26502
+ATAC|CLO:0026782 ATAC-seq|.	track	0	0.0	ATAC	GM19397	cell_line	0.26546
+ATAC|CLO:0026790 ATAC-seq|.	track	0	0.0	ATAC	GM19395	cell_line	0.24693
+ATAC|CLO:0026824 ATAC-seq|.	track	0	0.0	ATAC	GM19438	cell_line	0.27217
+ATAC|CLO:0026846 ATAC-seq|.	track	0	0.0	ATAC	GM19452	cell_line	0.26232
+ATAC|CLO:0026863 ATAC-seq|.	track	0	0.0	ATAC	GM19455	cell_line	0.21525
+ATAC|CLO:0026874 ATAC-seq|.	track	0	0.0	ATAC	GM19463	cell_line	0.3295
+ATAC|CLO:0026877 ATAC-seq|.	track	0	0.0	ATAC	GM19467	cell_line	0.23912
+ATAC|CLO:0027429 ATAC-seq|.	track	0	0.0	ATAC	GM19372	cell_line	0.23055
+ATAC|CLO:0027432 ATAC-seq|.	track	0	0.0	ATAC	GM19351	cell_line	0.23902
+ATAC|CLO:0027443 ATAC-seq|.	track	0	0.0	ATAC	GM19324	cell_line	0.18418
+ATAC|CLO:0027445 ATAC-seq|.	track	0	0.0	ATAC	GM19328	cell_line	0.2498
+ATAC|EFO:0001086 ATAC-seq|.	track	0	0.0	ATAC	A549	cell_line	-0.04344
+ATAC|EFO:0001187 ATAC-seq|.	track	0	0.0	ATAC	HepG2	cell_line	0.20456
+ATAC|EFO:0001196 ATAC-seq|.	track	0	0.0	ATAC	IMR-90	cell_line	0.01631
+ATAC|EFO:0001203 ATAC-seq|.	track	0	0.0	ATAC	MCF-7	cell_line	0.00221
+ATAC|EFO:0001221 ATAC-seq|.	track	0	0.0	ATAC	NCI-H929	cell_line	0.03754
+ATAC|EFO:0002067 ATAC-seq|.	track	0	0.0	ATAC	K562	cell_line	-0.01223
+ATAC|EFO:0002074 ATAC-seq|.	track	0	0.0	ATAC	PC-3	cell_line	0.36344
+ATAC|EFO:0002713 ATAC-seq|.	track	0	0.0	ATAC	Panc1	cell_line	0.37365
+ATAC|EFO:0002784 ATAC-seq|.	track	0	0.0	ATAC	GM12878	cell_line	0.31634
+ATAC|EFO:0002824 ATAC-seq|.	track	0	0.0	ATAC	HCT116	cell_line	0.31941
+ATAC|EFO:0005332 ATAC-seq|.	track	0	0.0	ATAC	GM18505	cell_line	0.23938
+ATAC|EFO:0007074 ATAC-seq|.	track	0	0.0	ATAC	DND-41	cell_line	0.26478
+ATAC|EFO:0007610 ATAC-seq|.	track	0	0.0	ATAC	RWPE2	cell_line	-0.28091
+ATAC|EFO:0007950 ATAC-seq|.	track	0	0.0	ATAC	GM23338	cell_line	0.15922
+ATAC|EFO:0009747 ATAC-seq|.	track	0	0.0	ATAC	WTC11	cell_line	0.06849
+ATAC|EFO:0010835 ATAC-seq|.	track	0	0.0	ATAC	GM19023	cell_line	0.27143
+ATAC|EFO:0010836 ATAC-seq|.	track	0	0.0	ATAC	GM19025	cell_line	0.30862
+ATAC|EFO:0010837 ATAC-seq|.	track	0	0.0	ATAC	GM19043	cell_line	0.27674
+ATAC|EFO:0010838 ATAC-seq|.	track	0	0.0	ATAC	GM21515	cell_line	0.22652
+ATAC|EFO:0010839 ATAC-seq|.	track	0	0.0	ATAC	GM21737	cell_line	0.27385
+ATAC|EFO:0010840 ATAC-seq|.	track	0	0.0	ATAC	GM21786	cell_line	0.31132
+ATAC|EFO:0010841 ATAC-seq|.	track	0	0.0	ATAC	HG02571	cell_line	0.24445
+ATAC|EFO:0010842 ATAC-seq|.	track	0	0.0	ATAC	HG02588	cell_line	0.25316
+ATAC|EFO:0010843 ATAC-seq|.	track	0	0.0	ATAC	HG02610	cell_line	0.2938
+ATAC|EFO:0010844 ATAC-seq|.	track	0	0.0	ATAC	HG02623	cell_line	0.24607
+ATAC|EFO:0010846 ATAC-seq|.	track	0	0.0	ATAC	HG02678	cell_line	0.27429
+ATAC|EFO:0010847 ATAC-seq|.	track	0	0.0	ATAC	HG02759	cell_line	0.30528
+ATAC|EFO:0010848 ATAC-seq|.	track	0	0.0	ATAC	HG02763	cell_line	0.24364
+ATAC|EFO:0010850 ATAC-seq|.	track	0	0.0	ATAC	HG02840	cell_line	0.24028
+ATAC|EFO:0010851 ATAC-seq|.	track	0	0.0	ATAC	HG02852	cell_line	0.25909
+ATAC|EFO:0010852 ATAC-seq|.	track	0	0.0	ATAC	HG02870	cell_line	0.26099
+ATAC|EFO:0010853 ATAC-seq|.	track	0	0.0	ATAC	HG02884	cell_line	0.2603
+ATAC|EFO:0010855 ATAC-seq|.	track	0	0.0	ATAC	HG02938	cell_line	0.25394
+ATAC|EFO:0010856 ATAC-seq|.	track	0	0.0	ATAC	HG02943	cell_line	0.24585
+ATAC|EFO:0010857 ATAC-seq|.	track	0	0.0	ATAC	HG02970	cell_line	0.24621
+ATAC|EFO:0010858 ATAC-seq|.	track	0	0.0	ATAC	HG02973	cell_line	0.22462
+ATAC|EFO:0010859 ATAC-seq|.	track	0	0.0	ATAC	HG02981	cell_line	0.27426
+ATAC|EFO:0010860 ATAC-seq|.	track	0	0.0	ATAC	HG03025	cell_line	0.20545
+ATAC|EFO:0010861 ATAC-seq|.	track	0	0.0	ATAC	HG03039	cell_line	0.2551
+ATAC|EFO:0010862 ATAC-seq|.	track	0	0.0	ATAC	HG03045	cell_line	0.21605
+ATAC|EFO:0010863 ATAC-seq|.	track	0	0.0	ATAC	HG03060	cell_line	0.32567
+ATAC|EFO:0010864 ATAC-seq|.	track	0	0.0	ATAC	HG03064	cell_line	0.28322
+ATAC|EFO:0010865 ATAC-seq|.	track	0	0.0	ATAC	HG03066	cell_line	0.24426
+ATAC|EFO:0010866 ATAC-seq|.	track	0	0.0	ATAC	HG03095	cell_line	0.27407
+ATAC|EFO:0010867 ATAC-seq|.	track	0	0.0	ATAC	HG03097	cell_line	0.27702
+ATAC|EFO:0010868 ATAC-seq|.	track	0	0.0	ATAC	HG03103	cell_line	0.26049
+ATAC|EFO:0010869 ATAC-seq|.	track	0	0.0	ATAC	HG03108	cell_line	0.28752
+ATAC|EFO:0010870 ATAC-seq|.	track	0	0.0	ATAC	HG03135	cell_line	0.22873
+ATAC|EFO:0010871 ATAC-seq|.	track	0	0.0	ATAC	HG03139	cell_line	0.25659
+ATAC|EFO:0010872 ATAC-seq|.	track	0	0.0	ATAC	HG03159	cell_line	0.22975
+ATAC|EFO:0010873 ATAC-seq|.	track	0	0.0	ATAC	HG03175	cell_line	0.23025
+ATAC|EFO:0010874 ATAC-seq|.	track	0	0.0	ATAC	HG03196	cell_line	0.29337
+ATAC|EFO:0010875 ATAC-seq|.	track	0	0.0	ATAC	HG03280	cell_line	0.20416
+ATAC|EFO:0010876 ATAC-seq|.	track	0	0.0	ATAC	HG03342	cell_line	0.27734
+ATAC|EFO:0010878 ATAC-seq|.	track	0	0.0	ATAC	HG03378	cell_line	0.27985
+ATAC|EFO:0010879 ATAC-seq|.	track	0	0.0	ATAC	HG03432	cell_line	0.31199
+ATAC|EFO:0010880 ATAC-seq|.	track	0	0.0	ATAC	HG03439	cell_line	0.20741
+ATAC|EFO:0010881 ATAC-seq|.	track	0	0.0	ATAC	HG03442	cell_line	0.29523
+ATAC|EFO:0010882 ATAC-seq|.	track	0	0.0	ATAC	HG03457	cell_line	0.26018
+ATAC|EFO:0010883 ATAC-seq|.	track	0	0.0	ATAC	HG03460	cell_line	0.28602
+ATAC|EFO:0010884 ATAC-seq|.	track	0	0.0	ATAC	HG03469	cell_line	0.2625
+ATAC|EFO:0010885 ATAC-seq|.	track	0	0.0	ATAC	HG03520	cell_line	0.23201
+ATAC|EFO:0010886 ATAC-seq|.	track	0	0.0	ATAC	HG03521	cell_line	0.19601
+ATAC|EFO:0010888 ATAC-seq|.	track	0	0.0	ATAC	HG03565	cell_line	0.27744
+ATAC|EFO:0010889 ATAC-seq|.	track	0	0.0	ATAC	HG03571	cell_line	0.26523
+ATAC|NTR:0000491 ATAC-seq|.	track	0	0.0	ATAC	Right ventricle myocardium inferior	tissue	0.42953
+ATAC|NTR:0000492 ATAC-seq|.	track	0	0.0	ATAC	Right ventricle myocardium superior	tissue	0.41275
+ATAC|NTR:0000494 ATAC-seq|.	track	0	0.0	ATAC	left ventricle myocardium superior	tissue	0.45296
+ATAC|UBERON:0000056 ATAC-seq|.	track	0	0.0	ATAC	ureter	tissue	-0.01551
+ATAC|UBERON:0000317 ATAC-seq|.	track	0	0.0	ATAC	colonic mucosa	tissue	0.32744
+ATAC|UBERON:0000945 ATAC-seq|.	track	0	0.0	ATAC	stomach	tissue	-0.02467
+ATAC|UBERON:0000992 ATAC-seq|.	track	0	0.0	ATAC	ovary	tissue	-0.07482
+ATAC|UBERON:0000995 ATAC-seq|.	track	0	0.0	ATAC	uterus	tissue	0.05736
+ATAC|UBERON:0001072 ATAC-seq|.	track	0	0.0	ATAC	posterior vena cava	tissue	0.2226
+ATAC|UBERON:0001114 ATAC-seq|.	track	0	0.0	ATAC	right lobe of liver	tissue	0.16202
+ATAC|UBERON:0001115 ATAC-seq|.	track	0	0.0	ATAC	left lobe of liver	tissue	0.14894
+ATAC|UBERON:0001150 ATAC-seq|.	track	0	0.0	ATAC	body of pancreas	tissue	0.38721
+ATAC|UBERON:0001157 ATAC-seq|.	track	0	0.0	ATAC	transverse colon	tissue	0.29508
+ATAC|UBERON:0001159 ATAC-seq|.	track	0	0.0	ATAC	sigmoid colon	tissue	0.45313
+ATAC|UBERON:0001259 ATAC-seq|.	track	0	0.0	ATAC	mucosa of urinary bladder	tissue	-0.17562
+ATAC|UBERON:0001264 ATAC-seq|.	track	0	0.0	ATAC	pancreas	tissue	0.27793
+ATAC|UBERON:0001322 ATAC-seq|.	track	0	0.0	ATAC	sciatic nerve	tissue	0.56697
+ATAC|UBERON:0002046 ATAC-seq|.	track	0	0.0	ATAC	thyroid gland	tissue	0.16552
+ATAC|UBERON:0002048 ATAC-seq|.	track	0	0.0	ATAC	lung	tissue	0.23202
+ATAC|UBERON:0002078 ATAC-seq|.	track	0	0.0	ATAC	right cardiac atrium	tissue	0.40338
+ATAC|UBERON:0002079 ATAC-seq|.	track	0	0.0	ATAC	left cardiac atrium	tissue	0.37825
+ATAC|UBERON:0002080 ATAC-seq|.	track	0	0.0	ATAC	heart right ventricle	tissue	0.39913
+ATAC|UBERON:0002084 ATAC-seq|.	track	0	0.0	ATAC	heart left ventricle	tissue	0.38851
+ATAC|UBERON:0002099 ATAC-seq|.	track	0	0.0	ATAC	cardiac septum	tissue	0.15331
+ATAC|UBERON:0002106 ATAC-seq|.	track	0	0.0	ATAC	spleen	tissue	0.0042
+ATAC|UBERON:0002107 ATAC-seq|.	track	0	0.0	ATAC	liver	tissue	0.15011
+ATAC|UBERON:0002113 ATAC-seq|.	track	0	0.0	ATAC	kidney	tissue	0.23512
+ATAC|UBERON:0002168 ATAC-seq|.	track	0	0.0	ATAC	left lung	tissue	0.2596
+ATAC|UBERON:0002170 ATAC-seq|.	track	0	0.0	ATAC	upper lobe of right lung	tissue	0.06847
+ATAC|UBERON:0002171 ATAC-seq|.	track	0	0.0	ATAC	lower lobe of right lung	tissue	0.07704
+ATAC|UBERON:0002190 ATAC-seq|.	track	0	0.0	ATAC	subcutaneous adipose tissue	tissue	-0.00142
+ATAC|UBERON:0002369 ATAC-seq|.	track	0	0.0	ATAC	adrenal gland	tissue	0.36938
+ATAC|UBERON:0002394 ATAC-seq|.	track	0	0.0	ATAC	bile duct	tissue	0.39082
+ATAC|UBERON:0002469 ATAC-seq|.	track	0	0.0	ATAC	esophagus mucosa	tissue	-0.00492
+ATAC|UBERON:0003889 ATAC-seq|.	track	0	0.0	ATAC	fallopian tube	tissue	0.14426
+ATAC|UBERON:0004550 ATAC-seq|.	track	0	0.0	ATAC	gastroesophageal sphincter	tissue	-0.06801
+ATAC|UBERON:0004992 ATAC-seq|.	track	0	0.0	ATAC	mucosa of descending colon	tissue	0.3006
+ATAC|UBERON:0005033 ATAC-seq|.	track	0	0.0	ATAC	mucosa of gallbladder	tissue	0.41375
+ATAC|UBERON:0007610 ATAC-seq|.	track	0	0.0	ATAC	tibial artery	tissue	0.02503
+ATAC|UBERON:0008367 ATAC-seq|.	track	0	0.0	ATAC	breast epithelium	tissue	0.55101
+ATAC|UBERON:0008450 ATAC-seq|.	track	0	0.0	ATAC	psoas muscle	tissue	0.30842
+ATAC|UBERON:0008952 ATAC-seq|.	track	0	0.0	ATAC	upper lobe of left lung	tissue	0.16462
+ATAC|UBERON:0008953 ATAC-seq|.	track	0	0.0	ATAC	lower lobe of left lung	tissue	0.15206
+ATAC|UBERON:0008971 ATAC-seq|.	track	0	0.0	ATAC	left colon	tissue	0.29241
+ATAC|UBERON:0010414 ATAC-seq|.	track	0	0.0	ATAC	omental fat pad	tissue	-0.03265
+ATAC|UBERON:0011907 ATAC-seq|.	track	0	0.0	ATAC	gastrocnemius medialis	tissue	0.32409
+ATAC|UBERON:0015143 ATAC-seq|.	track	0	0.0	ATAC	mesenteric fat pad	tissue	0.21423
+CAGE|LQhCAGE CL:0000077|+	track	0	0.0	CAGE	mesothelial cell	primary_cell	0.25067
+CAGE|LQhCAGE CL:0000077|-	track	0	0.0	CAGE	mesothelial cell	primary_cell	0.48897
+CAGE|LQhCAGE CL:0000136|+	track	0	0.0	CAGE	fat cell	primary_cell	0.08657
+CAGE|LQhCAGE CL:0000136|-	track	0	0.0	CAGE	fat cell	primary_cell	0.44272
+CAGE|LQhCAGE CL:0000767|+	track	0	0.0	CAGE	basophil	primary_cell	0.32383
+CAGE|LQhCAGE CL:0000767|-	track	0	0.0	CAGE	basophil	primary_cell	0.48661
+CAGE|LQhCAGE CL:0000771|+	track	0	0.0	CAGE	eosinophil	primary_cell	0.05391
+CAGE|LQhCAGE CL:0000771|-	track	0	0.0	CAGE	eosinophil	primary_cell	0.40666
+CAGE|LQhCAGE CL:0000775|+	track	0	0.0	CAGE	neutrophil	primary_cell	-0.14531
+CAGE|LQhCAGE CL:0000775|-	track	0	0.0	CAGE	neutrophil	primary_cell	0.33394
+CAGE|LQhCAGE CL:0000784|+	track	0	0.0	CAGE	plasmacytoid dendritic cell	primary_cell	0.19795
+CAGE|LQhCAGE CL:0000784|-	track	0	0.0	CAGE	plasmacytoid dendritic cell	primary_cell	0.43625
+CAGE|LQhCAGE CL:0000840|+	track	0	0.0	CAGE	immature conventional dendritic cell	primary_cell	0.26867
+CAGE|LQhCAGE CL:0000840|-	track	0	0.0	CAGE	immature conventional dendritic cell	primary_cell	0.4679
+CAGE|LQhCAGE CL:0000895|+	track	0	0.0	CAGE	naive thymus-derived CD4-positive, alpha-beta T cell	primary_cell	0.00671
+CAGE|LQhCAGE CL:0000895|-	track	0	0.0	CAGE	naive thymus-derived CD4-positive, alpha-beta T cell	primary_cell	0.44638
+CAGE|LQhCAGE CL:0002092|+	track	0	0.0	CAGE	bone marrow cell	primary_cell	0.05274
+CAGE|LQhCAGE CL:0002092|-	track	0	0.0	CAGE	bone marrow cell	primary_cell	0.39705
+CAGE|LQhCAGE CL:0002166|+	track	0	0.0	CAGE	epithelial cell of Malassez	primary_cell	0.31605
+CAGE|LQhCAGE CL:0002166|-	track	0	0.0	CAGE	epithelial cell of Malassez	primary_cell	0.49137
+CAGE|LQhCAGE CL:0002167|+	track	0	0.0	CAGE	olfactory epithelial cell	primary_cell	-0.2839
+CAGE|LQhCAGE CL:0002167|-	track	0	0.0	CAGE	olfactory epithelial cell	primary_cell	0.25748
+CAGE|LQhCAGE CL:0002193|+	track	0	0.0	CAGE	myelocyte	primary_cell	-0.05777
+CAGE|LQhCAGE CL:0002193|-	track	0	0.0	CAGE	myelocyte	primary_cell	0.39246
+CAGE|LQhCAGE CL:0002397|+	track	0	0.0	CAGE	CD14-positive, CD16-positive monocyte	primary_cell	0.05315
+CAGE|LQhCAGE CL:0002397|-	track	0	0.0	CAGE	CD14-positive, CD16-positive monocyte	primary_cell	0.46753
+CAGE|LQhCAGE CL:0002677|+	track	0	0.0	CAGE	naive regulatory T cell	primary_cell	-0.05556
+CAGE|LQhCAGE CL:0002677|-	track	0	0.0	CAGE	naive regulatory T cell	primary_cell	0.45316
+CAGE|LQhCAGE UBERON:0012168|+	track	0	0.0	CAGE	umbilical cord blood	primary_cell	0.098
+CAGE|LQhCAGE UBERON:0012168|-	track	0	0.0	CAGE	umbilical cord blood	primary_cell	0.38609
+CAGE|hCAGE CL:0000047|+	track	0	0.0	CAGE	neuronal stem cell	primary_cell	-0.27197
+CAGE|hCAGE CL:0000047|-	track	0	0.0	CAGE	neuronal stem cell	primary_cell	-0.05907
+CAGE|hCAGE CL:0000062|+	track	0	0.0	CAGE	osteoblast	primary_cell	-0.30994
+CAGE|hCAGE CL:0000062|-	track	0	0.0	CAGE	osteoblast	primary_cell	0.379
+CAGE|hCAGE CL:0000077|+	track	0	0.0	CAGE	mesothelial cell	primary_cell	-0.08854
+CAGE|hCAGE CL:0000077|-	track	0	0.0	CAGE	mesothelial cell	primary_cell	0.435
+CAGE|hCAGE CL:0000097|+	track	0	0.0	CAGE	mast cell	primary_cell	0.41384
+CAGE|hCAGE CL:0000097|-	track	0	0.0	CAGE	mast cell	primary_cell	0.50615
+CAGE|hCAGE CL:0000134|+	track	0	0.0	CAGE	mesenchymal cell	primary_cell	-0.07613
+CAGE|hCAGE CL:0000134|-	track	0	0.0	CAGE	mesenchymal cell	primary_cell	0.45078
+CAGE|hCAGE CL:0000138|+	track	0	0.0	CAGE	chondrocyte	primary_cell	-0.08811
+CAGE|hCAGE CL:0000138|-	track	0	0.0	CAGE	chondrocyte	primary_cell	0.46592
+CAGE|hCAGE CL:0000182|+	track	0	0.0	CAGE	hepatocyte	primary_cell	-0.31066
+CAGE|hCAGE CL:0000182|-	track	0	0.0	CAGE	hepatocyte	primary_cell	0.35605
+CAGE|hCAGE CL:0000188|+	track	0	0.0	CAGE	cell of skeletal muscle	primary_cell	0.14504
+CAGE|hCAGE CL:0000188|-	track	0	0.0	CAGE	cell of skeletal muscle	primary_cell	0.47113
+CAGE|hCAGE CL:0000214|+	track	0	0.0	CAGE	synovial cell	primary_cell	-0.28956
+CAGE|hCAGE CL:0000214|-	track	0	0.0	CAGE	synovial cell	primary_cell	0.15898
+CAGE|hCAGE CL:0000216|+	track	0	0.0	CAGE	Sertoli cell	primary_cell	-0.21313
+CAGE|hCAGE CL:0000216|-	track	0	0.0	CAGE	Sertoli cell	primary_cell	0.35819
+CAGE|hCAGE CL:0000235|+	track	0	0.0	CAGE	macrophage	primary_cell	0.41839
+CAGE|hCAGE CL:0000235|-	track	0	0.0	CAGE	macrophage	primary_cell	0.53082
+CAGE|hCAGE CL:0000307|+	track	0	0.0	CAGE	tracheal epithelial cell	primary_cell	-0.27852
+CAGE|hCAGE CL:0000307|-	track	0	0.0	CAGE	tracheal epithelial cell	primary_cell	0.3471
+CAGE|hCAGE CL:0000312|+	track	0	0.0	CAGE	keratinocyte	primary_cell	-0.25869
+CAGE|hCAGE CL:0000312|-	track	0	0.0	CAGE	keratinocyte	primary_cell	0.36515
+CAGE|hCAGE CL:0000322|+	track	0	0.0	CAGE	pneumocyte	primary_cell	-0.15936
+CAGE|hCAGE CL:0000322|-	track	0	0.0	CAGE	pneumocyte	primary_cell	0.39024
+CAGE|hCAGE CL:0000388|+	track	0	0.0	CAGE	tendon cell	primary_cell	-0.27084
+CAGE|hCAGE CL:0000388|-	track	0	0.0	CAGE	tendon cell	primary_cell	0.29875
+CAGE|hCAGE CL:0000453|+	track	0	0.0	CAGE	Langerhans cell	primary_cell	0.27268
+CAGE|hCAGE CL:0000453|-	track	0	0.0	CAGE	Langerhans cell	primary_cell	0.42596
+CAGE|hCAGE CL:0000515|+	track	0	0.0	CAGE	skeletal muscle myoblast	primary_cell	-0.00541
+CAGE|hCAGE CL:0000515|-	track	0	0.0	CAGE	skeletal muscle myoblast	primary_cell	0.44482
+CAGE|hCAGE CL:0000540|+	track	0	0.0	CAGE	neuron	primary_cell	-0.33467
+CAGE|hCAGE CL:0000540|-	track	0	0.0	CAGE	neuron	primary_cell	-0.12018
+CAGE|hCAGE CL:0000558|+	track	0	0.0	CAGE	reticulocyte	primary_cell	-0.13395
+CAGE|hCAGE CL:0000558|-	track	0	0.0	CAGE	reticulocyte	primary_cell	0.06235
+CAGE|hCAGE CL:0000569|+	track	0	0.0	CAGE	cardiac mesenchymal cell	primary_cell	0.15164
+CAGE|hCAGE CL:0000569|-	track	0	0.0	CAGE	cardiac mesenchymal cell	primary_cell	0.49981
+CAGE|hCAGE CL:0000575|+	track	0	0.0	CAGE	corneal epithelial cell	primary_cell	-0.21227
+CAGE|hCAGE CL:0000575|-	track	0	0.0	CAGE	corneal epithelial cell	primary_cell	0.34944
+CAGE|hCAGE CL:0000576|+	track	0	0.0	CAGE	monocyte	primary_cell	0.40804
+CAGE|hCAGE CL:0000576|-	track	0	0.0	CAGE	monocyte	primary_cell	0.51043
+CAGE|hCAGE CL:0000594|+	track	0	0.0	CAGE	skeletal muscle satellite cell	primary_cell	-0.0838
+CAGE|hCAGE CL:0000594|-	track	0	0.0	CAGE	skeletal muscle satellite cell	primary_cell	0.42603
+CAGE|hCAGE CL:0000623|+	track	0	0.0	CAGE	natural killer cell	primary_cell	0.08288
+CAGE|hCAGE CL:0000623|-	track	0	0.0	CAGE	natural killer cell	primary_cell	0.39641
+CAGE|hCAGE CL:0000650|+	track	0	0.0	CAGE	mesangial cell	primary_cell	-0.1157
+CAGE|hCAGE CL:0000650|-	track	0	0.0	CAGE	mesangial cell	primary_cell	0.4127
+CAGE|hCAGE CL:0000708|+	track	0	0.0	CAGE	leptomeningeal cell	primary_cell	0.12803
+CAGE|hCAGE CL:0000708|-	track	0	0.0	CAGE	leptomeningeal cell	primary_cell	0.4785
+CAGE|hCAGE CL:0000731|+	track	0	0.0	CAGE	urothelial cell	primary_cell	-0.23147
+CAGE|hCAGE CL:0000731|-	track	0	0.0	CAGE	urothelial cell	primary_cell	0.36658
+CAGE|hCAGE CL:0000746|+	track	0	0.0	CAGE	cardiac muscle cell	primary_cell	-0.17866
+CAGE|hCAGE CL:0000746|-	track	0	0.0	CAGE	cardiac muscle cell	primary_cell	0.37361
+CAGE|hCAGE CL:0000767|+	track	0	0.0	CAGE	basophil	primary_cell	0.3801
+CAGE|hCAGE CL:0000767|-	track	0	0.0	CAGE	basophil	primary_cell	0.50138
+CAGE|hCAGE CL:0000775|+	track	0	0.0	CAGE	neutrophil	primary_cell	-0.28503
+CAGE|hCAGE CL:0000775|-	track	0	0.0	CAGE	neutrophil	primary_cell	0.29469
+CAGE|hCAGE CL:0000784|+	track	0	0.0	CAGE	plasmacytoid dendritic cell	primary_cell	0.18603
+CAGE|hCAGE CL:0000784|-	track	0	0.0	CAGE	plasmacytoid dendritic cell	primary_cell	0.42976
+CAGE|hCAGE CL:0000798|+	track	0	0.0	CAGE	gamma-delta T cell	primary_cell	-0.03601
+CAGE|hCAGE CL:0000798|-	track	0	0.0	CAGE	gamma-delta T cell	primary_cell	0.40338
+CAGE|hCAGE CL:0000840|+	track	0	0.0	CAGE	immature conventional dendritic cell	primary_cell	0.15511
+CAGE|hCAGE CL:0000840|-	track	0	0.0	CAGE	immature conventional dendritic cell	primary_cell	0.47347
+CAGE|hCAGE CL:0001016|+	track	0	0.0	CAGE	immature CD1a-positive Langerhans cell	primary_cell	0.21677
+CAGE|hCAGE CL:0001016|-	track	0	0.0	CAGE	immature CD1a-positive Langerhans cell	primary_cell	0.43106
+CAGE|hCAGE CL:0002057|+	track	0	0.0	CAGE	CD14-positive, CD16-negative classical monocyte	primary_cell	0.00206
+CAGE|hCAGE CL:0002057|-	track	0	0.0	CAGE	CD14-positive, CD16-negative classical monocyte	primary_cell	0.42966
+CAGE|hCAGE CL:0002138|+	track	0	0.0	CAGE	endothelial cell of lymphatic vessel	primary_cell	0.18949
+CAGE|hCAGE CL:0002138|-	track	0	0.0	CAGE	endothelial cell of lymphatic vessel	primary_cell	0.49433
+CAGE|hCAGE CL:0002140|+	track	0	0.0	CAGE	acinar cell of sebaceous gland	primary_cell	-0.00917
+CAGE|hCAGE CL:0002140|-	track	0	0.0	CAGE	acinar cell of sebaceous gland	primary_cell	0.44413
+CAGE|hCAGE CL:0002144|+	track	0	0.0	CAGE	capillary endothelial cell	primary_cell	0.22684
+CAGE|hCAGE CL:0002144|-	track	0	0.0	CAGE	capillary endothelial cell	primary_cell	0.49112
+CAGE|hCAGE CL:0002166|+	track	0	0.0	CAGE	epithelial cell of Malassez	primary_cell	-0.28323
+CAGE|hCAGE CL:0002166|-	track	0	0.0	CAGE	epithelial cell of Malassez	primary_cell	0.28162
+CAGE|hCAGE CL:0002167|+	track	0	0.0	CAGE	olfactory epithelial cell	primary_cell	-0.31297
+CAGE|hCAGE CL:0002167|-	track	0	0.0	CAGE	olfactory epithelial cell	primary_cell	0.25097
+CAGE|hCAGE CL:0002188|+	track	0	0.0	CAGE	glomerular endothelial cell	primary_cell	-0.22262
+CAGE|hCAGE CL:0002188|-	track	0	0.0	CAGE	glomerular endothelial cell	primary_cell	0.38785
+CAGE|hCAGE CL:0002224|+	track	0	0.0	CAGE	lens epithelial cell	primary_cell	-0.35456
+CAGE|hCAGE CL:0002224|-	track	0	0.0	CAGE	lens epithelial cell	primary_cell	0.19694
+CAGE|hCAGE CL:0002231|+	track	0	0.0	CAGE	epithelial cell of prostate	primary_cell	-0.33923
+CAGE|hCAGE CL:0002231|-	track	0	0.0	CAGE	epithelial cell of prostate	primary_cell	0.2875
+CAGE|hCAGE CL:0002252|+	track	0	0.0	CAGE	epithelial cell of esophagus	primary_cell	-0.18218
+CAGE|hCAGE CL:0002252|-	track	0	0.0	CAGE	epithelial cell of esophagus	primary_cell	0.23258
+CAGE|hCAGE CL:0002304|+	track	0	0.0	CAGE	non-pigmented ciliary epithelial cell	primary_cell	-0.22774
+CAGE|hCAGE CL:0002304|-	track	0	0.0	CAGE	non-pigmented ciliary epithelial cell	primary_cell	0.37705
+CAGE|hCAGE CL:0002306|+	track	0	0.0	CAGE	epithelial cell of proximal tubule	primary_cell	-0.1604
+CAGE|hCAGE CL:0002306|-	track	0	0.0	CAGE	epithelial cell of proximal tubule	primary_cell	0.37854
+CAGE|hCAGE CL:0002327|+	track	0	0.0	CAGE	mammary gland epithelial cell	primary_cell	-0.24739
+CAGE|hCAGE CL:0002327|-	track	0	0.0	CAGE	mammary gland epithelial cell	primary_cell	0.39588
+CAGE|hCAGE CL:0002328|+	track	0	0.0	CAGE	bronchial epithelial cell	primary_cell	-0.31444
+CAGE|hCAGE CL:0002328|-	track	0	0.0	CAGE	bronchial epithelial cell	primary_cell	0.27073
+CAGE|hCAGE CL:0002363|+	track	0	0.0	CAGE	keratocyte	primary_cell	-0.05605
+CAGE|hCAGE CL:0002363|-	track	0	0.0	CAGE	keratocyte	primary_cell	0.42609
+CAGE|hCAGE CL:0002367|+	track	0	0.0	CAGE	trabecular meshwork cell	primary_cell	0.10223
+CAGE|hCAGE CL:0002367|-	track	0	0.0	CAGE	trabecular meshwork cell	primary_cell	0.45976
+CAGE|hCAGE CL:0002368|+	track	0	0.0	CAGE	respiratory epithelial cell	primary_cell	-0.30437
+CAGE|hCAGE CL:0002368|-	track	0	0.0	CAGE	respiratory epithelial cell	primary_cell	0.27326
+CAGE|hCAGE CL:0002372|+	track	0	0.0	CAGE	myotube	primary_cell	0.28227
+CAGE|hCAGE CL:0002372|-	track	0	0.0	CAGE	myotube	primary_cell	0.47097
+CAGE|hCAGE CL:0002397|+	track	0	0.0	CAGE	CD14-positive, CD16-positive monocyte	primary_cell	0.17492
+CAGE|hCAGE CL:0002397|-	track	0	0.0	CAGE	CD14-positive, CD16-positive monocyte	primary_cell	0.46875
+CAGE|hCAGE CL:0002453|+	track	0	0.0	CAGE	oligodendrocyte precursor cell	primary_cell	-0.36766
+CAGE|hCAGE CL:0002453|-	track	0	0.0	CAGE	oligodendrocyte precursor cell	primary_cell	0.10564
+CAGE|hCAGE CL:0002504|+	track	0	0.0	CAGE	enteric smooth muscle cell	primary_cell	-0.35607
+CAGE|hCAGE CL:0002504|-	track	0	0.0	CAGE	enteric smooth muscle cell	primary_cell	0.04666
+CAGE|hCAGE CL:0002521|+	track	0	0.0	CAGE	subcutaneous fat cell	primary_cell	-0.24119
+CAGE|hCAGE CL:0002521|-	track	0	0.0	CAGE	subcutaneous fat cell	primary_cell	0.36026
+CAGE|hCAGE CL:0002536|+	track	0	0.0	CAGE	amniotic epithelial cell	primary_cell	-0.10369
+CAGE|hCAGE CL:0002536|-	track	0	0.0	CAGE	amniotic epithelial cell	primary_cell	0.40294
+CAGE|hCAGE CL:0002537|+	track	0	0.0	CAGE	amnion mesenchymal stem cell	primary_cell	-0.16117
+CAGE|hCAGE CL:0002537|-	track	0	0.0	CAGE	amnion mesenchymal stem cell	primary_cell	0.38225
+CAGE|hCAGE CL:0002539|+	track	0	0.0	CAGE	aortic smooth muscle cell	primary_cell	-0.13354
+CAGE|hCAGE CL:0002539|-	track	0	0.0	CAGE	aortic smooth muscle cell	primary_cell	0.44625
+CAGE|hCAGE CL:0002540|+	track	0	0.0	CAGE	mesenchymal stem cell of the bone marrow	primary_cell	0.11794
+CAGE|hCAGE CL:0002540|-	track	0	0.0	CAGE	mesenchymal stem cell of the bone marrow	primary_cell	0.50119
+CAGE|hCAGE CL:0002543|+	track	0	0.0	CAGE	vein endothelial cell	primary_cell	-0.35057
+CAGE|hCAGE CL:0002543|-	track	0	0.0	CAGE	vein endothelial cell	primary_cell	0.35582
+CAGE|hCAGE CL:0002544|+	track	0	0.0	CAGE	aortic endothelial cell	primary_cell	-0.25551
+CAGE|hCAGE CL:0002544|-	track	0	0.0	CAGE	aortic endothelial cell	primary_cell	0.39354
+CAGE|hCAGE CL:0002545|+	track	0	0.0	CAGE	thoracic aorta endothelial cell	primary_cell	-0.01735
+CAGE|hCAGE CL:0002545|-	track	0	0.0	CAGE	thoracic aorta endothelial cell	primary_cell	0.44305
+CAGE|hCAGE CL:0002547|+	track	0	0.0	CAGE	fibroblast of the aortic adventitia	primary_cell	-0.2863
+CAGE|hCAGE CL:0002547|-	track	0	0.0	CAGE	fibroblast of the aortic adventitia	primary_cell	0.34065
+CAGE|hCAGE CL:0002548|+	track	0	0.0	CAGE	cardiac fibroblast	primary_cell	-0.23718
+CAGE|hCAGE CL:0002548|-	track	0	0.0	CAGE	cardiac fibroblast	primary_cell	0.40252
+CAGE|hCAGE CL:0002549|+	track	0	0.0	CAGE	fibroblast of choroid plexus	primary_cell	-0.14408
+CAGE|hCAGE CL:0002549|-	track	0	0.0	CAGE	fibroblast of choroid plexus	primary_cell	0.41822
+CAGE|hCAGE CL:0002550|+	track	0	0.0	CAGE	fibroblast of the conjuctiva	primary_cell	-0.10264
+CAGE|hCAGE CL:0002550|-	track	0	0.0	CAGE	fibroblast of the conjuctiva	primary_cell	0.34964
+CAGE|hCAGE CL:0002551|+	track	0	0.0	CAGE	fibroblast of dermis	primary_cell	-0.29975
+CAGE|hCAGE CL:0002551|-	track	0	0.0	CAGE	fibroblast of dermis	primary_cell	0.3337
+CAGE|hCAGE CL:0002552|+	track	0	0.0	CAGE	fibroblast of gingiva	primary_cell	-0.27848
+CAGE|hCAGE CL:0002552|-	track	0	0.0	CAGE	fibroblast of gingiva	primary_cell	0.36637
+CAGE|hCAGE CL:0002553|+	track	0	0.0	CAGE	lung fibroblast	primary_cell	-0.32169
+CAGE|hCAGE CL:0002553|-	track	0	0.0	CAGE	lung fibroblast	primary_cell	0.18072
+CAGE|hCAGE CL:0002554|+	track	0	0.0	CAGE	fibroblast of lymphatic vessel	primary_cell	0.00528
+CAGE|hCAGE CL:0002554|-	track	0	0.0	CAGE	fibroblast of lymphatic vessel	primary_cell	0.43816
+CAGE|hCAGE CL:0002555|+	track	0	0.0	CAGE	fibroblast of mammary gland	primary_cell	0.1169
+CAGE|hCAGE CL:0002555|-	track	0	0.0	CAGE	fibroblast of mammary gland	primary_cell	0.46896
+CAGE|hCAGE CL:0002556|+	track	0	0.0	CAGE	fibroblast of periodontium	primary_cell	-0.14523
+CAGE|hCAGE CL:0002556|-	track	0	0.0	CAGE	fibroblast of periodontium	primary_cell	0.41198
+CAGE|hCAGE CL:0002557|+	track	0	0.0	CAGE	fibroblast of pulmonary artery	primary_cell	-0.27956
+CAGE|hCAGE CL:0002557|-	track	0	0.0	CAGE	fibroblast of pulmonary artery	primary_cell	0.3266
+CAGE|hCAGE CL:0002558|+	track	0	0.0	CAGE	fibroblast of villous mesenchyme	primary_cell	-0.00013
+CAGE|hCAGE CL:0002558|-	track	0	0.0	CAGE	fibroblast of villous mesenchyme	primary_cell	0.44777
+CAGE|hCAGE CL:0002561|+	track	0	0.0	CAGE	outer root sheath cell	primary_cell	-0.12884
+CAGE|hCAGE CL:0002561|-	track	0	0.0	CAGE	outer root sheath cell	primary_cell	0.41391
+CAGE|hCAGE CL:0002563|+	track	0	0.0	CAGE	intestinal epithelial cell	primary_cell	-0.09168
+CAGE|hCAGE CL:0002563|-	track	0	0.0	CAGE	intestinal epithelial cell	primary_cell	0.4416
+CAGE|hCAGE CL:0002564|+	track	0	0.0	CAGE	nucleus pulposus cell of intervertebral disc	primary_cell	-0.13262
+CAGE|hCAGE CL:0002564|-	track	0	0.0	CAGE	nucleus pulposus cell of intervertebral disc	primary_cell	0.34882
+CAGE|hCAGE CL:0002565|+	track	0	0.0	CAGE	iris pigment epithelial cell	primary_cell	-0.32147
+CAGE|hCAGE CL:0002565|-	track	0	0.0	CAGE	iris pigment epithelial cell	primary_cell	0.16926
+CAGE|hCAGE CL:0002566|+	track	1	0.0	CAGE	dark melanocyte	primary_cell	0.62343
+CAGE|hCAGE CL:0002566|-	track	1	0.0	CAGE	dark melanocyte	primary_cell	0.62802
+CAGE|hCAGE CL:0002567|+	track	1	0.0	CAGE	light melanocyte	primary_cell	0.64324
+CAGE|hCAGE CL:0002567|-	track	1	0.0	CAGE	light melanocyte	primary_cell	0.64528
+CAGE|hCAGE CL:0002568|+	track	0	0.0	CAGE	mesenchymal stem cell of Wharton's jelly	primary_cell	0.11073
+CAGE|hCAGE CL:0002568|-	track	0	0.0	CAGE	mesenchymal stem cell of Wharton's jelly	primary_cell	0.4811
+CAGE|hCAGE CL:0002569|+	track	0	0.0	CAGE	mesenchymal stem cell of umbilical cord	primary_cell	-0.18263
+CAGE|hCAGE CL:0002569|-	track	0	0.0	CAGE	mesenchymal stem cell of umbilical cord	primary_cell	0.36655
+CAGE|hCAGE CL:0002570|+	track	0	0.0	CAGE	mesenchymal stem cell of adipose	primary_cell	-0.22179
+CAGE|hCAGE CL:0002570|-	track	0	0.0	CAGE	mesenchymal stem cell of adipose	primary_cell	0.39615
+CAGE|hCAGE CL:0002571|+	track	0	0.0	CAGE	hepatic mesenchymal stem cell	primary_cell	-0.3804
+CAGE|hCAGE CL:0002571|-	track	0	0.0	CAGE	hepatic mesenchymal stem cell	primary_cell	-0.00943
+CAGE|hCAGE CL:0002572|+	track	0	0.0	CAGE	vertebral mesenchymal stem cell	primary_cell	0.13119
+CAGE|hCAGE CL:0002572|-	track	0	0.0	CAGE	vertebral mesenchymal stem cell	primary_cell	0.47114
+CAGE|hCAGE CL:0002573|+	track	0	0.0	CAGE	Schwann cell	primary_cell	-0.10128
+CAGE|hCAGE CL:0002573|-	track	0	0.0	CAGE	Schwann cell	primary_cell	0.45226
+CAGE|hCAGE CL:0002574|+	track	0	0.0	CAGE	stromal cell of pancreas	primary_cell	-0.06314
+CAGE|hCAGE CL:0002574|-	track	0	0.0	CAGE	stromal cell of pancreas	primary_cell	0.4352
+CAGE|hCAGE CL:0002575|+	track	0	0.0	CAGE	central nervous system pericyte	primary_cell	0.2718
+CAGE|hCAGE CL:0002575|-	track	0	0.0	CAGE	central nervous system pericyte	primary_cell	0.47927
+CAGE|hCAGE CL:0002576|+	track	0	0.0	CAGE	perineural cell	primary_cell	-0.07654
+CAGE|hCAGE CL:0002576|-	track	0	0.0	CAGE	perineural cell	primary_cell	0.42933
+CAGE|hCAGE CL:0002577|+	track	0	0.0	CAGE	placental epithelial cell	primary_cell	-0.1716
+CAGE|hCAGE CL:0002577|-	track	0	0.0	CAGE	placental epithelial cell	primary_cell	0.39617
+CAGE|hCAGE CL:0002579|+	track	0	0.0	CAGE	omentum preadipocyte	primary_cell	-0.37545
+CAGE|hCAGE CL:0002579|-	track	0	0.0	CAGE	omentum preadipocyte	primary_cell	0.22228
+CAGE|hCAGE CL:0002580|+	track	0	0.0	CAGE	preadipocyte of the breast	primary_cell	-0.24342
+CAGE|hCAGE CL:0002580|-	track	0	0.0	CAGE	preadipocyte of the breast	primary_cell	0.32891
+CAGE|hCAGE CL:0002581|+	track	0	0.0	CAGE	perirenal preadipocyte	primary_cell	0.06707
+CAGE|hCAGE CL:0002581|-	track	0	0.0	CAGE	perirenal preadipocyte	primary_cell	0.44581
+CAGE|hCAGE CL:0002582|+	track	0	0.0	CAGE	visceral preadipocyte	primary_cell	-0.23762
+CAGE|hCAGE CL:0002582|-	track	0	0.0	CAGE	visceral preadipocyte	primary_cell	0.36755
+CAGE|hCAGE CL:0002583|+	track	0	0.0	CAGE	subcutaneous preadipocyte	primary_cell	-0.26785
+CAGE|hCAGE CL:0002583|-	track	0	0.0	CAGE	subcutaneous preadipocyte	primary_cell	0.3508
+CAGE|hCAGE CL:0002584|+	track	0	0.0	CAGE	renal cortical epithelial cell	primary_cell	-0.20212
+CAGE|hCAGE CL:0002584|-	track	0	0.0	CAGE	renal cortical epithelial cell	primary_cell	0.3451
+CAGE|hCAGE CL:0002586|+	track	0	0.0	CAGE	retinal pigment epithelial cell	primary_cell	0.39954
+CAGE|hCAGE CL:0002586|-	track	0	0.0	CAGE	retinal pigment epithelial cell	primary_cell	0.55393
+CAGE|hCAGE CL:0002588|+	track	0	0.0	CAGE	smooth muscle cell of the umbilical vein	primary_cell	-0.26038
+CAGE|hCAGE CL:0002588|-	track	0	0.0	CAGE	smooth muscle cell of the umbilical vein	primary_cell	0.35163
+CAGE|hCAGE CL:0002589|+	track	0	0.0	CAGE	smooth muscle cell of the brachiocephalic vasculature	primary_cell	-0.33632
+CAGE|hCAGE CL:0002589|-	track	0	0.0	CAGE	smooth muscle cell of the brachiocephalic vasculature	primary_cell	0.17818
+CAGE|hCAGE CL:0002590|+	track	0	0.0	CAGE	smooth muscle cell of the brain vasculature	primary_cell	0.15372
+CAGE|hCAGE CL:0002590|-	track	0	0.0	CAGE	smooth muscle cell of the brain vasculature	primary_cell	0.49021
+CAGE|hCAGE CL:0002591|+	track	0	0.0	CAGE	smooth muscle cell of the pulmonary artery	primary_cell	-0.29163
+CAGE|hCAGE CL:0002591|-	track	0	0.0	CAGE	smooth muscle cell of the pulmonary artery	primary_cell	0.36189
+CAGE|hCAGE CL:0002592|+	track	0	0.0	CAGE	smooth muscle cell of the coronary artery	primary_cell	-0.09347
+CAGE|hCAGE CL:0002592|-	track	0	0.0	CAGE	smooth muscle cell of the coronary artery	primary_cell	0.44075
+CAGE|hCAGE CL:0002593|+	track	0	0.0	CAGE	smooth muscle cell of the internal thoracic artery	primary_cell	-0.30935
+CAGE|hCAGE CL:0002593|-	track	0	0.0	CAGE	smooth muscle cell of the internal thoracic artery	primary_cell	0.2853
+CAGE|hCAGE CL:0002594|+	track	0	0.0	CAGE	smooth muscle cell of the umbilical artery	primary_cell	-0.14638
+CAGE|hCAGE CL:0002594|-	track	0	0.0	CAGE	smooth muscle cell of the umbilical artery	primary_cell	0.42034
+CAGE|hCAGE CL:0002595|+	track	0	0.0	CAGE	smooth muscle cell of the subclavian artery	primary_cell	-0.03425
+CAGE|hCAGE CL:0002595|-	track	0	0.0	CAGE	smooth muscle cell of the subclavian artery	primary_cell	0.45646
+CAGE|hCAGE CL:0002596|+	track	0	0.0	CAGE	smooth muscle cell of the carotid artery	primary_cell	-0.16747
+CAGE|hCAGE CL:0002596|-	track	0	0.0	CAGE	smooth muscle cell of the carotid artery	primary_cell	0.41998
+CAGE|hCAGE CL:0002597|+	track	0	0.0	CAGE	smooth muscle cell of bladder	primary_cell	-0.04135
+CAGE|hCAGE CL:0002597|-	track	0	0.0	CAGE	smooth muscle cell of bladder	primary_cell	0.40342
+CAGE|hCAGE CL:0002598|+	track	0	0.0	CAGE	bronchial smooth muscle cell	primary_cell	-0.02677
+CAGE|hCAGE CL:0002598|-	track	0	0.0	CAGE	bronchial smooth muscle cell	primary_cell	0.4209
+CAGE|hCAGE CL:0002599|+	track	0	0.0	CAGE	smooth muscle cell of the esophagus	primary_cell	-0.35958
+CAGE|hCAGE CL:0002599|-	track	0	0.0	CAGE	smooth muscle cell of the esophagus	primary_cell	0.14913
+CAGE|hCAGE CL:0002600|+	track	0	0.0	CAGE	smooth muscle cell of trachea	primary_cell	-0.05529
+CAGE|hCAGE CL:0002600|-	track	0	0.0	CAGE	smooth muscle cell of trachea	primary_cell	0.43637
+CAGE|hCAGE CL:0002601|+	track	0	0.0	CAGE	uterine smooth muscle cell	primary_cell	-0.10612
+CAGE|hCAGE CL:0002601|-	track	0	0.0	CAGE	uterine smooth muscle cell	primary_cell	0.43645
+CAGE|hCAGE CL:0002602|+	track	0	0.0	CAGE	annulus pulposus cell	primary_cell	-0.09101
+CAGE|hCAGE CL:0002602|-	track	0	0.0	CAGE	annulus pulposus cell	primary_cell	0.40983
+CAGE|hCAGE CL:0002603|+	track	0	0.0	CAGE	astrocyte of the cerebellum	primary_cell	0.2265
+CAGE|hCAGE CL:0002603|-	track	0	0.0	CAGE	astrocyte of the cerebellum	primary_cell	0.48779
+CAGE|hCAGE CL:0002605|+	track	0	0.0	CAGE	astrocyte of the cerebral cortex	primary_cell	-0.17911
+CAGE|hCAGE CL:0002605|-	track	0	0.0	CAGE	astrocyte of the cerebral cortex	primary_cell	0.37911
+CAGE|hCAGE CL:0002615|+	track	0	0.0	CAGE	adipocyte of omentum tissue	primary_cell	-0.29006
+CAGE|hCAGE CL:0002615|-	track	0	0.0	CAGE	adipocyte of omentum tissue	primary_cell	0.29214
+CAGE|hCAGE CL:0002616|+	track	0	0.0	CAGE	perirenal adipocyte cell	primary_cell	-0.11884
+CAGE|hCAGE CL:0002616|-	track	0	0.0	CAGE	perirenal adipocyte cell	primary_cell	0.40826
+CAGE|hCAGE CL:0002617|+	track	0	0.0	CAGE	adipocyte of breast	primary_cell	-0.28821
+CAGE|hCAGE CL:0002617|-	track	0	0.0	CAGE	adipocyte of breast	primary_cell	0.29385
+CAGE|hCAGE CL:0002618|+	track	0	0.0	CAGE	endothelial cell of umbilical vein	primary_cell	-0.19466
+CAGE|hCAGE CL:0002618|-	track	0	0.0	CAGE	endothelial cell of umbilical vein	primary_cell	0.38653
+CAGE|hCAGE CL:0002620|+	track	0	0.0	CAGE	skin fibroblast	primary_cell	-0.39773
+CAGE|hCAGE CL:0002620|-	track	0	0.0	CAGE	skin fibroblast	primary_cell	0.11984
+CAGE|hCAGE CL:0002621|+	track	0	0.0	CAGE	gingival epithelial cell	primary_cell	0.04279
+CAGE|hCAGE CL:0002621|-	track	0	0.0	CAGE	gingival epithelial cell	primary_cell	0.46787
+CAGE|hCAGE CL:0002622|+	track	0	0.0	CAGE	prostate stromal cell	primary_cell	-0.28561
+CAGE|hCAGE CL:0002622|-	track	0	0.0	CAGE	prostate stromal cell	primary_cell	0.31558
+CAGE|hCAGE CL:0002623|+	track	0	0.0	CAGE	acinar cell of salivary gland	primary_cell	-0.2248
+CAGE|hCAGE CL:0002623|-	track	0	0.0	CAGE	acinar cell of salivary gland	primary_cell	0.31012
+CAGE|hCAGE CL:0002677|+	track	0	0.0	CAGE	naive regulatory T cell	primary_cell	-0.07589
+CAGE|hCAGE CL:0002677|-	track	0	0.0	CAGE	naive regulatory T cell	primary_cell	0.38796
+CAGE|hCAGE CL:1000280|+	track	0	0.0	CAGE	smooth muscle cell of colon	primary_cell	-0.19955
+CAGE|hCAGE CL:1000280|-	track	0	0.0	CAGE	smooth muscle cell of colon	primary_cell	0.3933
+CAGE|hCAGE CL:1000413|+	track	0	0.0	CAGE	endothelial cell of artery	primary_cell	-0.18448
+CAGE|hCAGE CL:1000413|-	track	0	0.0	CAGE	endothelial cell of artery	primary_cell	0.39559
+CAGE|hCAGE CL:1000428|+	track	0	0.0	CAGE	stem cell of epidermis	primary_cell	0.1134
+CAGE|hCAGE CL:1000428|-	track	0	0.0	CAGE	stem cell of epidermis	primary_cell	0.4853
+CAGE|hCAGE CL:1000487|+	track	0	0.0	CAGE	smooth muscle cell of prostate	primary_cell	-0.08802
+CAGE|hCAGE CL:1000487|-	track	0	0.0	CAGE	smooth muscle cell of prostate	primary_cell	0.43281
+CAGE|hCAGE CL:1000494|+	track	0	0.0	CAGE	nephron tubule epithelial cell	primary_cell	-0.23938
+CAGE|hCAGE CL:1000494|-	track	0	0.0	CAGE	nephron tubule epithelial cell	primary_cell	0.33642
+CAGE|hCAGE EFO:0001086|+	track	0	0.0	CAGE	A549	cell_line	0.09665
+CAGE|hCAGE EFO:0001086|-	track	0	0.0	CAGE	A549	cell_line	0.45684
+CAGE|hCAGE EFO:0001099|+	track	0	0.0	CAGE	Caco-2	cell_line	0.02585
+CAGE|hCAGE EFO:0001099|-	track	0	0.0	CAGE	Caco-2	cell_line	0.44561
+CAGE|hCAGE EFO:0001182|+	track	0	0.0	CAGE	HEK293	cell_line	0.10585
+CAGE|hCAGE EFO:0001182|-	track	0	0.0	CAGE	HEK293	cell_line	0.36786
+CAGE|hCAGE EFO:0001187|+	track	0	0.0	CAGE	HepG2	cell_line	0.39979
+CAGE|hCAGE EFO:0001187|-	track	0	0.0	CAGE	HepG2	cell_line	0.51698
+CAGE|hCAGE EFO:0001253|+	track	0	0.0	CAGE	THP-1	cell_line	-0.03373
+CAGE|hCAGE EFO:0001253|-	track	0	0.0	CAGE	THP-1	cell_line	0.42047
+CAGE|hCAGE EFO:0002059|+	track	0	0.0	CAGE	HT1080	cell_line	0.33357
+CAGE|hCAGE EFO:0002059|-	track	0	0.0	CAGE	HT1080	cell_line	0.50375
+CAGE|hCAGE EFO:0002067|+	track	0	0.0	CAGE	K562	cell_line	-0.09303
+CAGE|hCAGE EFO:0002067|-	track	0	0.0	CAGE	K562	cell_line	0.27577
+CAGE|hCAGE EFO:0002074|+	track	0	0.0	CAGE	PC-3	cell_line	-0.23431
+CAGE|hCAGE EFO:0002074|-	track	0	0.0	CAGE	PC-3	cell_line	0.31315
+CAGE|hCAGE EFO:0002101|+	track	0	0.0	CAGE	A172	cell_line	0.03912
+CAGE|hCAGE EFO:0002101|-	track	0	0.0	CAGE	A172	cell_line	0.43447
+CAGE|hCAGE EFO:0002179|+	track	0	0.0	CAGE	G401	cell_line	-0.04297
+CAGE|hCAGE EFO:0002179|-	track	0	0.0	CAGE	G401	cell_line	0.41791
+CAGE|hCAGE EFO:0002285|+	track	0	0.0	CAGE	NCI-H226	cell_line	-0.32082
+CAGE|hCAGE EFO:0002285|-	track	0	0.0	CAGE	NCI-H226	cell_line	0.16714
+CAGE|hCAGE EFO:0002324|+	track	0	0.0	CAGE	Raji	cell_line	-0.11701
+CAGE|hCAGE EFO:0002324|-	track	0	0.0	CAGE	Raji	cell_line	0.25582
+CAGE|hCAGE EFO:0002784|+	track	0	0.0	CAGE	GM12878	cell_line	0.2336
+CAGE|hCAGE EFO:0002784|-	track	0	0.0	CAGE	GM12878	cell_line	0.40784
+CAGE|hCAGE EFO:0002791|+	track	0	0.0	CAGE	HeLa-S3	cell_line	-0.25766
+CAGE|hCAGE EFO:0002791|-	track	0	0.0	CAGE	HeLa-S3	cell_line	0.35662
+CAGE|hCAGE EFO:0002793|+	track	0	0.0	CAGE	HL-60	cell_line	-0.22569
+CAGE|hCAGE EFO:0002793|-	track	0	0.0	CAGE	HL-60	cell_line	0.26554
+CAGE|hCAGE EFO:0002796|+	track	0	0.0	CAGE	Jurkat	cell_line	-0.25714
+CAGE|hCAGE EFO:0002796|-	track	0	0.0	CAGE	Jurkat	cell_line	0.17312
+CAGE|hCAGE EFO:0002860|+	track	0	0.0	CAGE	SK-N-MC	cell_line	0.1735
+CAGE|hCAGE EFO:0002860|-	track	0	0.0	CAGE	SK-N-MC	cell_line	0.42429
+CAGE|hCAGE EFO:0003044|+	track	0	0.0	CAGE	NCI-H460	cell_line	0.34392
+CAGE|hCAGE EFO:0003044|-	track	0	0.0	CAGE	NCI-H460	cell_line	0.51774
+CAGE|hCAGE EFO:0005441|+	track	0	0.0	CAGE	DU 145	cell_line	-0.34942
+CAGE|hCAGE EFO:0005441|-	track	0	0.0	CAGE	DU 145	cell_line	0.19203
+CAGE|hCAGE UBERON:0000002|+	track	0	0.0	CAGE	uterine cervix	tissue	-0.14693
+CAGE|hCAGE UBERON:0000002|-	track	0	0.0	CAGE	uterine cervix	tissue	0.38696
+CAGE|hCAGE UBERON:0000007|+	track	0	0.0	CAGE	pituitary gland	tissue	-0.27998
+CAGE|hCAGE UBERON:0000007|-	track	0	0.0	CAGE	pituitary gland	tissue	0.26875
+CAGE|hCAGE UBERON:0000014|+	track	0	0.0	CAGE	zone of skin	tissue	-0.0028
+CAGE|hCAGE UBERON:0000014|-	track	0	0.0	CAGE	zone of skin	tissue	0.42725
+CAGE|hCAGE UBERON:0000019|+	track	0	0.0	CAGE	camera-type eye	tissue	0.32708
+CAGE|hCAGE UBERON:0000019|-	track	0	0.0	CAGE	camera-type eye	tissue	0.47899
+CAGE|hCAGE UBERON:0000029|+	track	0	0.0	CAGE	lymph node	tissue	-0.13505
+CAGE|hCAGE UBERON:0000029|-	track	0	0.0	CAGE	lymph node	tissue	0.38098
+CAGE|hCAGE UBERON:0000057|+	track	0	0.0	CAGE	urethra	tissue	-0.33196
+CAGE|hCAGE UBERON:0000057|-	track	0	0.0	CAGE	urethra	tissue	0.02025
+CAGE|hCAGE UBERON:0000178|+	track	0	0.0	CAGE	blood	primary_cell	0.06428
+CAGE|hCAGE UBERON:0000178|-	track	0	0.0	CAGE	blood	primary_cell	0.35766
+CAGE|hCAGE UBERON:0000305|+	track	0	0.0	CAGE	amnion	primary_cell	-0.21493
+CAGE|hCAGE UBERON:0000305|-	track	0	0.0	CAGE	amnion	primary_cell	0.2815
+CAGE|hCAGE UBERON:0000310|+	track	0	0.0	CAGE	breast	tissue	-0.05249
+CAGE|hCAGE UBERON:0000310|-	track	0	0.0	CAGE	breast	tissue	0.44657
+CAGE|hCAGE UBERON:0000341|+	track	0	0.0	CAGE	throat	tissue	0.25626
+CAGE|hCAGE UBERON:0000341|-	track	0	0.0	CAGE	throat	tissue	0.4818
+CAGE|hCAGE UBERON:0000473|+	track	0	0.0	CAGE	testis	tissue	0.17401
+CAGE|hCAGE UBERON:0000473|-	track	0	0.0	CAGE	testis	tissue	0.45531
+CAGE|hCAGE UBERON:0000920|+	track	0	0.0	CAGE	egg chorion	primary_cell	-0.24407
+CAGE|hCAGE UBERON:0000920|-	track	0	0.0	CAGE	egg chorion	primary_cell	0.30847
+CAGE|hCAGE UBERON:0000941|+	track	0	0.0	CAGE	cranial nerve II	tissue	-0.09092
+CAGE|hCAGE UBERON:0000941|-	track	0	0.0	CAGE	cranial nerve II	tissue	0.22553
+CAGE|hCAGE UBERON:0000945|+	track	0	0.0	CAGE	stomach	tissue	-0.11721
+CAGE|hCAGE UBERON:0000945|-	track	0	0.0	CAGE	stomach	tissue	0.31502
+CAGE|hCAGE UBERON:0000947|+	track	0	0.0	CAGE	aorta	tissue	0.34168
+CAGE|hCAGE UBERON:0000947|-	track	0	0.0	CAGE	aorta	tissue	0.50237
+CAGE|hCAGE UBERON:0000948|+	track	0	0.0	CAGE	heart	tissue	-0.07382
+CAGE|hCAGE UBERON:0000948|-	track	0	0.0	CAGE	heart	tissue	0.41311
+CAGE|hCAGE UBERON:0000955|+	track	0	0.0	CAGE	brain	tissue	0.33958
+CAGE|hCAGE UBERON:0000955|-	track	0	0.0	CAGE	brain	tissue	0.47115
+CAGE|hCAGE UBERON:0000966|+	track	0	0.0	CAGE	retina	tissue	0.51802
+CAGE|hCAGE UBERON:0000966|-	track	0	0.0	CAGE	retina	tissue	0.55846
+CAGE|hCAGE UBERON:0000988|+	track	0	0.0	CAGE	pons	tissue	0.47998
+CAGE|hCAGE UBERON:0000988|-	track	0	0.0	CAGE	pons	tissue	0.51019
+CAGE|hCAGE UBERON:0000989|+	track	0	0.0	CAGE	penis	tissue	-0.29657
+CAGE|hCAGE UBERON:0000989|-	track	0	0.0	CAGE	penis	tissue	0.12528
+CAGE|hCAGE UBERON:0000992|+	track	0	0.0	CAGE	female gonad	tissue	-0.07016
+CAGE|hCAGE UBERON:0000992|-	track	0	0.0	CAGE	female gonad	tissue	0.41733
+CAGE|hCAGE UBERON:0000995|+	track	0	0.0	CAGE	uterus	tissue	-0.08786
+CAGE|hCAGE UBERON:0000995|-	track	0	0.0	CAGE	uterus	tissue	0.43226
+CAGE|hCAGE UBERON:0000996|+	track	0	0.0	CAGE	vagina	tissue	-0.15543
+CAGE|hCAGE UBERON:0000996|-	track	0	0.0	CAGE	vagina	tissue	0.37586
+CAGE|hCAGE UBERON:0000998|+	track	0	0.0	CAGE	seminal vesicle	tissue	-0.0896
+CAGE|hCAGE UBERON:0000998|-	track	0	0.0	CAGE	seminal vesicle	tissue	0.39128
+CAGE|hCAGE UBERON:0001000|+	track	0	0.0	CAGE	vas deferens	tissue	-0.21865
+CAGE|hCAGE UBERON:0001000|-	track	0	0.0	CAGE	vas deferens	tissue	0.24865
+CAGE|hCAGE UBERON:0001013|+	track	0	0.0	CAGE	adipose tissue	tissue	-0.30598
+CAGE|hCAGE UBERON:0001013|-	track	0	0.0	CAGE	adipose tissue	tissue	0.25716
+CAGE|hCAGE UBERON:0001043|+	track	0	0.0	CAGE	esophagus	tissue	-0.1457
+CAGE|hCAGE UBERON:0001043|-	track	0	0.0	CAGE	esophagus	tissue	0.37797
+CAGE|hCAGE UBERON:0001044|+	track	0	0.0	CAGE	saliva-secreting gland	tissue	0.4393
+CAGE|hCAGE UBERON:0001044|-	track	0	0.0	CAGE	saliva-secreting gland	tissue	0.51641
+CAGE|hCAGE UBERON:0001052|+	track	0	0.0	CAGE	rectum	tissue	-0.03763
+CAGE|hCAGE UBERON:0001052|-	track	0	0.0	CAGE	rectum	tissue	0.42168
+CAGE|hCAGE UBERON:0001103|+	track	0	0.0	CAGE	diaphragm	tissue	-0.08453
+CAGE|hCAGE UBERON:0001103|-	track	0	0.0	CAGE	diaphragm	tissue	0.39193
+CAGE|hCAGE UBERON:0001134|+	track	0	0.0	CAGE	skeletal muscle tissue	tissue	0.04034
+CAGE|hCAGE UBERON:0001134|-	track	0	0.0	CAGE	skeletal muscle tissue	tissue	0.42586
+CAGE|hCAGE UBERON:0001135|+	track	0	0.0	CAGE	smooth muscle tissue	tissue	-0.30896
+CAGE|hCAGE UBERON:0001135|-	track	0	0.0	CAGE	smooth muscle tissue	tissue	0.27345
+CAGE|hCAGE UBERON:0001154|+	track	0	0.0	CAGE	vermiform appendix	tissue	-0.08505
+CAGE|hCAGE UBERON:0001154|-	track	0	0.0	CAGE	vermiform appendix	tissue	0.36248
+CAGE|hCAGE UBERON:0001155|+	track	0	0.0	CAGE	colon	tissue	-0.26464
+CAGE|hCAGE UBERON:0001155|-	track	0	0.0	CAGE	colon	tissue	0.32267
+CAGE|hCAGE UBERON:0001255|+	track	0	0.0	CAGE	urinary bladder	tissue	-0.07799
+CAGE|hCAGE UBERON:0001255|-	track	0	0.0	CAGE	urinary bladder	tissue	0.39357
+CAGE|hCAGE UBERON:0001264|+	track	0	0.0	CAGE	pancreas	tissue	-0.07545
+CAGE|hCAGE UBERON:0001264|-	track	0	0.0	CAGE	pancreas	tissue	0.34739
+CAGE|hCAGE UBERON:0001301|+	track	0	0.0	CAGE	epididymis	tissue	-0.07224
+CAGE|hCAGE UBERON:0001301|-	track	0	0.0	CAGE	epididymis	tissue	0.43474
+CAGE|hCAGE UBERON:0001359|+	track	0	0.0	CAGE	cerebrospinal fluid	tissue	-0.05265
+CAGE|hCAGE UBERON:0001359|-	track	0	0.0	CAGE	cerebrospinal fluid	tissue	0.32363
+CAGE|hCAGE UBERON:0001389|+	track	0	0.0	CAGE	soleus muscle	tissue	-0.4418
+CAGE|hCAGE UBERON:0001389|-	track	0	0.0	CAGE	soleus muscle	tissue	-0.28063
+CAGE|hCAGE UBERON:0001602|+	track	0	0.0	CAGE	medial rectus extraocular muscle	tissue	-0.40872
+CAGE|hCAGE UBERON:0001602|-	track	0	0.0	CAGE	medial rectus extraocular muscle	tissue	-0.16565
+CAGE|hCAGE UBERON:0001603|+	track	0	0.0	CAGE	lateral rectus extra-ocular muscle	tissue	-0.39655
+CAGE|hCAGE UBERON:0001603|-	track	0	0.0	CAGE	lateral rectus extra-ocular muscle	tissue	-0.07498
+CAGE|hCAGE UBERON:0001637|+	track	0	0.0	CAGE	artery	tissue	-0.17788
+CAGE|hCAGE UBERON:0001637|-	track	0	0.0	CAGE	artery	tissue	0.30994
+CAGE|hCAGE UBERON:0001638|+	track	0	0.0	CAGE	vein	tissue	-0.13129
+CAGE|hCAGE UBERON:0001638|-	track	0	0.0	CAGE	vein	tissue	0.3481
+CAGE|hCAGE UBERON:0001723|+	track	0	0.0	CAGE	tongue	tissue	-0.03493
+CAGE|hCAGE UBERON:0001723|-	track	0	0.0	CAGE	tongue	tissue	0.41229
+CAGE|hCAGE UBERON:0001736|+	track	0	0.0	CAGE	submandibular gland	tissue	0.33909
+CAGE|hCAGE UBERON:0001736|-	track	0	0.0	CAGE	submandibular gland	tissue	0.48503
+CAGE|hCAGE UBERON:0001797|+	track	0	0.0	CAGE	vitreous humor	tissue	-0.18437
+CAGE|hCAGE UBERON:0001797|-	track	0	0.0	CAGE	vitreous humor	tissue	0.21075
+CAGE|hCAGE UBERON:0001831|+	track	0	0.0	CAGE	parotid gland	tissue	0.15782
+CAGE|hCAGE UBERON:0001831|-	track	0	0.0	CAGE	parotid gland	tissue	0.38536
+CAGE|hCAGE UBERON:0001870|+	track	0	0.0	CAGE	frontal cortex	tissue	0.39264
+CAGE|hCAGE UBERON:0001870|-	track	0	0.0	CAGE	frontal cortex	tissue	0.47089
+CAGE|hCAGE UBERON:0001871|+	track	0	0.0	CAGE	temporal lobe	tissue	0.13784
+CAGE|hCAGE UBERON:0001871|-	track	0	0.0	CAGE	temporal lobe	tissue	0.39216
+CAGE|hCAGE UBERON:0001872|+	track	0	0.0	CAGE	parietal lobe	tissue	0.09086
+CAGE|hCAGE UBERON:0001872|-	track	0	0.0	CAGE	parietal lobe	tissue	0.39888
+CAGE|hCAGE UBERON:0001873|+	track	0	0.0	CAGE	caudate nucleus	tissue	0.14295
+CAGE|hCAGE UBERON:0001873|-	track	0	0.0	CAGE	caudate nucleus	tissue	0.42475
+CAGE|hCAGE UBERON:0001874|+	track	0	0.0	CAGE	putamen	tissue	0.02961
+CAGE|hCAGE UBERON:0001874|-	track	0	0.0	CAGE	putamen	tissue	0.39935
+CAGE|hCAGE UBERON:0001875|+	track	0	0.0	CAGE	globus pallidus	tissue	0.15167
+CAGE|hCAGE UBERON:0001875|-	track	0	0.0	CAGE	globus pallidus	tissue	0.44305
+CAGE|hCAGE UBERON:0001876|+	track	0	0.0	CAGE	amygdala	tissue	-0.00522
+CAGE|hCAGE UBERON:0001876|-	track	0	0.0	CAGE	amygdala	tissue	0.38444
+CAGE|hCAGE UBERON:0001882|+	track	0	0.0	CAGE	nucleus accumbens	tissue	0.39871
+CAGE|hCAGE UBERON:0001882|-	track	0	0.0	CAGE	nucleus accumbens	tissue	0.47169
+CAGE|hCAGE UBERON:0001894|+	track	0	0.0	CAGE	diencephalon	tissue	0.4872
+CAGE|hCAGE UBERON:0001894|-	track	0	0.0	CAGE	diencephalon	tissue	0.51515
+CAGE|hCAGE UBERON:0001896|+	track	0	0.0	CAGE	medulla oblongata	tissue	0.38968
+CAGE|hCAGE UBERON:0001896|-	track	0	0.0	CAGE	medulla oblongata	tissue	0.48043
+CAGE|hCAGE UBERON:0001897|+	track	0	0.0	CAGE	dorsal plus ventral thalamus	tissue	0.2716
+CAGE|hCAGE UBERON:0001897|-	track	0	0.0	CAGE	dorsal plus ventral thalamus	tissue	0.43954
+CAGE|hCAGE UBERON:0001905|+	track	0	0.0	CAGE	pineal body	tissue	-0.17985
+CAGE|hCAGE UBERON:0001905|-	track	0	0.0	CAGE	pineal body	tissue	0.20589
+CAGE|hCAGE UBERON:0001954|+	track	0	0.0	CAGE	Ammon's horn	tissue	-0.02673
+CAGE|hCAGE UBERON:0001954|-	track	0	0.0	CAGE	Ammon's horn	tissue	0.37463
+CAGE|hCAGE UBERON:0001987|+	track	0	0.0	CAGE	placenta	tissue	-0.10589
+CAGE|hCAGE UBERON:0001987|-	track	0	0.0	CAGE	placenta	tissue	0.36588
+CAGE|hCAGE UBERON:0002021|+	track	0	0.0	CAGE	occipital lobe	tissue	0.11413
+CAGE|hCAGE UBERON:0002021|-	track	0	0.0	CAGE	occipital lobe	tissue	0.39653
+CAGE|hCAGE UBERON:0002022|+	track	0	0.0	CAGE	insula	tissue	0.35909
+CAGE|hCAGE UBERON:0002022|-	track	0	0.0	CAGE	insula	tissue	0.45834
+CAGE|hCAGE UBERON:0002037|+	track	0	0.0	CAGE	cerebellum	tissue	-0.2389
+CAGE|hCAGE UBERON:0002037|-	track	0	0.0	CAGE	cerebellum	tissue	0.22313
+CAGE|hCAGE UBERON:0002038|+	track	0	0.0	CAGE	substantia nigra	tissue	0.31415
+CAGE|hCAGE UBERON:0002038|-	track	0	0.0	CAGE	substantia nigra	tissue	0.44739
+CAGE|hCAGE UBERON:0002046|+	track	0	0.0	CAGE	thyroid gland	tissue	-0.29091
+CAGE|hCAGE UBERON:0002046|-	track	0	0.0	CAGE	thyroid gland	tissue	0.26365
+CAGE|hCAGE UBERON:0002048|+	track	0	0.0	CAGE	lung	tissue	-0.03543
+CAGE|hCAGE UBERON:0002048|-	track	0	0.0	CAGE	lung	tissue	0.41068
+CAGE|hCAGE UBERON:0002079|+	track	0	0.0	CAGE	left cardiac atrium	tissue	0.14108
+CAGE|hCAGE UBERON:0002079|-	track	0	0.0	CAGE	left cardiac atrium	tissue	0.46395
+CAGE|hCAGE UBERON:0002084|+	track	0	0.0	CAGE	heart left ventricle	tissue	-0.01722
+CAGE|hCAGE UBERON:0002084|-	track	0	0.0	CAGE	heart left ventricle	tissue	0.42741
+CAGE|hCAGE UBERON:0002106|+	track	0	0.0	CAGE	spleen	tissue	0.00264
+CAGE|hCAGE UBERON:0002106|-	track	0	0.0	CAGE	spleen	tissue	0.38439
+CAGE|hCAGE UBERON:0002107|+	track	0	0.0	CAGE	liver	tissue	-0.08569
+CAGE|hCAGE UBERON:0002107|-	track	0	0.0	CAGE	liver	tissue	0.38384
+CAGE|hCAGE UBERON:0002108|+	track	0	0.0	CAGE	small intestine	tissue	-0.16319
+CAGE|hCAGE UBERON:0002108|-	track	0	0.0	CAGE	small intestine	tissue	0.36109
+CAGE|hCAGE UBERON:0002110|+	track	0	0.0	CAGE	gallbladder	tissue	-0.04448
+CAGE|hCAGE UBERON:0002110|-	track	0	0.0	CAGE	gallbladder	tissue	0.4316
+CAGE|hCAGE UBERON:0002113|+	track	0	0.0	CAGE	kidney	tissue	-0.20294
+CAGE|hCAGE UBERON:0002113|-	track	0	0.0	CAGE	kidney	tissue	0.39055
+CAGE|hCAGE UBERON:0002114|+	track	0	0.0	CAGE	duodenum	tissue	-0.23129
+CAGE|hCAGE UBERON:0002114|-	track	0	0.0	CAGE	duodenum	tissue	0.30546
+CAGE|hCAGE UBERON:0002118|+	track	0	0.0	CAGE	right ovary	primary_cell	-0.0376
+CAGE|hCAGE UBERON:0002118|-	track	0	0.0	CAGE	right ovary	primary_cell	0.46647
+CAGE|hCAGE UBERON:0002119|+	track	0	0.0	CAGE	left ovary	primary_cell	0.04698
+CAGE|hCAGE UBERON:0002119|-	track	0	0.0	CAGE	left ovary	primary_cell	0.47342
+CAGE|hCAGE UBERON:0002134|+	track	0	0.0	CAGE	tricuspid valve	tissue	-0.25094
+CAGE|hCAGE UBERON:0002134|-	track	0	0.0	CAGE	tricuspid valve	tissue	0.03268
+CAGE|hCAGE UBERON:0002135|+	track	0	0.0	CAGE	mitral valve	tissue	0.00452
+CAGE|hCAGE UBERON:0002135|-	track	0	0.0	CAGE	mitral valve	tissue	0.426
+CAGE|hCAGE UBERON:0002146|+	track	0	0.0	CAGE	pulmonary valve	tissue	-0.36954
+CAGE|hCAGE UBERON:0002146|-	track	0	0.0	CAGE	pulmonary valve	tissue	-0.17375
+CAGE|hCAGE UBERON:0002148|+	track	0	0.0	CAGE	locus ceruleus	tissue	0.27616
+CAGE|hCAGE UBERON:0002148|-	track	0	0.0	CAGE	locus ceruleus	tissue	0.44038
+CAGE|hCAGE UBERON:0002171|+	track	0	0.0	CAGE	lower lobe of right lung	tissue	-0.15155
+CAGE|hCAGE UBERON:0002171|-	track	0	0.0	CAGE	lower lobe of right lung	tissue	0.40649
+CAGE|hCAGE UBERON:0002240|+	track	0	0.0	CAGE	spinal cord	tissue	0.39255
+CAGE|hCAGE UBERON:0002240|-	track	0	0.0	CAGE	spinal cord	tissue	0.482
+CAGE|hCAGE UBERON:0002331|+	track	0	0.0	CAGE	umbilical cord	tissue	-0.2473
+CAGE|hCAGE UBERON:0002331|-	track	0	0.0	CAGE	umbilical cord	tissue	0.28855
+CAGE|hCAGE UBERON:0002336|+	track	0	0.0	CAGE	corpus callosum	tissue	0.50191
+CAGE|hCAGE UBERON:0002336|-	track	0	0.0	CAGE	corpus callosum	tissue	0.52478
+CAGE|hCAGE UBERON:0002360|+	track	0	0.0	CAGE	meninx	tissue	0.29689
+CAGE|hCAGE UBERON:0002360|-	track	0	0.0	CAGE	meninx	tissue	0.45468
+CAGE|hCAGE UBERON:0002363|+	track	0	0.0	CAGE	dura mater	tissue	-0.03523
+CAGE|hCAGE UBERON:0002363|-	track	0	0.0	CAGE	dura mater	tissue	0.42995
+CAGE|hCAGE UBERON:0002367|+	track	0	0.0	CAGE	prostate gland	tissue	-0.03381
+CAGE|hCAGE UBERON:0002367|-	track	0	0.0	CAGE	prostate gland	tissue	0.43055
+CAGE|hCAGE UBERON:0002369|+	track	0	0.0	CAGE	adrenal gland	tissue	0.1345
+CAGE|hCAGE UBERON:0002369|-	track	0	0.0	CAGE	adrenal gland	tissue	0.45503
+CAGE|hCAGE UBERON:0002370|+	track	0	0.0	CAGE	thymus	tissue	-0.14603
+CAGE|hCAGE UBERON:0002370|-	track	0	0.0	CAGE	thymus	tissue	0.31902
+CAGE|hCAGE UBERON:0002371|+	track	0	0.0	CAGE	bone marrow	tissue	-0.16168
+CAGE|hCAGE UBERON:0002371|-	track	0	0.0	CAGE	bone marrow	tissue	0.10405
+CAGE|hCAGE UBERON:0002372|+	track	0	0.0	CAGE	tonsil	tissue	0.09455
+CAGE|hCAGE UBERON:0002372|-	track	0	0.0	CAGE	tonsil	tissue	0.42511
+CAGE|hCAGE UBERON:0002448|+	track	0	0.0	CAGE	fungiform papilla	tissue	-0.20815
+CAGE|hCAGE UBERON:0002448|-	track	0	0.0	CAGE	fungiform papilla	tissue	0.06966
+CAGE|hCAGE UBERON:0002581|+	track	0	0.0	CAGE	postcentral gyrus	tissue	0.40984
+CAGE|hCAGE UBERON:0002581|-	track	0	0.0	CAGE	postcentral gyrus	tissue	0.48616
+CAGE|hCAGE UBERON:0002702|+	track	0	0.0	CAGE	middle frontal gyrus	tissue	0.20032
+CAGE|hCAGE UBERON:0002702|-	track	0	0.0	CAGE	middle frontal gyrus	tissue	0.42905
+CAGE|hCAGE UBERON:0002771|+	track	0	0.0	CAGE	middle temporal gyrus	tissue	-0.0317
+CAGE|hCAGE UBERON:0002771|-	track	0	0.0	CAGE	middle temporal gyrus	tissue	0.37101
+CAGE|hCAGE UBERON:0002902|+	track	0	0.0	CAGE	occipital pole	tissue	0.40745
+CAGE|hCAGE UBERON:0002902|-	track	0	0.0	CAGE	occipital pole	tissue	0.48521
+CAGE|hCAGE UBERON:0003112|+	track	0	0.0	CAGE	olfactory region	tissue	0.25835
+CAGE|hCAGE UBERON:0003112|-	track	0	0.0	CAGE	olfactory region	tissue	0.41831
+CAGE|hCAGE UBERON:0003126|+	track	0	0.0	CAGE	trachea	tissue	0.42617
+CAGE|hCAGE UBERON:0003126|-	track	0	0.0	CAGE	trachea	tissue	0.52471
+CAGE|hCAGE UBERON:0003701|+	track	0	0.0	CAGE	calcaneal tendon	tissue	-0.16242
+CAGE|hCAGE UBERON:0003701|-	track	0	0.0	CAGE	calcaneal tendon	tissue	0.28621
+CAGE|hCAGE UBERON:0003729|+	track	0	0.0	CAGE	mouth mucosa	primary_cell	-0.23262
+CAGE|hCAGE UBERON:0003729|-	track	0	0.0	CAGE	mouth mucosa	primary_cell	0.38046
+CAGE|hCAGE UBERON:0004225|+	track	0	0.0	CAGE	respiratory system smooth muscle	primary_cell	-0.28022
+CAGE|hCAGE UBERON:0004225|-	track	0	0.0	CAGE	respiratory system smooth muscle	primary_cell	0.34
+CAGE|hCAGE UBERON:0005795|+	track	0	0.0	CAGE	embryonic uterus	tissue	-0.09005
+CAGE|hCAGE UBERON:0005795|-	track	0	0.0	CAGE	embryonic uterus	tissue	0.41196
+CAGE|hCAGE UBERON:0006322|+	track	0	0.0	CAGE	inferior rectus extraocular muscle	tissue	-0.41247
+CAGE|hCAGE UBERON:0006322|-	track	0	0.0	CAGE	inferior rectus extraocular muscle	tissue	-0.11223
+CAGE|hCAGE UBERON:0006323|+	track	0	0.0	CAGE	superior rectus extraocular muscle	tissue	-0.24496
+CAGE|hCAGE UBERON:0006323|-	track	0	0.0	CAGE	superior rectus extraocular muscle	tissue	0.22754
+CAGE|hCAGE UBERON:0006659|+	track	0	0.0	CAGE	cruciate ligament of knee	tissue	-0.23068
+CAGE|hCAGE UBERON:0006659|-	track	0	0.0	CAGE	cruciate ligament of knee	tissue	0.20501
+CAGE|hCAGE UBERON:0007023|+	track	0	0.0	CAGE	adult organism	primary_cell	-0.10258
+CAGE|hCAGE UBERON:0007023|-	track	0	0.0	CAGE	adult organism	primary_cell	0.36639
+CAGE|hCAGE UBERON:0007190|+	track	0	0.0	CAGE	paracentral gyrus	tissue	0.41633
+CAGE|hCAGE UBERON:0007190|-	track	0	0.0	CAGE	paracentral gyrus	tissue	0.48464
+CAGE|hCAGE UBERON:0008198|+	track	0	0.0	CAGE	nail plate	tissue	-0.22864
+CAGE|hCAGE UBERON:0008198|-	track	0	0.0	CAGE	nail plate	tissue	0.13712
+CAGE|hCAGE UBERON:0013777|+	track	0	0.0	CAGE	skin of palm of manus	tissue	-0.32977
+CAGE|hCAGE UBERON:0013777|-	track	0	0.0	CAGE	skin of palm of manus	tissue	0.03509
+DNASE|CL:0000047 DNase-seq|.	track	0	0.0	DNASE	neuronal stem cell	in_vitro_differentiated_cells	0.01038
+DNASE|CL:0000084 DNase-seq|.	track	0	0.0	DNASE	T-cell	primary_cell	0.12174
+DNASE|CL:0000115 DNase-seq|.	track	0	0.0	DNASE	endothelial cell	in_vitro_differentiated_cells	0.13075
+DNASE|CL:0000127 DNase-seq|.	track	0	0.0	DNASE	astrocyte	primary_cell	0.43962
+DNASE|CL:0000134 DNase-seq|.	track	0	0.0	DNASE	mesenchymal stem cell	in_vitro_differentiated_cells	0.35642
+DNASE|CL:0000136 DNase-seq|.	track	0	0.0	DNASE	adipocyte	in_vitro_differentiated_cells	0.09211
+DNASE|CL:0000138 DNase-seq|.	track	0	0.0	DNASE	chondrocyte	in_vitro_differentiated_cells	-0.02575
+DNASE|CL:0000182 DNase-seq|.	track	0	0.0	DNASE	hepatocyte	in_vitro_differentiated_cells	0.2393
+DNASE|CL:0000187 DNase-seq|.	track	0	0.0	DNASE	myocyte	in_vitro_differentiated_cells	0.40786
+DNASE|CL:0000188 DNase-seq|.	track	0	0.0	DNASE	skeletal muscle cell	primary_cell	0.4209
+DNASE|CL:0000223 DNase-seq|.	track	0	0.0	DNASE	endodermal cell	in_vitro_differentiated_cells	-0.11062
+DNASE|CL:0000236 DNase-seq|.	track	0	0.0	DNASE	B cell	primary_cell	0.28815
+DNASE|CL:0000312 DNase-seq|.	track	0	0.0	DNASE	keratinocyte	primary_cell	0.37136
+DNASE|CL:0000351 DNase-seq|.	track	0	0.0	DNASE	trophoblast cell	primary_cell	0.37701
+DNASE|CL:0000515 DNase-seq|.	track	0	0.0	DNASE	skeletal muscle myoblast	primary_cell	0.37183
+DNASE|CL:0000545 DNase-seq|.	track	0	0.0	DNASE	T-helper 1 cell	primary_cell	0.22331
+DNASE|CL:0000546 DNase-seq|.	track	0	0.0	DNASE	T-helper 2 cell	primary_cell	0.27954
+DNASE|CL:0000623 DNase-seq|.	track	0	0.0	DNASE	natural killer cell	primary_cell	0.12035
+DNASE|CL:0000624 DNase-seq|.	track	0	0.0	DNASE	CD4-positive, alpha-beta T cell	primary_cell	0.17832
+DNASE|CL:0000625 DNase-seq|.	track	0	0.0	DNASE	CD8-positive, alpha-beta T cell	primary_cell	0.15704
+DNASE|CL:0000632 DNase-seq|.	track	0	0.0	DNASE	hepatic stellate cell	primary_cell	0.13123
+DNASE|CL:0000653 DNase-seq|.	track	0	0.0	DNASE	glomerular visceral epithelial cell	primary_cell	0.09745
+DNASE|CL:0000679 DNase-seq|.	track	0	0.0	DNASE	glutamatergic neuron	in_vitro_differentiated_cells	0.10389
+DNASE|CL:0000706 DNase-seq|.	track	0	0.0	DNASE	choroid plexus epithelial cell	primary_cell	0.40326
+DNASE|CL:0000746 DNase-seq|.	track	0	0.0	DNASE	cardiac muscle cell	primary_cell	0.57156
+DNASE|CL:0000787 DNase-seq|.	track	0	0.0	DNASE	memory B cell	primary_cell	0.23125
+DNASE|CL:0000788 DNase-seq|.	track	0	0.0	DNASE	naive B cell	primary_cell	0.27455
+DNASE|CL:0000792 DNase-seq|.	track	0	0.0	DNASE	CD4-positive, CD25-positive, alpha-beta regulatory T cell	primary_cell	0.15014
+DNASE|CL:0000823 DNase-seq|.	track	0	0.0	DNASE	immature natural killer cell	primary_cell	0.17846
+DNASE|CL:0000837 DNase-seq|.	track	0	0.0	DNASE	hematopoietic multipotent progenitor cell	in_vitro_differentiated_cells	0.2593
+DNASE|CL:0000862 DNase-seq|.	track	0	0.0	DNASE	suppressor macrophage	primary_cell	0.43748
+DNASE|CL:0000863 DNase-seq|.	track	0	0.0	DNASE	inflammatory macrophage	primary_cell	0.3875
+DNASE|CL:0000895 DNase-seq|.	track	0	0.0	DNASE	naive thymus-derived CD4-positive, alpha-beta T cell	primary_cell	0.24349
+DNASE|CL:0000897 DNase-seq|.	track	0	0.0	DNASE	CD4-positive, alpha-beta memory T cell	primary_cell	0.16658
+DNASE|CL:0000899 DNase-seq|.	track	0	0.0	DNASE	T-helper 17 cell	primary_cell	0.17334
+DNASE|CL:0000900 DNase-seq|.	track	0	0.0	DNASE	naive thymus-derived CD8-positive, alpha-beta T cell	primary_cell	0.18253
+DNASE|CL:0000904 DNase-seq|.	track	0	0.0	DNASE	central memory CD4-positive, alpha-beta T cell	primary_cell	0.22015
+DNASE|CL:0000905 DNase-seq|.	track	0	0.0	DNASE	effector memory CD4-positive, alpha-beta T cell	primary_cell	0.17166
+DNASE|CL:0000907 DNase-seq|.	track	0	0.0	DNASE	central memory CD8-positive, alpha-beta T cell	primary_cell	0.11598
+DNASE|CL:0000909 DNase-seq|.	track	0	0.0	DNASE	CD8-positive, alpha-beta memory T cell	primary_cell	0.11286
+DNASE|CL:0000913 DNase-seq|.	track	0	0.0	DNASE	effector memory CD8-positive, alpha-beta T cell	primary_cell	0.09579
+DNASE|CL:0001042 DNase-seq|.	track	0	0.0	DNASE	T-helper 22 cell	primary_cell	0.23049
+DNASE|CL:0001044 DNase-seq|.	track	0	0.0	DNASE	effector CD4-positive, alpha-beta T cell	primary_cell	0.14024
+DNASE|CL:0001054 DNase-seq|.	track	0	0.0	DNASE	CD14-positive monocyte	primary_cell	0.2983
+DNASE|CL:0001059 DNase-seq|.	track	0	0.0	DNASE	common myeloid progenitor, CD34-positive	primary_cell	0.28008
+DNASE|CL:0002038 DNase-seq|.	track	0	0.0	DNASE	T follicular helper cell	primary_cell	0.19016
+DNASE|CL:0002061 DNase-seq|.	track	0	0.0	DNASE	T-helper 9 cell	primary_cell	0.12845
+DNASE|CL:0002231 DNase-seq|.	track	0	0.0	DNASE	epithelial cell of prostate	primary_cell	0.27593
+DNASE|CL:0002252 DNase-seq|.	track	0	0.0	DNASE	epithelial cell of esophagus	primary_cell	-0.23542
+DNASE|CL:0002304 DNase-seq|.	track	0	0.0	DNASE	non-pigmented ciliary epithelial cell	primary_cell	0.37409
+DNASE|CL:0002306 DNase-seq|.	track	0	0.0	DNASE	epithelial cell of proximal tubule	primary_cell	0.1536
+DNASE|CL:0002327 DNase-seq|.	track	0	0.0	DNASE	mammary epithelial cell	primary_cell	0.58907
+DNASE|CL:0002328 DNase-seq|.	track	0	0.0	DNASE	bronchial epithelial cell	primary_cell	-0.3336
+DNASE|CL:0002351 DNase-seq|.	track	0	0.0	DNASE	progenitor cell of endocrine pancreas	in_vitro_differentiated_cells	0.06075
+DNASE|CL:0002372 DNase-seq|.	track	0	0.0	DNASE	myotube	in_vitro_differentiated_cells	0.38511
+DNASE|CL:0002518 DNase-seq|.	track	0	0.0	DNASE	kidney epithelial cell	primary_cell	0.39045
+DNASE|CL:0002536 DNase-seq|.	track	0	0.0	DNASE	amniotic epithelial cell	primary_cell	0.36436
+DNASE|CL:0002547 DNase-seq|.	track	0	0.0	DNASE	fibroblast of the aortic adventitia	primary_cell	0.44952
+DNASE|CL:0002548 DNase-seq|.	track	0	0.0	DNASE	cardiac fibroblast	primary_cell	0.28857
+DNASE|CL:0002550 DNase-seq|.	track	0	0.0	DNASE	fibroblast of the conjunctiva	primary_cell	0.02987
+DNASE|CL:0002551 DNase-seq|.	track	0	0.0	DNASE	fibroblast of dermis	primary_cell	0.3912
+DNASE|CL:0002552 DNase-seq|.	track	0	0.0	DNASE	fibroblast of gingiva	primary_cell	0.10551
+DNASE|CL:0002553 DNase-seq|.	track	0	0.0	DNASE	fibroblast of lung	primary_cell	0.43612
+DNASE|CL:0002555 DNase-seq|.	track	0	0.0	DNASE	fibroblast of mammary gland	primary_cell	0.31246
+DNASE|CL:0002557 DNase-seq|.	track	0	0.0	DNASE	fibroblast of pulmonary artery	primary_cell	0.55868
+DNASE|CL:0002558 DNase-seq|.	track	0	0.0	DNASE	fibroblast of villous mesenchyme	primary_cell	0.33723
+DNASE|CL:0002565 DNase-seq|.	track	0	0.0	DNASE	iris pigment epithelial cell	primary_cell	-0.00055
+DNASE|CL:0002584 DNase-seq|.	track	0	0.0	DNASE	renal cortical epithelial cell	primary_cell	0.14253
+DNASE|CL:0002586 DNase-seq|.	track	0	0.0	DNASE	retinal pigment epithelial cell	primary_cell	0.59821
+DNASE|CL:0002590 DNase-seq|.	track	0	0.0	DNASE	smooth muscle cell of the brain vasculature	primary_cell	0.34312
+DNASE|CL:0002603 DNase-seq|.	track	0	0.0	DNASE	astrocyte of the cerebellum	primary_cell	0.33916
+DNASE|CL:0002604 DNase-seq|.	track	0	0.0	DNASE	astrocyte of the hippocampus	primary_cell	0.37442
+DNASE|CL:0002606 DNase-seq|.	track	0	0.0	DNASE	astrocyte of the spinal cord	primary_cell	0.31608
+DNASE|CL:0002618 DNase-seq|.	track	0	0.0	DNASE	endothelial cell of umbilical vein	primary_cell	-0.03708
+DNASE|CL:0010001 DNase-seq|.	track	0	0.0	DNASE	stromal cell of bone marrow	primary_cell	0.50006
+DNASE|CL:0011012 DNase-seq|.	track	0	0.0	DNASE	neural crest cell	in_vitro_differentiated_cells	0.51524
+DNASE|CL:0011019 DNase-seq|.	track	0	0.0	DNASE	mesothelial cell of epicardium	in_vitro_differentiated_cells	0.12267
+DNASE|CL:0011020 DNase-seq|.	track	0	0.0	DNASE	neural progenitor cell	in_vitro_differentiated_cells	0.00402
+DNASE|CL:0011021 DNase-seq|.	track	0	0.0	DNASE	fibroblast of upper back skin	primary_cell	0.3986
+DNASE|CL:0011022 DNase-seq|.	track	0	0.0	DNASE	fibroblast of skin of back	primary_cell	0.3257
+DNASE|CL:1000507 DNase-seq|.	track	0	0.0	DNASE	kidney tubule cell	primary_cell	0.14463
+DNASE|CL:1000892 DNase-seq|.	track	0	0.0	DNASE	kidney capillary endothelial cell	primary_cell	0.14259
+DNASE|CL:1001568 DNase-seq|.	track	0	0.0	DNASE	pulmonary artery endothelial cell	primary_cell	0.2202
+DNASE|CL:1001606 DNase-seq|.	track	0	0.0	DNASE	foreskin keratinocyte	primary_cell	0.45356
+DNASE|CL:1001608 DNase-seq|.	track	0	0.0	DNASE	foreskin fibroblast	primary_cell	0.22388
+DNASE|CL:2000000 DNase-seq|.	track	1	0.0	DNASE	epidermal melanocyte	primary_cell	0.63613
+DNASE|CL:2000010 DNase-seq|.	track	0	0.0	DNASE	dermis blood vessel endothelial cell	primary_cell	0.3964
+DNASE|CL:2000013 DNase-seq|.	track	0	0.0	DNASE	fibroblast of skin of abdomen	primary_cell	0.29613
+DNASE|CL:2000016 DNase-seq|.	track	0	0.0	DNASE	lung microvascular endothelial cell	primary_cell	0.27454
+DNASE|CL:2000017 DNase-seq|.	track	0	0.0	DNASE	fibroblast of peridontal ligament	primary_cell	0.41217
+DNASE|CL:2000041 DNase-seq|.	track	0	0.0	DNASE	dermis microvascular lymphatic vessel endothelial cell	primary_cell	0.35734
+DNASE|CL:2000043 DNase-seq|.	track	0	0.0	DNASE	brain pericyte	primary_cell	0.3579
+DNASE|CL:2000044 DNase-seq|.	track	0	0.0	DNASE	brain microvascular endothelial cell	primary_cell	0.39386
+DNASE|CL:2000045 DNase-seq|.	track	1	0.0	DNASE	foreskin melanocyte	primary_cell	0.66464
+DNASE|CLO:0003771 DNase-seq|.	track	0	0.0	DNASE	HK-2	cell_line	0.22224
+DNASE|CLO:0007045 DNase-seq|.	track	0	0.0	DNASE	Jurkat, Clone E6-1	cell_line	0.3546
+DNASE|CLO:0011092 DNase-seq|.	track	0	0.0	DNASE	AG20443	cell_line	0.03803
+DNASE|CLO:0016536 DNase-seq|.	track	0	0.0	DNASE	GM03348	cell_line	0.04668
+DNASE|CLO:0018812 DNase-seq|.	track	0	0.0	DNASE	GM04504	cell_line	0.30002
+DNASE|CLO:0018813 DNase-seq|.	track	0	0.0	DNASE	GM04503	cell_line	0.2138
+DNASE|CLO:0021511 DNase-seq|.	track	0	0.0	DNASE	AG10803	cell_line	0.29306
+DNASE|CLO:0021752 DNase-seq|.	track	0	0.0	DNASE	AG09309	cell_line	0.32594
+DNASE|CLO:0021754 DNase-seq|.	track	0	0.0	DNASE	AG09319	cell_line	0.23908
+DNASE|CLO:0033902 DNase-seq|.	track	0	0.0	DNASE	AG08396	cell_line	-0.18968
+DNASE|CLO:0033911 DNase-seq|.	track	0	0.0	DNASE	AG08395	cell_line	0.1507
+DNASE|CLO:0034837 DNase-seq|.	track	0	0.0	DNASE	AG04449	cell_line	0.24296
+DNASE|EFO:0000681 DNase-seq|.	track	0	0.0	DNASE	RCC	cell_line	0.08646
+DNASE|EFO:0001086 DNase-seq|.	track	0	0.0	DNASE	A549	cell_line	-0.32888
+DNASE|EFO:0001099 DNase-seq|.	track	0	0.0	DNASE	Caco-2	cell_line	-0.15368
+DNASE|EFO:0001187 DNase-seq|.	track	0	0.0	DNASE	HepG2	cell_line	0.52372
+DNASE|EFO:0001193 DNase-seq|.	track	0	0.0	DNASE	HT-29	cell_line	0.38169
+DNASE|EFO:0001196 DNase-seq|.	track	0	0.0	DNASE	IMR-90	cell_line	0.33758
+DNASE|EFO:0001200 DNase-seq|.	track	0	0.0	DNASE	MCF 10A	cell_line	-0.2226
+DNASE|EFO:0001203 DNase-seq|.	track	0	0.0	DNASE	MCF-7	cell_line	0.28372
+DNASE|EFO:0001221 DNase-seq|.	track	0	0.0	DNASE	NCI-H929	cell_line	0.04744
+DNASE|EFO:0001232 DNase-seq|.	track	0	0.0	DNASE	RKO	cell_line	-0.20253
+DNASE|EFO:0001247 DNase-seq|.	track	0	0.0	DNASE	T47D	cell_line	-0.02648
+DNASE|EFO:0002059 DNase-seq|.	track	0	0.0	DNASE	HT1080	cell_line	0.61401
+DNASE|EFO:0002067 DNase-seq|.	track	0	0.0	DNASE	K562	cell_line	0.11905
+DNASE|EFO:0002074 DNase-seq|.	track	0	0.0	DNASE	PC-3	cell_line	0.30112
+DNASE|EFO:0002083 DNase-seq|.	track	0	0.0	DNASE	SW480	cell_line	0.50425
+DNASE|EFO:0002101 DNase-seq|.	track	0	0.0	DNASE	A172	cell_line	0.50377
+DNASE|EFO:0002106 DNase-seq|.	track	0	0.0	DNASE	A673	cell_line	0.40327
+DNASE|EFO:0002108 DNase-seq|.	track	0	0.0	DNASE	ACHN	cell_line	-0.00642
+DNASE|EFO:0002140 DNase-seq|.	track	0	0.0	DNASE	COLO829	cell_line	0.66955
+DNASE|EFO:0002150 DNase-seq|.	track	0	0.0	DNASE	Caki2	cell_line	0.3794
+DNASE|EFO:0002179 DNase-seq|.	track	0	0.0	DNASE	G401	cell_line	0.12882
+DNASE|EFO:0002184 DNase-seq|.	track	0	0.0	DNASE	H4	cell_line	0.43257
+DNASE|EFO:0002234 DNase-seq|.	track	0	0.0	DNASE	MG63	cell_line	0.05419
+DNASE|EFO:0002246 DNase-seq|.	track	0	0.0	DNASE	NAMALWA	cell_line	0.16255
+DNASE|EFO:0002285 DNase-seq|.	track	0	0.0	DNASE	NCI-H226	cell_line	0.20537
+DNASE|EFO:0002322 DNase-seq|.	track	0	0.0	DNASE	RPMI8226	cell_line	0.02735
+DNASE|EFO:0002323 DNase-seq|.	track	0	0.0	DNASE	RWPE1	cell_line	-0.21777
+DNASE|EFO:0002330 DNase-seq|.	track	0	0.0	DNASE	SJSA1	cell_line	0.08934
+DNASE|EFO:0002713 DNase-seq|.	track	0	0.0	DNASE	Panc1	cell_line	0.31245
+DNASE|EFO:0002779 DNase-seq|.	track	0	0.0	DNASE	BJ	cell_line	0.27246
+DNASE|EFO:0002783 DNase-seq|.	track	0	0.0	DNASE	GM06990	cell_line	0.30005
+DNASE|EFO:0002784 DNase-seq|.	track	0	0.0	DNASE	GM12878	cell_line	0.32842
+DNASE|EFO:0002785 DNase-seq|.	track	0	0.0	DNASE	GM12891	cell_line	0.18322
+DNASE|EFO:0002788 DNase-seq|.	track	0	0.0	DNASE	GM19238	cell_line	0.20025
+DNASE|EFO:0002789 DNase-seq|.	track	0	0.0	DNASE	GM19239	cell_line	0.22209
+DNASE|EFO:0002790 DNase-seq|.	track	0	0.0	DNASE	GM19240	cell_line	0.19457
+DNASE|EFO:0002791 DNase-seq|.	track	0	0.0	DNASE	HeLa-S3	cell_line	-0.18572
+DNASE|EFO:0002793 DNase-seq|.	track	0	0.0	DNASE	HL-60	cell_line	0.16646
+DNASE|EFO:0002798 DNase-seq|.	track	0	0.0	DNASE	NB4	cell_line	0.33111
+DNASE|EFO:0002819 DNase-seq|.	track	0	0.0	DNASE	Calu3	cell_line	0.53329
+DNASE|EFO:0002824 DNase-seq|.	track	0	0.0	DNASE	HCT116	cell_line	0.34272
+DNASE|EFO:0002847 DNase-seq|.	track	0	0.0	DNASE	PC-9	cell_line	-0.04996
+DNASE|EFO:0002860 DNase-seq|.	track	0	0.0	DNASE	SK-N-MC	cell_line	0.46399
+DNASE|EFO:0003037 DNase-seq|.	track	0	0.0	DNASE	CMK	cell_line	0.25976
+DNASE|EFO:0003042 DNase-seq|.	track	0	0.0	DNASE	H1	cell_line	-0.05349
+DNASE|EFO:0003044 DNase-seq|.	track	0	0.0	DNASE	NCI-H460	cell_line	0.48687
+DNASE|EFO:0003045 DNase-seq|.	track	0	0.0	DNASE	H9	cell_line	-0.1206
+DNASE|EFO:0003072 DNase-seq|.	track	0	0.0	DNASE	SK-N-SH	cell_line	0.05202
+DNASE|EFO:0005236 DNase-seq|.	track	0	0.0	DNASE	NT2/D1	cell_line	0.09991
+DNASE|EFO:0005282 DNase-seq|.	track	0	0.0	DNASE	HS-5	cell_line	0.12953
+DNASE|EFO:0005283 DNase-seq|.	track	0	0.0	DNASE	HS-27A	cell_line	0.02723
+DNASE|EFO:0005337 DNase-seq|.	track	0	0.0	DNASE	GM12864	cell_line	0.22448
+DNASE|EFO:0005338 DNase-seq|.	track	0	0.0	DNASE	GM12865	cell_line	0.26924
+DNASE|EFO:0005345 DNase-seq|.	track	0	0.0	DNASE	GM13976	cell_line	0.22347
+DNASE|EFO:0005352 DNase-seq|.	track	0	0.0	DNASE	GM20000	cell_line	0.22902
+DNASE|EFO:0005384 DNase-seq|.	track	0	0.0	DNASE	HuH-7	cell_line	0.38177
+DNASE|EFO:0005696 DNase-seq|.	track	0	0.0	DNASE	D721Med	cell_line	0.18651
+DNASE|EFO:0005697 DNase-seq|.	track	0	0.0	DNASE	M059J	cell_line	0.40441
+DNASE|EFO:0005698 DNase-seq|.	track	0	0.0	DNASE	Daoy	cell_line	0.45827
+DNASE|EFO:0005704 DNase-seq|.	track	0	0.0	DNASE	HuH-7.5	cell_line	0.07253
+DNASE|EFO:0005707 DNase-seq|.	track	0	0.0	DNASE	RCC 7860	cell_line	-0.01874
+DNASE|EFO:0005709 DNase-seq|.	track	0	0.0	DNASE	HTR-8/SVneo	cell_line	0.21996
+DNASE|EFO:0005710 DNase-seq|.	track	0	0.0	DNASE	HFF-Myc	cell_line	0.29909
+DNASE|EFO:0005712 DNase-seq|.	track	0	0.0	DNASE	RPMI7951	cell_line	0.58182
+DNASE|EFO:0005714 DNase-seq|.	track	0	0.0	DNASE	LHCN-M2	cell_line	0.42196
+DNASE|EFO:0005715 DNase-seq|.	track	0	0.0	DNASE	WERI-Rb-1	cell_line	0.0444
+DNASE|EFO:0005719 DNase-seq|.	track	0	0.0	DNASE	Karpas-422	cell_line	0.04221
+DNASE|EFO:0005720 DNase-seq|.	track	1	0.0	DNASE	SK-MEL-5	cell_line	0.67239
+DNASE|EFO:0005721 DNase-seq|.	track	0	0.0	DNASE	SK-N-DZ	cell_line	-0.12177
+DNASE|EFO:0005722 DNase-seq|.	track	0	0.0	DNASE	SJCRH30	cell_line	0.51886
+DNASE|EFO:0005723 DNase-seq|.	track	0	0.0	DNASE	GM23248	cell_line	0.17567
+DNASE|EFO:0005724 DNase-seq|.	track	0	0.0	DNASE	MM.1S	cell_line	0.18682
+DNASE|EFO:0005725 DNase-seq|.	track	0	0.0	DNASE	BE2C	cell_line	0.15172
+DNASE|EFO:0005726 DNase-seq|.	track	0	0.0	DNASE	LNCaP clone FGC	cell_line	-0.36707
+DNASE|EFO:0005901 DNase-seq|.	track	0	0.0	DNASE	ELF-1	cell_line	0.02106
+DNASE|EFO:0005903 DNase-seq|.	track	0	0.0	DNASE	KBM-7	cell_line	0.24957
+DNASE|EFO:0005904 DNase-seq|.	track	0	0.0	DNASE	H7	cell_line	0.14933
+DNASE|EFO:0005913 DNase-seq|.	track	0	0.0	DNASE	urothelium cell line	cell_line	0.46929
+DNASE|EFO:0006270 DNase-seq|.	track	0	0.0	DNASE	AG04450	cell_line	0.17509
+DNASE|EFO:0006639 DNase-seq|.	track	0	0.0	DNASE	LoVo	cell_line	0.24282
+DNASE|EFO:0006711 DNase-seq|.	track	0	0.0	DNASE	OCI-LY7	cell_line	-0.07832
+DNASE|EFO:0007074 DNase-seq|.	track	0	0.0	DNASE	DND-41	cell_line	0.23554
+DNASE|EFO:0007098 DNase-seq|.	track	0	0.0	DNASE	iPS DF 6.9	cell_line	0.01918
+DNASE|EFO:0007598 DNase-seq|.	track	0	0.0	DNASE	HAP-1	cell_line	0.34793
+DNASE|EFO:0007599 DNase-seq|.	track	0	0.0	DNASE	L1-S8	cell_line	0.46959
+DNASE|EFO:0007600 DNase-seq|.	track	0	0.0	DNASE	L1-S8R	cell_line	0.27894
+DNASE|EFO:0007610 DNase-seq|.	track	0	0.0	DNASE	RWPE2	cell_line	-0.22728
+DNASE|EFO:0007748 DNase-seq|.	track	0	0.0	DNASE	EH	cell_line	0.25193
+DNASE|EFO:0007749 DNase-seq|.	track	0	0.0	DNASE	EL	cell_line	0.09465
+DNASE|EFO:0007750 DNase-seq|.	track	0	0.0	DNASE	ELR	cell_line	0.40638
+DNASE|EFO:0007950 DNase-seq|.	track	0	0.0	DNASE	GM23338	cell_line	0.19213
+DNASE|EFO:0007952 DNase-seq|.	track	0	0.0	DNASE	iPS-NIHi11	cell_line	-0.07147
+DNASE|EFO:0009318 DNase-seq|.	track	0	0.0	DNASE	HFFc6	cell_line	-0.36515
+DNASE|EFO:0009500 DNase-seq|.	track	0	0.0	DNASE	HCEC 1CT	cell_line	-0.3554
+DNASE|EFO:0009747 DNase-seq|.	track	0	0.0	DNASE	WTC11	cell_line	-0.08959
+DNASE|NTR:0000474 DNase-seq|.	track	0	0.0	DNASE	ecto neural progenitor cell	in_vitro_differentiated_cells	0.12694
+DNASE|NTR:0000491 DNase-seq|.	track	0	0.0	DNASE	Right ventricle myocardium inferior	tissue	-0.05053
+DNASE|NTR:0000492 DNase-seq|.	track	0	0.0	DNASE	Right ventricle myocardium superior	tissue	0.13565
+DNASE|NTR:0000493 DNase-seq|.	track	0	0.0	DNASE	left ventricle myocardium inferior	tissue	0.26926
+DNASE|NTR:0000494 DNase-seq|.	track	0	0.0	DNASE	left ventricle myocardium superior	tissue	0.22935
+DNASE|NTR:0000512 DNase-seq|.	track	0	0.0	DNASE	nephron progenitor cell	in_vitro_differentiated_cells	-0.02673
+DNASE|NTR:0000521 DNase-seq|.	track	0	0.0	DNASE	fibroblast of skin of left biceps	primary_cell	0.33295
+DNASE|NTR:0000522 DNase-seq|.	track	0	0.0	DNASE	fibroblast of skin of left quadriceps	primary_cell	0.32541
+DNASE|NTR:0000523 DNase-seq|.	track	0	0.0	DNASE	fibroblast of skin of right quadriceps	primary_cell	0.1865
+DNASE|NTR:0000524 DNase-seq|.	track	0	0.0	DNASE	fibroblast of skin of scalp	primary_cell	0.35063
+DNASE|NTR:0000525 DNase-seq|.	track	0	0.0	DNASE	fibroblast of skin of right biceps	primary_cell	0.3018
+DNASE|NTR:0000856 DNase-seq|.	track	0	0.0	DNASE	mesendoderm	in_vitro_differentiated_cells	0.11622
+DNASE|NTR:0001484 DNase-seq|.	track	0	0.0	DNASE	islet precursor cell	in_vitro_differentiated_cells	0.42589
+DNASE|UBERON:0000056 DNase-seq|.	track	0	0.0	DNASE	ureter	tissue	-0.04443
+DNASE|UBERON:0000059 DNase-seq|.	track	0	0.0	DNASE	large intestine	tissue	0.51434
+DNASE|UBERON:0000317 DNase-seq|.	track	0	0.0	DNASE	colonic mucosa	tissue	0.17481
+DNASE|UBERON:0000473 DNase-seq|.	track	0	0.0	DNASE	testis	tissue	0.46025
+DNASE|UBERON:0000945 DNase-seq|.	track	0	0.0	DNASE	stomach	tissue	-0.00151
+DNASE|UBERON:0000947 DNase-seq|.	track	0	0.0	DNASE	aorta	tissue	-0.01659
+DNASE|UBERON:0000948 DNase-seq|.	track	0	0.0	DNASE	heart	tissue	0.49071
+DNASE|UBERON:0000955 DNase-seq|.	track	0	0.0	DNASE	brain	tissue	0.34858
+DNASE|UBERON:0000966 DNase-seq|.	track	0	0.0	DNASE	retina	tissue	0.26225
+DNASE|UBERON:0000970 DNase-seq|.	track	0	0.0	DNASE	eye	tissue	0.34868
+DNASE|UBERON:0000981 DNase-seq|.	track	0	0.0	DNASE	femur	tissue	0.42323
+DNASE|UBERON:0000988 DNase-seq|.	track	0	0.0	DNASE	pons	tissue	0.55918
+DNASE|UBERON:0000992 DNase-seq|.	track	0	0.0	DNASE	ovary	tissue	-0.07575
+DNASE|UBERON:0000995 DNase-seq|.	track	0	0.0	DNASE	uterus	tissue	-0.00466
+DNASE|UBERON:0001072 DNase-seq|.	track	0	0.0	DNASE	posterior vena cava	tissue	-0.00452
+DNASE|UBERON:0001114 DNase-seq|.	track	0	0.0	DNASE	right lobe of liver	tissue	0.08705
+DNASE|UBERON:0001115 DNase-seq|.	track	0	0.0	DNASE	left lobe of liver	tissue	0.07338
+DNASE|UBERON:0001150 DNase-seq|.	track	0	0.0	DNASE	body of pancreas	tissue	0.06753
+DNASE|UBERON:0001157 DNase-seq|.	track	0	0.0	DNASE	transverse colon	tissue	0.19521
+DNASE|UBERON:0001159 DNase-seq|.	track	0	0.0	DNASE	sigmoid colon	tissue	0.15286
+DNASE|UBERON:0001211 DNase-seq|.	track	0	0.0	DNASE	Peyer's patch	tissue	0.05295
+DNASE|UBERON:0001224 DNase-seq|.	track	0	0.0	DNASE	renal pelvis	tissue	0.25857
+DNASE|UBERON:0001264 DNase-seq|.	track	0	0.0	DNASE	pancreas	tissue	-0.00266
+DNASE|UBERON:0001322 DNase-seq|.	track	0	0.0	DNASE	sciatic nerve	tissue	0.39305
+DNASE|UBERON:0001323 DNase-seq|.	track	0	0.0	DNASE	tibial nerve	tissue	0.41268
+DNASE|UBERON:0001383 DNase-seq|.	track	0	0.0	DNASE	muscle of leg	tissue	0.47447
+DNASE|UBERON:0001496 DNase-seq|.	track	0	0.0	DNASE	ascending aorta	tissue	-0.07863
+DNASE|UBERON:0001499 DNase-seq|.	track	0	0.0	DNASE	muscle of arm	tissue	0.41654
+DNASE|UBERON:0001515 DNase-seq|.	track	0	0.0	DNASE	thoracic aorta	tissue	-0.1071
+DNASE|UBERON:0001621 DNase-seq|.	track	0	0.0	DNASE	coronary artery	tissue	-0.07741
+DNASE|UBERON:0001723 DNase-seq|.	track	0	0.0	DNASE	tongue	tissue	0.48119
+DNASE|UBERON:0001774 DNase-seq|.	track	0	0.0	DNASE	muscle of trunk	tissue	0.45421
+DNASE|UBERON:0001870 DNase-seq|.	track	0	0.0	DNASE	frontal cortex	tissue	0.49272
+DNASE|UBERON:0001874 DNase-seq|.	track	0	0.0	DNASE	putamen	tissue	0.51413
+DNASE|UBERON:0001875 DNase-seq|.	track	0	0.0	DNASE	globus pallidus	tissue	0.53607
+DNASE|UBERON:0001954 DNase-seq|.	track	0	0.0	DNASE	Ammon's horn	tissue	0.47072
+DNASE|UBERON:0001987 DNase-seq|.	track	0	0.0	DNASE	placenta	tissue	0.13854
+DNASE|UBERON:0002037 DNase-seq|.	track	0	0.0	DNASE	cerebellum	tissue	-0.08155
+DNASE|UBERON:0002046 DNase-seq|.	track	0	0.0	DNASE	thyroid gland	tissue	0.13607
+DNASE|UBERON:0002048 DNase-seq|.	track	0	0.0	DNASE	lung	tissue	0.38271
+DNASE|UBERON:0002078 DNase-seq|.	track	0	0.0	DNASE	right cardiac atrium	tissue	0.32539
+DNASE|UBERON:0002079 DNase-seq|.	track	0	0.0	DNASE	left cardiac atrium	tissue	0.27805
+DNASE|UBERON:0002080 DNase-seq|.	track	0	0.0	DNASE	heart right ventricle	tissue	0.37534
+DNASE|UBERON:0002084 DNase-seq|.	track	0	0.0	DNASE	heart left ventricle	tissue	0.25843
+DNASE|UBERON:0002099 DNase-seq|.	track	0	0.0	DNASE	cardiac septum	tissue	0.04569
+DNASE|UBERON:0002106 DNase-seq|.	track	0	0.0	DNASE	spleen	tissue	-0.06876
+DNASE|UBERON:0002107 DNase-seq|.	track	0	0.0	DNASE	liver	tissue	-0.00554
+DNASE|UBERON:0002108 DNase-seq|.	track	0	0.0	DNASE	small intestine	tissue	0.05788
+DNASE|UBERON:0002113 DNase-seq|.	track	0	0.0	DNASE	kidney	tissue	-0.02011
+DNASE|UBERON:0002129 DNase-seq|.	track	0	0.0	DNASE	cerebellar cortex	tissue	0.34785
+DNASE|UBERON:0002167 DNase-seq|.	track	0	0.0	DNASE	right lung	tissue	0.44433
+DNASE|UBERON:0002168 DNase-seq|.	track	0	0.0	DNASE	left lung	tissue	-0.05454
+DNASE|UBERON:0002170 DNase-seq|.	track	0	0.0	DNASE	upper lobe of right lung	tissue	-0.01672
+DNASE|UBERON:0002171 DNase-seq|.	track	0	0.0	DNASE	lower lobe of right lung	tissue	-0.06283
+DNASE|UBERON:0002240 DNase-seq|.	track	0	0.0	DNASE	spinal cord	tissue	0.38201
+DNASE|UBERON:0002324 DNase-seq|.	track	0	0.0	DNASE	muscle of back	tissue	0.43573
+DNASE|UBERON:0002331 DNase-seq|.	track	0	0.0	DNASE	umbilical cord	tissue	0.38119
+DNASE|UBERON:0002367 DNase-seq|.	track	0	0.0	DNASE	prostate gland	tissue	0.23586
+DNASE|UBERON:0002369 DNase-seq|.	track	0	0.0	DNASE	adrenal gland	tissue	0.12495
+DNASE|UBERON:0002370 DNase-seq|.	track	0	0.0	DNASE	thymus	tissue	0.21054
+DNASE|UBERON:0002626 DNase-seq|.	track	0	0.0	DNASE	head of caudate nucleus	tissue	0.40391
+DNASE|UBERON:0002740 DNase-seq|.	track	0	0.0	DNASE	posterior cingulate gyrus	tissue	0.31524
+DNASE|UBERON:0003124 DNase-seq|.	track	0	0.0	DNASE	chorion	tissue	0.05549
+DNASE|UBERON:0003662 DNase-seq|.	track	0	0.0	DNASE	forelimb muscle	tissue	0.47319
+DNASE|UBERON:0003663 DNase-seq|.	track	0	0.0	DNASE	hindlimb muscle	tissue	0.43497
+DNASE|UBERON:0004264 DNase-seq|.	track	0	0.0	DNASE	lower leg skin	tissue	0.31668
+DNASE|UBERON:0004538 DNase-seq|.	track	0	0.0	DNASE	left kidney	tissue	0.27708
+DNASE|UBERON:0004539 DNase-seq|.	track	0	0.0	DNASE	right kidney	tissue	0.13302
+DNASE|UBERON:0004992 DNase-seq|.	track	0	0.0	DNASE	mucosa of descending colon	tissue	0.20099
+DNASE|UBERON:0005033 DNase-seq|.	track	0	0.0	DNASE	mucosa of gallbladder	tissue	0.1505
+DNASE|UBERON:0005270 DNase-seq|.	track	0	0.0	DNASE	renal cortex interstitium	tissue	0.27287
+DNASE|UBERON:0006631 DNase-seq|.	track	0	0.0	DNASE	right atrium auricular region	tissue	0.06946
+DNASE|UBERON:0007610 DNase-seq|.	track	0	0.0	DNASE	tibial artery	tissue	0.0837
+DNASE|UBERON:0008367 DNase-seq|.	track	0	0.0	DNASE	breast epithelium	tissue	0.39736
+DNASE|UBERON:0008450 DNase-seq|.	track	0	0.0	DNASE	psoas muscle	tissue	-0.05058
+DNASE|UBERON:0008952 DNase-seq|.	track	0	0.0	DNASE	upper lobe of left lung	tissue	0.16713
+DNASE|UBERON:0008953 DNase-seq|.	track	0	0.0	DNASE	lower lobe of left lung	tissue	0.03078
+DNASE|UBERON:0008971 DNase-seq|.	track	0	0.0	DNASE	left colon	tissue	0.20449
+DNASE|UBERON:0009834 DNase-seq|.	track	0	0.0	DNASE	dorsolateral prefrontal cortex	tissue	0.29016
+DNASE|UBERON:0010414 DNase-seq|.	track	0	0.0	DNASE	omental fat pad	tissue	-0.01246
+DNASE|UBERON:0011907 DNase-seq|.	track	0	0.0	DNASE	gastrocnemius medialis	tissue	0.19729
+DNASE|UBERON:0015143 DNase-seq|.	track	0	0.0	DNASE	mesenteric fat pad	tissue	-0.05425
+DNASE|UBERON:0018115 DNase-seq|.	track	0	0.0	DNASE	left renal pelvis	tissue	0.22748
+DNASE|UBERON:0018116 DNase-seq|.	track	0	0.0	DNASE	right renal pelvis	tissue	0.22728
+DNASE|UBERON:0018117 DNase-seq|.	track	0	0.0	DNASE	left renal cortex interstitium	tissue	0.19189
+DNASE|UBERON:0018118 DNase-seq|.	track	0	0.0	DNASE	right renal cortex interstitium	tissue	0.20318
+DNASE|UBERON:0036149 DNase-seq|.	track	0	0.0	DNASE	suprapubic skin	tissue	0.21678
+DNASE|UBERON:8300001 DNase-seq|.	track	0	0.0	DNASE	right forelimb	tissue	0.3374
+DNASE|UBERON:8300002 DNase-seq|.	track	0	0.0	DNASE	left forelimb	tissue	0.20385
+DNASE|UBERON:8300003 DNase-seq|.	track	0	0.0	DNASE	right hindlimb	tissue	0.40884
+DNASE|UBERON:8300004 DNase-seq|.	track	0	0.0	DNASE	left hindlimb	tissue	0.41965
+all-track mean	mean	0					0.35012
+proxy mean	mean	1					0.652
