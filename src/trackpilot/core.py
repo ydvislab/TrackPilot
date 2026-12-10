@@ -73,11 +73,18 @@ class Fit:
     s2: float                    # signal variance used to set the prior scale
     _Z: np.ndarray
     _variants: pd.Index
+    _F: np.ndarray | None = None  # v3 structured residual: variant features (variants x components)
+    _R: np.ndarray | None = None  # and the posterior-mean residual coefficients of each hypothesis (components x H)
+
+    def _resid(self, w=None, t=None):
+        if self._R is None:
+            return 0.0
+        return self._F @ (self._R @ w if w is not None else self._R[:, t])
 
     def predict(self):
         """Posterior-average prediction for every variant."""
-        return pd.Series((self.intercept + self._Z * self.slope) @ self.weights, index=self._variants,
-                         name="prediction")
+        return pd.Series((self.intercept + self._Z * self.slope) @ self.weights + self._resid(w=self.weights),
+                         index=self._variants, name="prediction")
 
     def predict_no_offset(self):
         """Posterior-average prediction without the fitted intercepts; use it to call effect directions."""
@@ -86,7 +93,8 @@ class Fit:
     def predict_map(self):
         """Prediction of the single most probable hypothesis, calibrated."""
         t = int(np.argmax(self.log_posterior))
-        return pd.Series(self.intercept[t] + self.slope[t] * self._Z[:, t], index=self._variants, name="prediction_map")
+        return pd.Series(self.intercept[t] + self.slope[t] * self._Z[:, t] + self._resid(t=t), index=self._variants,
+                         name="prediction_map")
 
     @property
     def map_hypothesis(self):
@@ -107,13 +115,16 @@ class TrackPilot:
     def __init__(self, predictions: pd.DataFrame, anchor=None, exclude=None, *, anchor_prior=0.95, family_r=0.9,
                  family_prior=True, alpha=0.1, beta=0.5, anchor_slope_sd=0.5, families_after_exclude=False,
                  default_prior=0.0, transform=None, slope_center=0.0, slope_sd=1.0, mean_hypotheses=None,
-                 assay_share=0.1):
+                 assay_share=0.1, residual_tau2=0.0, residual_pcs=20):
         """Method v3 options (docs/internal/method_v3_zh.md); their defaults give the frozen v2.
 
         default_prior    without matched tracks, the all-track mean becomes an anchor hypothesis with this prior mass
         transform        None, "rank" (normal scores) or "asinh": applied to labels and predictions before the fit
         slope_center     single-track slope prior mean, in units of sqrt(beta) (v2: 0)
         slope_sd         single-track slope prior SD, in units of sqrt(beta) (v2: 1)
+        residual_tau2    every hypothesis gets a shared structured residual g ~ N(0, residual_tau2 s^2 K), K from the
+                         top residual_pcs principal components of the track predictions after removing the common
+                         direction (the anchor, else the all-track mean); 0 = none (v2)
         mean_hypotheses  None, "family" (the mean of each family of two or more tracks holds half the family's mass)
                          or "family+assay" (also the mean of each assay type, holding assay_share of the mass)
         """
@@ -184,6 +195,14 @@ class TrackPilot:
                                           np.full(n_extra, np.sqrt(beta))])
         self.slope_var = np.concatenate([np.full(n_plain, slope_sd ** 2 * beta),
                                          np.full(n_extra, (anchor_slope_sd * np.sqrt(beta)) ** 2)])
+        self.residual_tau2, self.F = residual_tau2, None
+        if residual_tau2 > 0:
+            Zt = self.Z[:, :T]
+            d = self.Z[:, self.anchor_index] if self.anchor_index is not None else Zt.mean(1)
+            d = d / d.std()
+            U, sv, _ = np.linalg.svd(Zt - np.outer(d, d @ Zt) / len(d), full_matrices=False)
+            F = U[:, :residual_pcs] * sv[:residual_pcs]
+            self.F = F / np.sqrt(np.mean((F ** 2).sum(1)))      # K = F F' with mean diagonal 1
 
     # ---- inference -------------------------------------------------------------------------------------------
     def _posterior(self, rows, ys, transformed=False):
@@ -196,12 +215,22 @@ class TrackPilot:
         mb, vb = self.slope_mean, self.slope_var
         s2 = max(float(np.mean(ys ** 2)), 1e-6)
         s = np.sqrt(s2)
-        S = s2 * ((1 - self.beta) * np.eye(k) + self.alpha + vb[:, None, None] * zt[:, :, None] * zt[:, None, :])
+        base = (1 - self.beta) * np.eye(k) + self.alpha
+        if self.F is not None:
+            Fk = self.F[rows]
+            base = base + self.residual_tau2 * Fk @ Fk.T
+        S = s2 * (base + vb[:, None, None] * zt[:, :, None] * zt[:, None, :])
         L = np.linalg.cholesky(S)
         r = ys - s * mb[:, None] * zt
         c = np.linalg.solve(S, r[..., None])[..., 0]
         ll = -0.5 * ((r * c).sum(1) + 2 * np.log(np.diagonal(L, axis1=1, axis2=2)).sum(1)) + self.log_prior
-        return ll, s2 * self.alpha * c.sum(1), s * mb + s2 * vb * (zt * c).sum(1), s2
+        R = None if self.F is None else s2 * self.residual_tau2 * Fk.T @ c.T
+        return ll, s2 * self.alpha * c.sum(1), s * mb + s2 * vb * (zt * c).sum(1), s2, R
+
+    def _means(self, P, A, B, R):
+        """Posterior-mean prediction of every hypothesis at rows P."""
+        mu = A + self.Z[P] * B
+        return mu if R is None else mu + self.F[P] @ R
 
     def _rows(self, ids):
         pos = self.variants.get_indexer(pd.Index(ids))
@@ -213,8 +242,8 @@ class TrackPilot:
         """Posterior given measured effects (a Series indexed by variant id)."""
         labels = labels.dropna()
         rows = self._rows(labels.index)
-        ll, A, B, s2 = self._posterior(rows, labels.to_numpy(float))
-        return Fit(self.hypotheses, softmax(ll), A, B, ll, s2, self.Z, self.variants)
+        ll, A, B, s2, R = self._posterior(rows, labels.to_numpy(float))
+        return Fit(self.hypotheses, softmax(ll), A, B, ll, s2, self.Z, self.variants, self.F, R)
 
     def signal_check(self, labels: pd.Series, n_perm=200, seed=0) -> float:
         """Applicability check: permutation P value of the mixture's log evidence for the measured labels.
@@ -255,8 +284,8 @@ class TrackPilot:
         left = ~np.isin(P, order)
         chosen = []
         if order:
-            ll, A, B, s2 = self._posterior(np.array(order), yy[order], transformed=pre)
-            w, mu, noise = softmax(ll), A + self.Z[P] * B, s2 * (1 - self.beta)
+            ll, A, B, s2, R = self._posterior(np.array(order), yy[order], transformed=pre)
+            w, mu, noise = softmax(ll), self._means(P, A, B, R), s2 * (1 - self.beta)
         else:
             w, mu, noise = softmax(self.log_prior), self.Z[P], 0.0
         for _ in range(min(k, int(left.sum()))):
@@ -273,6 +302,6 @@ class TrackPilot:
                 yy[P[j]] = mbar[j] if one_round else np.nan
                 if not one_round:
                     break           # sequential use without an oracle: return one variant, measure it, call again
-            ll, A, B, s2 = self._posterior(np.array(order), yy[order], transformed=pre)
-            w, mu, noise = softmax(ll), A + self.Z[P] * B, s2 * (1 - self.beta)
+            ll, A, B, s2, R = self._posterior(np.array(order), yy[order], transformed=pre)
+            w, mu, noise = softmax(ll), self._means(P, A, B, R), s2 * (1 - self.beta)
         return list(self.variants[chosen])
