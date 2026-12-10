@@ -187,8 +187,8 @@ signal; with a panel chosen sequentially from the labels, as in our evaluation, 
 \subsection{Implementation}
 
 \tp{} is a Python package with a command-line interface, installed with \texttt{pip} from the repository. Its input is a table of predicted effects (variants $\times$ tracks) with track metadata, so it is
-not tied to one model; an optional module scores a region with AlphaGenome using the user's own API key (not yet run
-from the package with a live key). \texttt{trackpilot suggest} returns a pilot panel of $k$ variants from a pool;
+not tied to one model; an optional module scores a region with AlphaGenome using the user's own API key.
+\texttt{trackpilot suggest} returns a pilot panel of $k$ variants from a pool;
 its size is set with \texttt{-k}, and \texttt{--measured} adds a further round to labels already measured.
 \texttt{trackpilot predict} takes any number of measured effects and returns the posterior over tracks, predictions for all
 variants, the prediction after the applicability check and a report. A 1,353-variant element with 1,018 tracks takes under five seconds on a laptop. A script recomputes with the package all 4,734 frozen \tp{} results of the first repeat (Kircher and Siraj) with
