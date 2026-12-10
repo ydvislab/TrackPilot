@@ -4,6 +4,10 @@ usage: .venv/bin/python paper/make_figures.py
 Inputs: results/a1/siraj_ref/siraj_by_locus.tsv (per-locus paired differences, pre-registered Siraj test, labels
         relative to the measured reference oligo; docs/internal/siraj_refnorm_zh.md)
 Outputs: paper/figures/fig_siraj.pdf
+
+One dot per locus, ranked by its difference (TrackPilot minus the label-free baseline of the scenario); orange where
+TrackPilot is better. Dashed: the mean over loci. Callout 1: the pre-registered harm threshold of P2 (defined in the
+caption). All text at 8 pt.
 """
 import os
 import sys
@@ -15,38 +19,63 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figstyle as st  # noqa: E402
 from figstyle import plt  # noqa: E402
 
-st.setup()
-d = pd.read_csv("results/a1/siraj_ref/siraj_by_locus.tsv", sep="\t", index_col=0)
-panels = [("C1_D_k8", "Profiled, $k=8$ (P1, P2)", "TrackPilot $-$ matched mean"),
-          ("C2_D_k16", "Related-only, $k=16$ (P4)", "TrackPilot $-$ related-cell mean"),
-          ("C3_D_k8", "Unprofiled, $k=8$ (P3)", "TrackPilot $-$ all-track mean")]
-lo, hi = -0.15, 0.45
-assert d[[c for c, _, _ in panels]].stack().between(lo, hi).all(), "a locus falls outside the plotted range"
-bins = np.round(np.arange(lo, hi + 1e-9, 0.015), 3)   # 0 is a bin edge, so bars split cleanly by sign
+W, H = st.TEXT_W, 1.72          # inches
+LEFT, GAP, RIGHT = 0.50, 0.16, 0.04
+BOTTOM, TOP = 0.34, 0.27
+PW = (W - LEFT - RIGHT - 2 * GAP) / 3
+PH = H - BOTTOM - TOP
+MINUS = "−"
+GREY = "#8a8a87"                # dots where the baseline is better or tied (as in Fig. 1)
 
-fig, axes = plt.subplots(1, 3, figsize=(st.TEXT_W, 1.95), sharey=True, layout="constrained")
-for ax, letter, (col, head, sub) in zip(axes, "abc", panels):
-    x = d[col].dropna()
-    # stacked, so loci with no difference (6 in panel a, all in the bin just right of 0) sit under the gains
-    ax.hist([x[x <= 0], x[x > 0]], bins=bins, stacked=True, color=[st.NEUTRAL, st.TP], edgecolor=st.SURFACE,
-            linewidth=0.4, label=["baseline better or tied", "TrackPilot better"])
-    ax.axvline(0, color=st.INK, linewidth=0.6)
-    ax.axvline(x.mean(), color=st.INK, linewidth=0.7, linestyle=(0, (3, 2)), ymax=0.86)
-    ax.text(x.mean() + 0.012, 0.86, f"mean {x.mean():+.3f}", transform=ax.get_xaxis_transform(), ha="left",
-            va="top", fontsize=6.5)
-    ax.text(0.98, 0.98, f"{(x > 0).sum()}/{len(x)} loci > 0", transform=ax.transAxes, ha="right", va="top",
-            fontsize=6.5)
-    if col == "C1_D_k8":
-        ax.axvline(-0.05, color=st.INK2, linewidth=0.7, linestyle=(0, (1, 1.5)), ymax=0.86)
-        ax.text(-0.056, 0.86, "harm\nthreshold", transform=ax.get_xaxis_transform(), ha="right", va="top",
-                fontsize=6, color=st.INK2, linespacing=1.0)
-    st.title(ax, letter, head, sub)
-    st.ygrid(ax)
-    ax.set_xlim(lo, hi)
-    ax.set_xticks([-0.1, 0, 0.1, 0.2, 0.3, 0.4])
-    ax.set_xticklabels(["$-$0.1", "0", "0.1", "0.2", "0.3", "0.4"])
-axes[0].set_ylabel("Loci")
-h, lab = axes[2].get_legend_handles_labels()
-axes[2].legend(h[::-1], lab[::-1], loc="center right", bbox_to_anchor=(1.0, 0.62), fontsize=6.5)
-fig.supxlabel("Difference in Spearman correlation on held-out variants", fontsize=7)
-st.save(fig, "paper/figures/fig_siraj.pdf")
+PANELS = [("C1_D_k8", "matched mean"),          # profiled, k = 8 (P1, P2)
+          ("C2_D_k16", "related-cell mean"),    # related-only, k = 16 (P4)
+          ("C3_D_k8", "all-track mean")]        # unprofiled, k = 8 (P3)
+HARM = -0.05                                    # P2: loci worse by more than this
+LO, HI = -0.15, 0.46
+
+
+def signed(v, fmt="{:.3f}"):
+    return ("+" if v >= 0 else MINUS) + fmt.format(abs(v))
+
+
+def main():
+    st.setup()
+    d = pd.read_csv("results/a1/siraj_ref/siraj_by_locus.tsv", sep="\t", index_col=0)
+    assert d[[c for c, _ in PANELS]].stack().between(LO, HI).all(), "a locus falls outside the plotted range"
+    fig = plt.figure(figsize=(W, H))
+    for i, (col, base) in enumerate(PANELS):
+        x0 = LEFT + i * (PW + GAP)
+        ax = fig.add_axes([x0 / W, BOTTOM / H, PW / W, PH / H])
+        v = np.sort(d[col].dropna().to_numpy())
+        n = len(v)
+        r = np.arange(1, n + 1)
+        better = v > 0
+        ax.scatter(r[~better], v[~better], s=7, c=GREY, lw=0.25, edgecolor=st.SURFACE, zorder=3)
+        ax.scatter(r[better], v[better], s=7, c=st.TP, lw=0.25, edgecolor=st.SURFACE, zorder=3)
+        ax.axhline(0, color=st.INK, lw=0.6, zorder=2)
+        m = v.mean()
+        ax.axhline(m, color=st.INK, lw=0.8, ls=(0, (3, 1.8)), zorder=2)
+        ax.text(3, m + 0.012, f"mean {signed(m)}", ha="left", va="baseline", fontsize=8)
+        ax.text(3, 0.40, f"{better.sum()} of {n} loci > 0", ha="left", va="baseline", fontsize=8)
+        if col == "C1_D_k8":
+            ax.axhline(HARM, color=st.INK2, lw=0.8, ls=(0, (1, 1.5)), zorder=2)
+            st.badge(ax, 112, HARM, 1)
+        ax.set_xlim(-3, n + 4)
+        ax.set_ylim(LO, HI)
+        ax.set_xticks([1, n])
+        ax.set_yticks([-0.1, 0, 0.1, 0.2, 0.3, 0.4])
+        ax.tick_params(labelsize=8)
+        if i == 0:
+            ax.set_yticklabels([f"{MINUS}0.1", "0", "0.1", "0.2", "0.3", "0.4"])
+            ax.set_ylabel("Difference in Spearman $\\rho$", fontsize=8)
+        else:
+            ax.tick_params(axis="y", labelleft=False)
+        st.ygrid(ax)
+        st.panel_title(fig, x0, H - 0.13, "abc"[i], f"TrackPilot {MINUS} {base}")
+    fig.text((LEFT + (W - LEFT - RIGHT) / 2) / W, 0.04 / H, "Loci, ranked by the difference", ha="center",
+             va="baseline", fontsize=8)
+    st.save(fig, "paper/figures/fig_siraj.pdf")
+
+
+if __name__ == "__main__":
+    main()
