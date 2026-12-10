@@ -43,9 +43,8 @@ def elements(dataset, which):
     vpath, _ = DATA[dataset]
     v = variants(vpath)
     keep = units(dataset, which)
-    unit_col = "element" if dataset == "kircher" else "pred_element"
-    e = v[v[unit_col].isin(keep)][["element", unit_col]].drop_duplicates()
-    return list(zip(e.element, e[unit_col]))
+    e = v[v.pred_element.isin(keep)][["element", "pred_element"]].drop_duplicates()
+    return list(zip(e.element, e.pred_element))
 
 
 def cached_load(dataset, element):
