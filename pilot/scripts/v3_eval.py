@@ -1,0 +1,139 @@
+"""Method v3 development and test runs (docs/internal/method_v3_zh.md), with the trackpilot package.
+
+Same protocol as the paper's frozen runs (pilot/scripts/trackpilot_reproduce.py reproduces those exactly): for each
+element, scenario and repeat, a random half of the variants is the pool (seed [0, repeat]), the panel is chosen
+sequentially from the pool with each label revealed after its choice, and the Spearman correlation is computed on the
+other half after k labels. The label-free default (matched mean, related-cell mean or all-track mean) is scored on the
+same half.
+
+usage (from the repository root):
+  python pilot/scripts/v3_eval.py run --dataset siraj --set dev --name v2 --opts '{}' --repeats 0-4 --jobs 30
+  python pilot/scripts/v3_eval.py summary --dataset siraj --set dev
+Output: pilot/results/v3/<dataset>_<set>/<name>.tsv.gz (element, unit, scenario, repeat, k, rho, rho_default)
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from functools import partial
+from multiprocessing import Pool
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests"))
+from paper_data import ROOT, load, rank_corr, scenarios, variants  # noqa: E402
+
+DATA = {"siraj": ("data/siraj_ref/proxy_variants.tsv", "predictions/siraj_all"),
+        "kircher": ("data/variants_grch38.tsv", "predictions/alphagenome_all"),
+        "neuron": ("data/kosicki/proxy_variants_alphagenome.tsv", "predictions/kosicki_alphagenome"),
+        "neuron_enformer": ("data/kosicki/proxy_variants_enformer.tsv", "predictions/kosicki_enformer")}
+KS = [1, 2, 3, 4, 6, 8, 12, 16]
+SPLIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "internal", "v3_split.tsv")
+
+
+def units(dataset, which):
+    s = pd.read_csv(SPLIT, sep="\t")
+    s = s[(s.dataset == dataset.split("_")[0]) & (s.set == which)]
+    return set(s.unit)
+
+
+def elements(dataset, which):
+    vpath, _ = DATA[dataset]
+    v = variants(vpath)
+    keep = units(dataset, which)
+    unit_col = "element" if dataset == "kircher" else "pred_element"
+    e = v[v[unit_col].isin(keep)][["element", unit_col]].drop_duplicates()
+    return list(zip(e.element, e[unit_col]))
+
+
+def cached_load(dataset, element):
+    """load() of tests/paper_data.py, cached as a pickle per element (the tidy prediction tables are slow to read)."""
+    path = os.path.join(ROOT, "results", "v3", "cache", dataset, f"{element}.pkl")
+    if os.path.exists(path):
+        return pd.read_pickle(path)
+    vpath, pdir = DATA[dataset]
+    res = load(element, vpath, pdir)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    pd.to_pickle(res, path)
+    return res
+
+
+def job(item, dataset, opts, repeats):
+    element, unit = item
+    X, y, matched, related = cached_load(dataset, element)
+    n = len(y)
+    rows = []
+    for scen, tp in scenarios(X, matched, related, **opts).items():
+        default = tp.prior_prediction()
+        for rep in repeats:
+            rng = np.random.default_rng([0, rep])
+            pool = rng.choice(n, int(0.5 * n), replace=False)
+            out = np.ones(n, bool)
+            out[pool] = False
+            rho_default = rank_corr(default[out], y[out])
+            order = tp.suggest(max(KS), y.index[pool], oracle=y)
+            for k in KS:
+                if k <= len(order):
+                    rho = rank_corr(tp.fit(y.loc[order[:k]]).predict()[out], y[out])
+                    rows.append((element, unit, scen, rep, k, rho, rho_default))
+    return rows
+
+
+def run(a):
+    opts = json.loads(a.opts)
+    lo, hi = (int(x) for x in a.repeats.split("-"))
+    items = elements(a.dataset, a.set)
+    out_dir = os.path.join(ROOT, "results", "v3", f"{a.dataset}_{a.set}")
+    os.makedirs(out_dir, exist_ok=True)
+    t0 = time.time()
+    with Pool(a.jobs) as pool:
+        res = pool.map(partial(job, dataset=a.dataset, opts=opts, repeats=range(lo, hi + 1)), items, chunksize=1)
+    d = pd.DataFrame([r for rr in res for r in rr],
+                     columns=["element", "unit", "scenario", "repeat", "k", "rho", "rho_default"])
+    d.to_csv(os.path.join(out_dir, f"{a.name}.tsv.gz"), sep="\t", index=False)
+    with open(os.path.join(out_dir, f"{a.name}.opts.json"), "w") as f:
+        json.dump(dict(opts=opts, repeats=a.repeats, elements=len(items), seconds=round(time.time() - t0)), f)
+    print(f"{a.dataset}/{a.set} {a.name}: {len(items)} elements, {len(d)} rows, {time.time() - t0:.0f}s")
+
+
+def unit_means(path):
+    d = pd.read_csv(path, sep="\t")
+    return d.groupby(["unit", "scenario", "k"])[["rho", "rho_default"]].mean()
+
+
+def summary(a):
+    out_dir = os.path.join(ROOT, "results", "v3", f"{a.dataset}_{a.set}")
+    names = sorted(f[:-7] for f in os.listdir(out_dir) if f.endswith(".tsv.gz"))
+    base = unit_means(os.path.join(out_dir, "v2.tsv.gz")) if "v2" in names else None
+    rows = []
+    for name in names:
+        u = unit_means(os.path.join(out_dir, f"{name}.tsv.gz"))
+        m = u.groupby(["scenario", "k"]).mean()
+        for (scen, k), r in m.iterrows():
+            row = dict(config=name, scenario=scen, k=k, rho=r.rho, minus_default=r.rho - r.rho_default)
+            if base is not None:
+                j = u.join(base.rho.rename("v2"), how="inner")
+                dv = (j.rho - j.v2).groupby(["scenario", "k"]).mean()
+                row["minus_v2"] = dv.get((scen, k), np.nan)
+            rows.append(row)
+    s = pd.DataFrame(rows)
+    s.to_csv(os.path.join(out_dir, "summary.tsv"), sep="\t", index=False, float_format="%.4f")
+    wide = s[s.k.isin([2, 4, 8, 16])].pivot_table(index="config", columns=["scenario", "k"],
+                                                   values="minus_v2" if base is not None else "rho")
+    pd.set_option("display.width", 250)
+    print(wide.round(4).to_string())
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["run", "summary"])
+    ap.add_argument("--dataset", choices=list(DATA), required=True)
+    ap.add_argument("--set", choices=["dev", "test"], required=True)
+    ap.add_argument("--name", default="v2")
+    ap.add_argument("--opts", default="{}")
+    ap.add_argument("--repeats", default="0-4")
+    ap.add_argument("--jobs", type=int, default=30)
+    a = ap.parse_args()
+    run(a) if a.cmd == "run" else summary(a)

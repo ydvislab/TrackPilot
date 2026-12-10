@@ -27,14 +27,33 @@ import numpy as np
 import pandas as pd
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.special import logsumexp
+from scipy.stats import norm, rankdata
 
 ANCHOR = "anchor"
+DEFAULT = "default"       # v3: the all-track mean as an anchor hypothesis when no track matches the cell type
 SIGNAL_P = 0.5   # applicability check threshold, chosen on development units (docs/internal/applicability_check_zh.md)
 
 
 def softmax(ll):
     w = np.exp(ll - ll.max())
     return w / w.sum()
+
+
+def _transform(v, kind):
+    """Monotone transform of one vector (labels or one hypothesis' predictions) to temper heavy tails."""
+    v = np.asarray(v, float)
+    if kind == "rank":
+        return norm.ppf((rankdata(v) - 0.5) / len(v))
+    if kind == "asinh":
+        s = np.median(np.abs(v))
+        s = s if s > 0 else (np.mean(np.abs(v)) or 1.0)
+        return np.arcsinh(v / s)
+    raise ValueError(f"unknown transform {kind!r}")
+
+
+def _scale(v):
+    s = v.std()
+    return v / s if s > 0 else v
 
 
 def track_families(Z, r=0.9):
@@ -86,7 +105,16 @@ class TrackPilot:
     """
 
     def __init__(self, predictions: pd.DataFrame, anchor=None, exclude=None, *, anchor_prior=0.95, family_r=0.9,
-                 family_prior=True, alpha=0.1, beta=0.5, anchor_slope_sd=0.5, families_after_exclude=False):
+                 family_prior=True, alpha=0.1, beta=0.5, anchor_slope_sd=0.5, families_after_exclude=False,
+                 default_prior=0.0, transform=None, slope_center=0.0, mean_hypotheses=None, assay_share=0.1):
+        """Method v3 options (docs/internal/method_v3_zh.md); their defaults give the frozen v2.
+
+        default_prior    without matched tracks, the all-track mean becomes an anchor hypothesis with this prior mass
+        transform        None, "rank" (normal scores) or "asinh": applied to labels and predictions before the fit
+        slope_center     single-track slope prior mean, in units of sqrt(beta) (v2: 0)
+        mean_hypotheses  None, "family" (the mean of each family of two or more tracks holds half the family's mass)
+                         or "family+assay" (also the mean of each assay type, holding assay_share of the mass)
+        """
         X = predictions
         sd = X.std(ddof=0)
         ok = ((sd > 0) & X.notna().all()).to_numpy()
@@ -96,33 +124,71 @@ class TrackPilot:
         anc = np.zeros(Z_all.shape[1], bool) if anchor is None else np.asarray(anchor, bool)[ok]
         anc = anc[keep]
         self.alpha, self.beta = alpha, beta
+        self.transform = transform
         self.variants = X.index
         self.tracks = X.columns[ok][keep]
         Z = Z_all[:, keep]
         fam = track_families(Z, family_r) if families_after_exclude and not keep.all() else track_families(Z_all, family_r)[keep]
         clusters = np.unique(fam, return_inverse=True)[1]
-        T = Z.shape[1]
-        cols, names = [Z], list(self.tracks)
-        mass = 0.0
+        T, F = Z.shape[1], clusters.max() + 1
+        counts = np.bincount(clusters)
+        lp = -np.log(F) - np.log(counts[clusters]) if family_prior else np.full(T, -np.log(T))
+        cols, names, fams, lps = [Z], list(self.tracks), list(clusters), list(lp)
+        if mean_hypotheses:
+            for f in np.flatnonzero(counts >= 2):
+                m = Z[:, clusters == f].mean(1)
+                if m.std() == 0:
+                    continue
+                cols.append((m / m.std())[:, None])
+                names.append(f"family_mean|{f}")
+                fams.append(f)
+                f_mass = 1 / F if family_prior else counts[f] / T
+                lps.append(np.log(f_mass / 2))
+                for t in np.flatnonzero(clusters == f):
+                    lps[t] += np.log(0.5)
+            if "assay" in mean_hypotheses:
+                assay = np.array([str(t).split("|")[0] for t in self.tracks])
+                kinds = [a for a in np.unique(assay) if (assay == a).sum() >= 2 and Z[:, assay == a].mean(1).std() > 0]
+                if kinds:
+                    lps = [x + np.log1p(-assay_share) for x in lps]
+                    for i, a in enumerate(kinds):
+                        m = Z[:, assay == a].mean(1)
+                        cols.append((m / m.std())[:, None])
+                        names.append(f"assay_mean|{a}")
+                        fams.append(F + i)
+                        lps.append(np.log(assay_share / len(kinds)))
+        n_plain = len(names)
+        mass, anchor_name = 0.0, None
         if anchor_prior > 0 and anc.any():
-            m = Z[:, anc].mean(1)
+            m, anchor_name, mass = Z[:, anc].mean(1), ANCHOR, anchor_prior
+        elif default_prior > 0:
+            m, anchor_name, mass = Z.mean(1), DEFAULT, default_prior
+        if anchor_name:
             cols.append((m / m.std())[:, None])
-            names.append(ANCHOR)
-            mass = anchor_prior
+            names.append(anchor_name)
+            fams.append(max(fams) + 1)
+        self._prior_raw = cols[-1][:, 0] if anchor_name == ANCHOR else Z.mean(1)
         self.Z = np.column_stack(cols)
+        if transform:
+            self.Z = np.column_stack([_scale(_transform(c, transform)) for c in self.Z.T])
         self.hypotheses = pd.Index(names)
-        self.families = np.concatenate([clusters, clusters.max() + 1 + np.arange(len(names) - T)])
-        self.n_anchor_tracks = int(anc.sum()) if mass else 0
-        lp = (-np.log(clusters.max() + 1) - np.log(np.bincount(clusters)[clusters]) if family_prior
-              else np.full(T, -np.log(T)))
-        n_extra = len(names) - T
-        self.log_prior = np.concatenate([lp + np.log1p(-mass), np.full(n_extra, np.log(max(mass, 1e-300)))])
-        self.slope_mean = np.concatenate([np.zeros(T), np.full(n_extra, np.sqrt(beta))])
-        self.slope_var = np.concatenate([np.full(T, beta), np.full(n_extra, (anchor_slope_sd * np.sqrt(beta)) ** 2)])
+        self.anchor_index = len(names) - 1 if anchor_name else None
+        self.families = np.asarray(fams)
+        self.n_anchor_tracks = int(anc.sum()) if anchor_name == ANCHOR else 0
+        n_extra = len(names) - n_plain
+        self.log_prior = np.concatenate([np.asarray(lps) + np.log1p(-mass),
+                                         np.full(n_extra, np.log(max(mass, 1e-300)))])
+        self.slope_mean = np.concatenate([np.full(n_plain, slope_center * np.sqrt(beta)),
+                                          np.full(n_extra, np.sqrt(beta))])
+        self.slope_var = np.concatenate([np.full(n_plain, beta),
+                                         np.full(n_extra, (anchor_slope_sd * np.sqrt(beta)) ** 2)])
 
     # ---- inference -------------------------------------------------------------------------------------------
-    def _posterior(self, rows, ys):
-        """Log posterior, posterior-mean intercepts and slopes of every hypothesis, and s^2, for labels ys at rows."""
+    def _posterior(self, rows, ys, transformed=False):
+        """Log posterior, posterior-mean intercepts and slopes of every hypothesis, and s^2, for labels ys at rows
+        (ys on the measurement scale, or already transformed when transformed=True)."""
+        if self.transform and not transformed:
+            ys = _transform(ys, self.transform)
         k = len(rows)
         zt = self.Z[rows].T
         mb, vb = self.slope_mean, self.slope_var
@@ -163,9 +229,7 @@ class TrackPilot:
 
     def prior_prediction(self):
         """Label-free default: the anchor (mean of the matched tracks) if there is one, else the all-track mean."""
-        T = len(self.tracks)
-        z = self.Z[:, T] if len(self.hypotheses) > T else self.Z[:, :T].mean(1)
-        return pd.Series(z, index=self.variants, name="prior_prediction")
+        return pd.Series(self._prior_raw, index=self.variants, name="prior_prediction")
 
     # ---- choosing variants -----------------------------------------------------------------------------------
     def suggest(self, k, pool=None, measured: pd.Series | None = None, one_round=True, oracle: pd.Series | None = None):
@@ -182,10 +246,14 @@ class TrackPilot:
         order = list(self._rows(measured.index))
         yy = np.zeros(len(self.variants))
         yy[order] = measured.to_numpy(float)
+        # one round with a transform: the measured labels are transformed once, the stand-in labels are model-scale
+        pre = bool(self.transform) and oracle is None
+        if pre and order:
+            yy[order] = _transform(yy[order], self.transform)
         left = ~np.isin(P, order)
         chosen = []
         if order:
-            ll, A, B, s2 = self._posterior(np.array(order), yy[order])
+            ll, A, B, s2 = self._posterior(np.array(order), yy[order], transformed=pre)
             w, mu, noise = softmax(ll), A + self.Z[P] * B, s2 * (1 - self.beta)
         else:
             w, mu, noise = softmax(self.log_prior), self.Z[P], 0.0
@@ -203,6 +271,6 @@ class TrackPilot:
                 yy[P[j]] = mbar[j] if one_round else np.nan
                 if not one_round:
                     break           # sequential use without an oracle: return one variant, measure it, call again
-            ll, A, B, s2 = self._posterior(np.array(order), yy[order])
+            ll, A, B, s2 = self._posterior(np.array(order), yy[order], transformed=pre)
             w, mu, noise = softmax(ll), A + self.Z[P] * B, s2 * (1 - self.beta)
         return list(self.variants[chosen])
