@@ -106,32 +106,11 @@ and checked the dependence on the model's training exposure.
 
 \begin{figure*}[t]
 \centering
-\begin{minipage}[b]{0.335\textwidth}
-\includegraphics[width=\linewidth]{figures/fig1_problem.pdf}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.645\textwidth}
-\centering
-\begin{tikzpicture}[node distance=0.45cm and 0.32cm, every node/.style={font=\scriptsize},
-  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, text width=2.3cm, minimum height=1.05cm},
-  arr/.style={-{Stealth[length=1.6mm]}, thick}]
-\node[box] (tracks) {Model predictions\\ variants $\times$ tracks\\ (here 1,018 AlphaGenome tracks)};
-\node[box, right=of tracks] (prior) {Prior over tracks\\ metadata-matched tracks as default + track families};
-\node[box, right=of prior] (post) {Posterior over tracks\\ calibration $a, b$\\ integrated out};
-\node[box, right=of post] (pick) {\texttt{trackpilot suggest}\\ pilot panel: variants where the tracks disagree};
-\node[box, below=0.4cm of post, text width=4.6cm, minimum height=0.7cm] (out) {\texttt{trackpilot predict}\\
-posterior-weighted prediction for every unmeasured variant};
-\draw[arr] (tracks) -- (prior);
-\draw[arr] (prior) -- (post);
-\draw[arr] (post) -- (pick);
-\draw[arr] (pick.north) to[out=135, in=45] node[above, align=center] {measure $y_j$ in the assay} (post.north);
-\draw[arr] (post.south) -- (out.north);
-\node[anchor=north west, font=\footnotesize\bfseries] at ([yshift=0.75cm]tracks.north west) {(b)};
-\end{tikzpicture}
-\end{minipage}
+\includegraphics{figures/fig1_overview.pdf}
 \caption{The problem and \tp{}. (a) Spearman correlation of each of the 1,018 AlphaGenome tracks with the measured
 effects of all 1,353 substitutions in the \textit{IRF4} enhancer (SK-MEL-28; Fig.~\ref{fig:example}), using every label;
-24\% correlate negatively with the measurements (red). SK-MEL-28 has no tracks of its own; ticks: the seven melanocyte
-tracks used as its proxy; dashed: mean of the proxy and of all tracks. (b) Each track is a hypothesis that the measured
+24\% correlate negatively with the measurements (red). SK-MEL-28 has no tracks of its own; blue: the seven melanocyte
+tracks used as its proxy; dashed: mean of the proxy and of all tracks. (b) Schematic, with illustrative values. Each track is a hypothesis that the measured
 effect is an affine function of its prediction. From a prior favouring the matched tracks, \tp{} proposes about eight
 variants on which the tracks disagree, updates the posterior with their measured effects and predicts every other variant.}
 \label{fig:overview}
@@ -240,7 +219,8 @@ the summed signal over a 501-bp window centred on the variant.
 the own and related cell types hidden.
 Related cell types were listed from track metadata before any result was seen. These scenarios simulate a missing
 cell type; cell types that truly lack tracks are analysed separately (Section~\ref{sec:unprofiled}). Track families were
-computed from all tracks before any were hidden.
+computed from all tracks before any were hidden; computing them from the retained tracks only changed the Siraj
+contrasts and the mean Kircher accuracy by at most 0.001 (post hoc).
 \textbf{Protocol.} In each of 200 repeats, half of an element's variants form the pool that could be measured. Every
 method is scored by Spearman correlation on the same variants outside the pool. The unit of analysis is the region
 (Kircher; experiments in one region averaged) or the locus (Siraj; two cell types averaged).
@@ -482,7 +462,9 @@ intervened in 5--8\% of runs and kept the gains: $+0.056$ over the all-track mea
 over the matched mean with them (A2; Supplementary Table~S11). All held-out units had been analysed before and were held out only from
 the choice of threshold; the overall neuron results had also motivated the check, so A1 is weaker evidence. With Enformer predictions (secondary) the check gained 0.019 over unchecked \tp{} but stayed 0.015 below the default: here the
 permutation $P$ values were close to uniform, so about half of the runs passed by chance. A stricter threshold (0.2, an option), equally good on development units, cut this loss to $\le 0.007$ and cost
-$\le 0.004$ on Siraj (post hoc; Supplementary Table~S12).
+$\le 0.004$ on Siraj (post hoc; Supplementary Table~S12). With panels chosen in one round instead, the checked
+predictions were within 0.005 of those from sequential panels on all three datasets (one-sided 95\% lower bounds
+$\ge -0.011$; post hoc).
 
 %===============================================================================
 \section{Discussion}
@@ -508,8 +490,7 @@ correlated heads, a posterior average beats the single most probable track.
 \textbf{Limitations.} The main gains were measured by hiding the tracks of profiled cell types. For cell types
 without tracks of their own the only positive evidence is post hoc and covers five regions; the pre-registered test in
 mouse cell lines was not supported. With eight labels the applicability check has limited power. The evaluation is retrospective, but a panel chosen in one round, before any label, was as accurate
-(Section~\ref{sec:panel}), so a laboratory can order the panel at once; the fallback rule was evaluated only with
-sequential panels. Non-inferiority on average does not exclude
+(Section~\ref{sec:panel}), so a laboratory can order the panel at once, also with the fallback rule (Section~\ref{sec:boundary}). Non-inferiority on average does not exclude
 losses at single loci (3/125 worse by more than 0.05, the largest $-0.13$; $-0.26$ in one cell type). Absolute
 correlations are moderate (0.44--0.49 on Siraj).
 \tp{} helps only if at least one track, or a mixture of tracks, is roughly proportional to the assay.
