@@ -125,14 +125,45 @@ def summary(a):
     print(wide.round(4).to_string())
 
 
+def select(a):
+    """Selection rule of docs/internal/method_v3_zh.md section 4, on the development sets."""
+    base = os.path.join(ROOT, "results", "v3")
+    def table(ds):
+        d = os.path.join(base, f"{ds}_dev")
+        return {f[:-7]: unit_means(os.path.join(d, f)) for f in os.listdir(d) if f.endswith(".tsv.gz")}
+    S, N = table("siraj"), table("neuron")
+    K = table("kircher") if os.path.isdir(os.path.join(base, "kircher_dev")) else {}
+    v2 = S["v2"].rho
+    rows = []
+    for name in sorted(set(S) & set(N)):
+        u = S[name]
+        g = u.groupby(["scenario", "k"]).mean()
+        gain = (u.rho - v2).groupby(["scenario", "k"]).mean()
+        obj = np.mean([gain[(s, 8)] for s in ["all", "hide_exact", "hide_matched"]])
+        small = min(g.loc[(s, k), "rho"] - g.loc[(s, k), "rho_default"]
+                    for s in ["all", "hide_exact", "hide_matched"] for k in [2, 4])
+        c2 = gain[("all", 8)]
+        n = N[name].groupby(["scenario", "k"]).mean().loc[("hide_matched", 8)]
+        c3 = n.rho - n.rho_default
+        row = dict(config=name, objective=obj, small_k_vs_default=small, profiled_k8_vs_v2=c2,
+                   neuron_k8_vs_default=c3, ok=bool(small >= -0.005 and c2 >= -0.005 and c3 >= -0.005))
+        if name in K:
+            kg = (K[name].rho - K["v2"].rho).groupby(["scenario", "k"]).mean()
+            row["kircher_k8_vs_v2"] = np.mean([kg[(s, 8)] for s in kg.index.get_level_values(0).unique()])
+        rows.append(row)
+    r = pd.DataFrame(rows).sort_values("objective", ascending=False)
+    pd.set_option("display.width", 250)
+    print(r.round(4).to_string(index=False))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "summary"])
-    ap.add_argument("--dataset", choices=list(DATA), required=True)
-    ap.add_argument("--set", choices=["dev", "test"], required=True)
+    ap.add_argument("cmd", choices=["run", "summary", "select"])
+    ap.add_argument("--dataset", choices=list(DATA))
+    ap.add_argument("--set", choices=["dev", "test"])
     ap.add_argument("--name", default="v2")
     ap.add_argument("--opts", default="{}")
     ap.add_argument("--repeats", default="0-4")
     ap.add_argument("--jobs", type=int, default=30)
     a = ap.parse_args()
-    run(a) if a.cmd == "run" else summary(a)
+    {"run": run, "summary": summary, "select": select}[a.cmd](a)
