@@ -51,9 +51,9 @@
 With a limited measurement budget, researchers must decide which variants to test and which predictions to trust.\\
 \textbf{Results:} \tp{} selects variants where tracks disagree within a user-defined budget.
 It uses measured effects to calibrate and average track predictions for unmeasured variants,
-with the matched-track mean as a prior anchor when available.
+with the mean of the metadata-matched tracks (the matched mean) as a prior anchor when available.
 In a pre-registered benchmark of 125 loci using AlphaGenome, eight measurements per locus and cell type met the
-non-inferiority criterion against the matched-track mean.
+non-inferiority criterion against the matched mean.
 With matched and related tracks hidden, Spearman correlation improved by 0.047 over the all-track mean.
 With Enformer, \tp{} achieved a similar gain on a 40-locus subset. In iPSC-derived neurons, where the label-free
 defaults barely predicted the assay, \tp{} reduced ranking accuracy.\\
@@ -80,7 +80,7 @@ visualization of multiple genomic tracks in a shared view \citep{zhang2025aurage
 
 A laboratory that studies variants in a particular cell type therefore has to choose which tracks to use. The usual
 choice is the tracks whose biosample name matches the cell line. This is not always the best choice. Across the 1,018 CAGE,
-DNase and ATAC tracks of AlphaGenome, the name-matched track ranked between first and 27th by agreement with measured
+DNase and ATAC tracks of AlphaGenome, the best name-matched track ranked between first and 27th by agreement with measured
 effects on our development elements, and the choice changed biological conclusions: at the \textit{PKLR} promoter in
 K562 cells, replacing K562 tracks by HepG2 tracks lowered the fraction of significant variants with the correct sign
 from 0.96 to 0.69--0.85. Many cell types used in the laboratory, including patient-derived lines, are not profiled,
@@ -92,17 +92,17 @@ before a larger study. This turns the choice of tracks into a label-efficient mo
 variants to measure so that the measurements identify the tracks, or the mixture of tracks, that best predict the
 rest \citep{cohn1996active}. Active model selection methods address this for classifiers \citep{karimi2021modelpicker,okanovic2025modelselector,
 kay2025coda}. Two features of foundation-model tracks differ from the classifier setting. The tracks are regression outputs on
-arbitrary scales, so each must be calibrated to the assay with an unknown slope and offset that a few labels cannot pin
-down. And they are a thousand strongly correlated heads of one network, so a few labels often cannot settle which one is best \citep{kuboyama2026labels}, and averaging over
+arbitrary scales, so each must be calibrated to the assay with an unknown slope and offset that a few measurements cannot pin
+down. And they are a thousand strongly correlated heads of one network, so a few measurements often cannot settle which one is best \citep{kuboyama2026labels}, and averaging over
 the plausible tracks accounts for this uncertainty \citep{hoeting1999bma}. The problem is
-not specific to AlphaGenome: any model with many output heads and a user with a few labels faces it.
+not specific to AlphaGenome: any model with many output heads and a user with a few measurements faces it.
 
 Here we present \tp{}, a tool that turns a few measured variants into a decision about which tracks to use.
 \tp{} (i) treats each track as a hypothesis with an affine calibration that is integrated out in closed form; (ii)
-starts from the metadata-matched tracks, which hold most of the prior mass, and shifts weight to other tracks only as
+starts from the mean of the metadata-matched tracks, which holds most of the prior mass, and shifts weight to other tracks only as
 the measurements favour them; (iii)
 chooses the variants to measure by the classical criterion for discriminating between models
-\citep{box1967discrimination}; and (iv) reports a posterior-weighted prediction rather than one selected track. We
+\citep{box1967discrimination}; and (iv) reports a posterior-weighted average of the tracks rather than one selected track. We
 evaluated it in pre-registered tests on three mutagenesis reporter datasets and asked three questions in
 turn: is it worse than the matched tracks when they exist, does it find a substitute when they are missing, and
 where does it stop helping. We also compared it with simpler panels, few-label regression and active model selection,
@@ -118,20 +118,21 @@ and checked the dependence on the model's training exposure.
 with the measured effects of all 1,353 substitutions in the \textit{IRF4} enhancer (SK-MEL-28; Fig.~\ref{fig:example}),
 using every label. \cnum{1}~24\% correlate negatively with the measurements (red). SK-MEL-28 has no tracks of its own;
 blue: the seven tracks used as its proxy (six of melanocytes, one of the melanoma line SK-MEL-5). Dashed: correlation of
-\cnum{2}~the mean of all tracks ($\rho = 0.35$) and \cnum{3}~the mean of the proxy tracks ($\rho = 0.65$).
-(b) Schematic, with illustrative values. Rows: variants; columns: tracks and, at right, the mean of the matched
-tracks (blue); bars: weights. \cnum{1}~Prior from metadata; \cnum{2}~choice of the most disputed variant;
-\cnum{3}~measurement and update of the posterior, repeated $k$ times (default 8); \cnum{4}~prediction by model
-averaging. Each track is a hypothesis that the measured
-effect is an affine function of its prediction. From a prior favouring the matched tracks, \tp{} proposes about eight
-variants on which the tracks disagree, updates the posterior with their measured effects and predicts every other variant.}
+\cnum{2}~the all-track mean ($\rho = 0.35$) and \cnum{3}~the mean of the proxy tracks ($\rho = 0.65$).
+(b) Schematic, with illustrative values. Rows: variants; columns: tracks, the matched ones outlined in blue, and at
+right their mean (the matched mean), the prior anchor; bars: weights. \cnum{1}~Prior from metadata; \cnum{2}~choice of
+the variant on which the weighted tracks disagree most (orange row); \cnum{3}~measurement of its effect $y$ and update
+of the weights, repeated $k$ times (default 8; shaded); \cnum{4}~prediction $\hat y$ of every variant by the
+posterior-weighted average. Each track is a hypothesis that the measured effect is an affine function of its
+prediction. Brackets: the commands \texttt{trackpilot suggest}, which returns the whole panel in one round, and
+\texttt{trackpilot predict}.}
 \label{fig:overview}
 \end{figure*}
 
 \subsection{Problem}
 
 A regulatory element is studied in cell type $c$. A foundation model gives a predicted effect $x_{t,j}$ for each
-candidate variant $j$ on each of $T$ tracks ($T = 1{,}018$ here). The laboratory can measure the effects $y_j$ of $k$
+candidate variant $j$ on each of $T$ tracks ($T = 1{,}018$ here). The laboratory can measure the effects $y_j$ (labels) of $k$
 variants, chosen from a pool of variants that can be built, together with the unmutated reference sequence as a
 control, so that each effect is measured relative to the reference. We want a prediction $\hat y_j$ for every other variant,
 and the panel $S$, $|S| = k$, that makes these predictions as accurate as possible. We measure accuracy by the Spearman
@@ -153,7 +154,7 @@ recomputed whenever the panel grows. Given it, integrating out $a$ and $b$ gives
 y_S \mid t \sim N\!\left(s\mu_t z_{t,S},\ s^2\left[(1-\beta)I + \alpha \mathbf{1}\mathbf{1}^\top + v_t z_{t,S} z_{t,S}^\top\right]\right),
 \end{equation}
 and the posterior $p(t \mid y_S) \propto p(t)\,p(y_S \mid t)$. The predictive mean $m_{t,j} = E[y_j \mid t, y_S]$
-follows from the Gaussian conditional, and \tp{} reports the Bayesian model average $\hat y_j = \sum_t p(t\mid y_S)\,
+follows from the Gaussian conditional, and \tp{} reports the Bayesian model average (posterior-weighted average) $\hat y_j = \sum_t p(t\mid y_S)\,
 m_{t,j}$ \citep{hoeting1999bma}. $\alpha = 0.1$ and $\beta = 0.5$ were fixed before any evaluation.
 
 \subsection{Metadata prior}
@@ -166,7 +167,7 @@ the remaining mass. Tracks are grouped into families by average-linkage clusteri
 distance, cut at $1-r$ with $r = 0.9$ (no labels used),
 and the prior is split equally between families and then within them, so a family of near-duplicates shares the
 prior mass of one track. Without matched tracks there is no anchor and all mass goes to single tracks. $\pi$ was chosen on the Kircher development
-elements and frozen before the Siraj test; unlike the pre-registered tests, the rule for this choice was not committed
+regions and frozen before the Siraj test; unlike the pre-registered tests, the rule for this choice was not committed
 before the development runs.
 
 \subsection{Choosing the pilot panel}
@@ -175,13 +176,13 @@ The panel is built sequentially from the pool. Given the current posterior, the 
 posterior-weighted variance of the hypotheses' predictive means, $\mathrm{Var}_{t \sim p(t\mid y_S)}[m_{t,j}]$. This is a
 simplified form of the Box--Hill criterion for discriminating between models
 \citep{box1967discrimination,rainforth2024modern}, which omits the uncertainty of each hypothesis' calibration. Before
-any label, the first step uses the hypotheses' scaled predictions $z_{t,j}$, weighted by the prior. \tp{} can also
+any measurement, the first step uses the hypotheses' scaled predictions $z_{t,j}$, weighted by the prior. \tp{} can also
 return the whole panel before any measurement, by replacing each chosen variant's label with the current prediction
 (for the first variant, the prior-weighted mean of the scaled predictions); such panels were as accurate as
 sequential ones (Section~\ref{sec:panel}).
 The panel size $k$ is set by the user (default 8). We fixed $k=8$ before the tests as a practical budget, the
 smallest usual pilot size (8--16 constructs), not as a derived minimum, and report $k$ from 2 to 16. With very few
-labels each track's calibration is poorly determined, so the posterior can follow noise (Section~\ref{sec:panel}).
+measurements each track's calibration is poorly determined, so the posterior can follow noise (Section~\ref{sec:panel}).
 
 \subsection{Applicability check}
 
@@ -219,28 +220,28 @@ in iPSC-derived excitatory neurons (ENCSR548AQS): 328 tiles with at least 30 sub
 \textbf{Predictions.} We scored every variant by in-silico mutagenesis with AlphaGenome (1-Mb context, default
 distilled checkpoint) on all CAGE, DNase and ATAC tracks for human biosamples \citep{avsec2026alphagenome}, which derive
 from ENCODE and FANTOM5 \citep{encode2020expanded,fantom2014atlas}. We scored the neuron regions in the same way, and for
-Section~\ref{sec:general} the 11 Kircher test regions, the mouse-cell regions, 40 randomly drawn Siraj loci and the neuron regions with Enformer \citep{avsec2021enformer} on its 1,322
+Sections~\ref{sec:general} and~\ref{sec:unprofiled} the 11 Kircher test regions, the mouse-cell regions, 40 randomly drawn Siraj loci and the neuron regions with Enformer \citep{avsec2021enformer} on its 1,322
 human CAGE, DNase and ATAC tracks (196-kb context, one forward pass), using the same score: the change in log$_2$ of
-the summed signal over a 501-bp window centred on the variant.
+one plus the summed signal over a 501-bp window centred on the variant (for Enformer, over its 128-bp bins that overlap the window).
 
 \subsection{Evaluation design}
 \label{sec:eval}
 
 \textbf{Scenarios.} We hid tracks to simulate three situations: \emph{profiled}, all tracks kept;
 \emph{related-only}, the element's own cell line hidden (the related-cell tracks then form the anchor); \emph{unprofiled},
-the own and related cell types hidden.
+the own and related cell types hidden (for Kircher, which has no list of related cell types, the matched tracks).
 Related cell types were listed from track metadata before any result was seen. These scenarios simulate a missing
 cell type; cell types that truly lack tracks are analysed separately (Section~\ref{sec:unprofiled}). Track families were
 computed from all tracks before any were hidden; computing them from the retained tracks only changed the Siraj
 contrasts and the mean Kircher accuracy by at most 0.001 (post hoc).
 \textbf{Protocol.} In each of 200 repeats, half of an element's variants form the pool that could be measured. Every
-method is scored by Spearman correlation on the same variants outside the pool. The unit of analysis is the region
+method is scored by Spearman correlation on the same variants outside the pool (held-out variants). The unit of analysis is the region
 (Kircher; experiments in one region averaged) or the locus (Siraj; two cell types averaged).
 \textbf{Pre-registration.} Each test below was committed with frozen code before it was run; where its data had been
 analysed before, we say so. Two analyses were corrected after the first runs, with parameters and criteria unchanged
 and the same verdicts: a common evaluation set for Kircher and reference-relative effects for Siraj (primary contrasts
 changed by $\le 0.004$ and $\le 0.002$; Siraj: Supplementary Table~S1).
-For Kircher (version without the metadata prior): H1, the pilot panel beats random panels; H2, it beats the all-track
+For Kircher (uniform prior): H1, the pilot panel beats random panels; H2, it beats the all-track
 mean by at least 0.03 with a positive difference in at least 7/11 regions. For Siraj (frozen \tp{}): P1,
 non-inferiority to the matched mean in the profiled scenario at $k=8$ (one-sided 95\% bootstrap lower bound above
 $-0.02$); P2, at most 15\% of loci worse by more than 0.05; P3, improvement over the all-track mean when unprofiled at
@@ -257,7 +258,7 @@ with, for each locus, the checkpoint whose held-out folds contain every training
 eight folds at random while keeping human and mouse orthologous regions together \citep{linder2025borzoi}. Homologous
 sequence within the human genome is not explicitly grouped, so the held-out-fold results reduce, rather than remove,
 training exposure.
-\textbf{Baselines.} Label-free: the all-track mean, the matched-track mean and the related-cell mean (means of the
+\textbf{Baselines.} Label-free: the all-track mean, the matched mean and the related-cell mean (means of the
 scaled tracks). Other panels:
 random, largest predicted effect, and largest unweighted disagreement. Few-label regression: ridge \citep{hoerl1970ridge} and LASSO
 \citep{tibshirani1996lasso} over all tracks; an affine re-fit of the matched mean (\texttt{matched\_cal}); and a
@@ -278,10 +279,10 @@ harmed.
 
 The metadata prior serves this requirement. Without it (uniform prior, the version of the Kircher test in
 Section~\ref{sec:substitute}), \tp{} was 0.029 below the matched mean on the Kircher test regions with matched tracks
-kept, with 7/11 regions harmed (post hoc): it helped where the matched tracks were poor (\textit{LDLR}: matched mean
-0.24, \tp{} 0.51) but lost where they were good (\textit{SORT1}: 0.65 against 0.48). With the prior it was level with
+kept, with 7/11 regions worse by more than 0.05 (post hoc): it helped where the matched tracks were poor (\textit{LDLR}: matched mean
+0.25, \tp{} 0.53) but lost where they were good (\textit{SORT1}: 0.66 against 0.49). With the prior it was level with
 the matched mean on the same regions ($+0.001$, descriptive). Because the prior was designed after these losses, the
-Kircher data cannot test it; the Siraj test above can. The obvious shortcut, re-fitting the matched mean to the same few labels, lowered accuracy on Siraj
+Kircher data cannot test it; the Siraj test above can. The obvious shortcut, re-fitting the matched mean to the same few measurements, lowered accuracy on Siraj
 ($-0.082$ on random panels, $-0.010$ on pilot panels), because the fitted slope is poorly determined and can flip sign. A ridge fit on residuals of the matched mean (\texttt{meta\_ridge}) was close to \tp{} ($-0.007$; Table~\ref{tab:siraj}, row S2).
 
 \begin{table*}[t]
@@ -299,7 +300,7 @@ Hyp. & Comparison & Estimate & Criterion, result \\
 P1 & profiled, $k=8$: \tp{} $-$ matched mean & $+0.010$ & LB $+0.005 > -0.02$, holds \\
 P2 & profiled, $k=8$: loci with $D<-0.05$ & 3/125 & UB $0.061 \le 0.15$, holds \\
 P3 & unprofiled, $k=8$: \tp{} $-$ all-track mean & $+0.047$ & $\ge 0.03$, $P=3\!\times\!10^{-12}$, holds \\
-P4 & related-only, $k=16$: \tp{} $-$ related mean & $+0.040$ & $>0$, $P=3\!\times\!10^{-19}$, holds \\
+P4 & related-only, $k=16$: \tp{} $-$ related-cell mean & $+0.040$ & $>0$, $P=3\!\times\!10^{-19}$, holds \\
 \midrule
 S1 & unprofiled, $k=8$: pilot $-$ random panel & $+0.096$ & 122/125 $>0$ \\
 S2 & profiled, $k=8$: \tp{} $-$ \texttt{meta\_ridge} & $+0.007$ & 97/125 $>0$ \\
@@ -322,12 +323,12 @@ better. Dashed: mean over loci. \cnum{1}~The pre-registered harm threshold of P2
 \subsection{Matched tracks hidden: gains over the default}
 \label{sec:substitute}
 
-With the element's own and related cell types hidden, the label-free alternative is the mean of all tracks. On Siraj,
+With the element's own and related cell types hidden, the label-free alternative is the all-track mean. On Siraj,
 eight measurements improved on it by 0.047 (0.391 to 0.438; $P = 3\times10^{-12}$; P3). With the own cell line's tracks hidden and related tracks kept,
 sixteen measurements improved on their mean by 0.040 (0.412 to 0.452; $P = 3\times10^{-19}$; P4). On the Kircher
 test, with different elements, cell lines and assay design, \tp{} reached a mean Spearman correlation of 0.370 with
 eight measurements (Table~\ref{tab:kircher}; Supplementary Fig.~S1). Both pre-registered hypotheses held. With the
-same posterior-weighted predictor, \tp{} selection beat random selection by 0.084 (0.286 for random selection,
+same posterior-weighted average, \tp{} selection beat random selection by 0.084 (0.286 for random selection,
 9/11 regions, $P = 0.0024$). \tp{} beat the all-track mean (0.296) by 0.074 (8/11 regions). This test was
 pre-registered with the uniform prior; the frozen version, which here differs from it only in the family prior,
 reached 0.373 and beat random panels by 0.090 and the all-track mean by 0.077 (Supplementary Table~S15).
@@ -335,7 +336,7 @@ reached 0.373 and beat random panels by 0.090 and the all-track mean by 0.077 (S
 The gain was concentrated where the default was poor (post hoc): 0.133 in the quarter of Siraj loci where the
 all-track mean was furthest from the best track, 0.004 in the closest quarter (Supplementary Table~S8).
 Figure~\ref{fig:example} shows one run, on the \textit{IRF4} enhancer in SK-MEL-28 melanoma cells with the melanocyte
-and related tracks hidden. After eight measurements, a family of DNase tracks of neural crest cells, from which melanocytes derive, led the
+and SK-MEL tracks hidden. After eight measurements, a family of DNase tracks of neural crest cells, from which melanocytes derive, led the
 posterior (28 times its prior weight; the four leading families together held 30\%), and the prediction reached
 $\rho = 0.59$ on held-out variants, against 0.39 for the all-track mean.
 
@@ -343,9 +344,9 @@ $\rho = 0.59$ on held-out variants, against 0.39 for the all-track mean.
 \centering
 % results/a1/common_eval_test_k8_by_element.tsv (region means), common_eval_test_decision.txt,
 % common_eval_regression_baselines_by_region.tsv, common_eval_regression_baselines_k8.tsv
-\caption{Kircher test set, unprofiled scenario (own and related cell types hidden), $k=8$, 11 regions. The bold row
-shows TrackPilot's variant selection and posterior-weighted prediction with a uniform prior. The TrackPilot panel
-is reused in the LASSO and ridge rows. Mean Spearman correlations on held-out variants are averaged across regions.
+\caption{Kircher test set, unprofiled scenario (matched tracks hidden), $k=8$, 11 regions. The bold row
+shows TrackPilot's variant selection and posterior-weighted average with a uniform prior. The LASSO and ridge rows
+are fitted to the random panel or to TrackPilot's pilot panel. Mean Spearman correlations on held-out variants are averaged across regions.
 $\Delta\rho$ is the mean paired difference (TrackPilot minus comparator), with one-sided Wilcoxon signed-rank tests
 across regions. A hyphen marks comparisons that do not apply. \textsuperscript{\textdagger}Post hoc regression
 comparisons use the first 50 of 200 repeats for both methods. LASSO ranges reflect three rules for handling all-zero
@@ -375,15 +376,15 @@ All labels & Best single track (reference) & 0.454 & - & - & - \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_worked_example.pdf}
-\caption{Worked example: \textit{IRF4} enhancer in SK-MEL-28, melanocyte and related tracks hidden (unprofiled
+\caption{Worked example: \textit{IRF4} enhancer in SK-MEL-28, melanocyte and SK-MEL tracks hidden (unprofiled
 scenario), AlphaGenome, one repeat, frozen \tp{}. (a) Measured effects of all substitutions, shown for reference;
 the pilot panel, chosen one variant at a time from the pool (half of the variants), is numbered in order of choice.
 (b) The four track families with the largest posterior weight after eight measurements: their weight after 4 and 8
 measurements divided by the prior weight, which is equal for every family (1: unchanged). A family groups tracks
 with near-identical predictions and is named by its most common biosample and output (DNase for all four, given in
 the title), with (+$n$) further tracks.
-(c) Spearman correlation with the measured effects of the variants outside the pool, after each of the eight
-measurements; the prediction averages all tracks, weighted by the posterior; at $k=0$ it is the all-track mean.
+(c) Spearman correlation with the measured effects of the held-out variants, after each of the eight
+measurements; the prediction is the posterior-weighted average of all tracks; at $k=0$ it is the all-track mean.
 With one to three measurements the prediction fell below the all-track mean (Section~\ref{sec:panel}).
 Dashed: \cnum{1}~the all-track mean and \cnum{2}~the mean of the hidden proxy tracks (blue in
 Fig.~\ref{fig:overview}a), on the same variants. The applicability check did not fall back to the default (Section~\ref{sec:boundary}).}
@@ -406,12 +407,12 @@ needed to pass it (0.483 against 0.474; four: 0.469).
 
 \subsection{Regression and active model selection}
 
-At the same budget of eight labels, \tp{} beat regression on randomly selected variants by 0.110--0.182
-(Table~\ref{tab:kircher}). With the same eight variants selected by \tp{}, posterior-weighted prediction beat
+At the same budget of eight measurements, \tp{} beat regression on randomly selected variants by 0.110--0.182
+(Table~\ref{tab:kircher}). With the same eight variants selected by \tp{}, the posterior-weighted average beat
 LASSO and ridge by 0.023--0.048. Against active model selection with our calibrated likelihood (CODA's prior weight fixed on development elements;
 post hoc; Supplementary Table~S5), \tp{} beat the CODA-style selected track by 0.075
 on Siraj with matched tracks kept (111/125 loci), by 0.029--0.034 without them, and by 0.051--0.082 on Kircher.
-Reporting the baseline's posterior average instead of its single track recovered 0.016--0.026; with matched
+Reporting the baseline's posterior-weighted average instead of its single track recovered 0.016--0.026; with matched
 tracks hidden \tp{} kept a small advantage over the averaged baseline (Siraj $+0.018$, 95\% interval 0.011--0.024),
 and the same baseline with a uniform prior was level with \tp{} (within 0.006). These comparisons support averaging
 over calibrated tracks and the metadata prior; they show little advantage of our panel criterion over expected
@@ -435,7 +436,7 @@ K562 and HepG2, so this tests a change of model, not of cell type.
 \textbf{Training exposure.} The default checkpoint was distilled from teachers trained on all training folds, so it has seen tracks over
 every tested locus \citep{avsec2026alphagenome}. We repeated both tests with,
 for each locus, the AlphaGenome checkpoint that held out its genomic fold, using reading rules committed before the
-runs. Absolute accuracies fell by 0.035--0.07, for the matched tracks most (Siraj: 0.474 to 0.402). All four Siraj
+runs. Absolute accuracies fell by 0.035--0.07 on Siraj, for the matched mean most (0.474 to 0.402), and by 0.015--0.036 on Kircher. All four Siraj
 hypotheses still held, with larger effects (P1 $+0.024$, P3 $+0.050$, P4 $+0.053$; Supplementary Table~S3). On the 11
 Kircher regions the pilot panel's advantage over random panels grew ($+0.093$, 10/11, $P = 0.0015$) and its advantage
 over the all-track mean shrank ($+0.054$, $P = 0.062$). The Kircher result therefore did not pass the committed
@@ -500,17 +501,17 @@ carry the signal, it recovered 0.04--0.05 in Spearman correlation on Siraj and m
 held-out checkpoints on Siraj. In cell types with few or no tracks of their own it still chose better variants than random, but eight
 measurements did not reliably beat the all-track mean, and where the defaults barely predicted the assay the applicability check
 fell back to the default in about half the runs. The number of measurements is the user's main lever: with two to
-four labels the prediction can fall below the default, and beyond eight accuracy kept rising, most where no close track exists; there a second round of
+four measurements the prediction can fall below the default, and beyond eight accuracy kept rising, most where no close track exists; there a second round of
 measurements is most useful.
 
 Three lessons appear general: which variants are measured matters as much as how they are modelled; re-fitting the
-matched mean to a handful of labels lowered accuracy, and a prior centred on it avoided such losses in the
+matched mean to a handful of measurements lowered accuracy, and a prior centred on it avoided such losses in the
 pre-registered Siraj test; and among a thousand
-correlated heads, a posterior average beats the single most probable track.
+correlated heads, a posterior-weighted average beats the single most probable track.
 
 \textbf{Limitations.} The main gains were measured by hiding the tracks of profiled cell types. For cell types
 without tracks of their own the only positive evidence is post hoc and covers five regions; the pre-registered test in
-mouse cell lines was not supported. With eight labels the applicability check has limited power. The evaluation is retrospective, but a panel chosen in one round, before any label, was as accurate
+mouse cell lines was not supported. With eight measurements the applicability check has limited power. The evaluation is retrospective, but a panel chosen in one round, before any measurement, was as accurate
 (Section~\ref{sec:panel}), so a laboratory can order the panel at once, also with the fallback rule (Section~\ref{sec:boundary}). Non-inferiority on average does not exclude
 losses at single loci (3/125 worse by more than 0.05, the largest $-0.13$; $-0.26$ in one cell type). Absolute
 correlations are moderate (0.44--0.49 on Siraj).
@@ -520,7 +521,7 @@ correlations are moderate (0.44--0.49 on Siraj).
 \section{Conclusion}
 
 A handful of well-chosen measurements can guide which of a thousand foundation-model tracks to rely on for a cell
-type, if the decision starts from the metadata default where one exists, the measurements are chosen to discriminate
+type, if the decision starts from the matched mean where one exists, the measurements are chosen to discriminate
 and some track close to the cell type carries the assay's signal; in mouse cell lines and iPSC-derived neurons, eight
 measurements were not enough. \tp{} makes this
 a two-command step, with a fallback to the default when the measurements fit no track better than shuffled labels.
@@ -530,11 +531,10 @@ We thank experts from the National Genomics Data Center, China National Center f
 and from the Beijing Institute of Genomics, Chinese Academy of Sciences, for answering questions about genomics
 throughout the development of \tp{}.
 
-% Draft disclosure. Before submission, confirm the exact tool and model versions and describe the authors' verification.
-The authors led the development of \tp{} and used Anthropic Claude Code to help diagnose and fix software bugs.
-They used OpenAI ChatGPT for language editing and revision of manuscript text and OpenAI Codex to edit the LaTeX source.
-The authors directed the use of these tools and are responsible for reviewing and verifying their outputs,
-the reported results and the final manuscript.
+% Disclosure of AI tools (journal LLM policy).
+The authors used Anthropic Claude (Claude Code) to help write the software, analysis and figure code and to draft and
+edit the manuscript, and OpenAI ChatGPT and Codex for language editing and for reviewing the manuscript. The authors
+directed this use, checked the outputs and take full responsibility for the content.
 
 \section*{Author contributions}
 Yu Dong led the development of \tp{}.
