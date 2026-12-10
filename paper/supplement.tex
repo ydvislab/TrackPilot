@@ -7,7 +7,11 @@
 \usepackage{float}
 \usepackage{amsmath}
 \usepackage{graphicx}
+\usepackage{array}
 \setlength{\LTcapwidth}{\textwidth}
+% captions of the multi-page tables (longtable) in the style of the class's float captions: bold "Table Sn." label
+\DeclareCaptionFont{oupcap}{\fontsize{9bp}{11.5pt}\selectfont}
+\captionsetup[longtable]{font={sf,oupcap},labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \providecommand{\societylogo}{}

@@ -16,7 +16,7 @@ PAPER_NAMES = [
     (r"random\+matched\\_cal@8", r"random panel + matched\\_cal ($k=8$)"),
     (r"\bdisc@(\d+)", r"pilot panel ($k=\1$)"), (r"\brandom@(\d+)", r"random panel ($k=\1$)"),
     (r"\bmatched@0\b", "matched mean"), (r"\brelated@0\b", "related-cell mean"), (r"\ball\\_mean@0", "all-track mean"),
-    (r"\bdisc\\_static\b", "prior-weighted disagreement"), (r"\bdisagree\b", "unweighted disagreement"), (r"\bbatch\\_kb\b", "one-round panel"),
+    (r"\bdisc\\_static\b", "prior-weighted disagreement"), (r"(?<=\$-\$ )disagree\b", "unweighted disagreement"), (r"\bbatch\\_kb\b", "one-round panel"),
     (r"\bhigh\\_effect\b", "largest predicted effect"), (r"\bmodel\\_selector\b", "MODEL SELECTOR"), (r"\bcoda\b", "CODA"),
     (r"\ball\\_mean\b", "all-track mean"), (r"\bno\\_anchor\b", "no anchor"), (r"\bdeploy\b", "profiled"),
     (r"\bv2 disc panel \$-\$ v2 random panel", "pilot panel $-$ random panel"), (r"\bdisc panel\b", "pilot panel"),
@@ -129,7 +129,8 @@ parts.append(table("tab:s2", "Directional accuracy (post hoc): fraction of signi
                    "the posterior-average prediction; \\emph{no offset} drops the fitted offsets (diagnostic). "
                    "Interval: 95\\% bootstrap over units; last column, units better/worse.",
                    ["Set", "Contrast", "First", "Second", "$n$", "Acc.\\,1", "Acc.\\,2", "Diff.", "95\\% CI", "+/$-$"],
-                   rows, "llllrrrrll"))
+                   rows, ">{\\raggedright\\arraybackslash}p{2.1cm}>{\\raggedright\\arraybackslash}p{2.9cm}"
+                   ">{\\raggedright\\arraybackslash}p{2.6cm}>{\\raggedright\\arraybackslash}p{2.1cm}rrrrll"))
 
 # S3: Siraj with the held-out-fold checkpoints
 c1 = decision("siraj_ref/c1/siraj_decision.txt")

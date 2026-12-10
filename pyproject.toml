@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "trackpilot"
 version = "0.1.0"
 description = "Choose which genomic foundation-model tracks to trust for a cell type from a few measured variants"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10"]
 
