@@ -12,6 +12,13 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \newcommand{\tp}{TrackPilot}
+% numbered callouts of the figures (white number in a black circle); drawn once into boxes, since TikZ cannot run in a caption
+\newcommand{\cnumdraw}[1]{\tikz[baseline=(n.base)]\node[circle,fill=black,text=white,inner sep=0pt,minimum size=1.1em,
+  font=\scriptsize\bfseries\sffamily](n){#1};}
+\newsavebox{\cnumboxi}\newsavebox{\cnumboxii}\newsavebox{\cnumboxiii}\newsavebox{\cnumboxiv}
+\AtBeginDocument{\sbox{\cnumboxi}{\cnumdraw{1}}\sbox{\cnumboxii}{\cnumdraw{2}}\sbox{\cnumboxiii}{\cnumdraw{3}}%
+  \sbox{\cnumboxiv}{\cnumdraw{4}}}
+\DeclareRobustCommand{\cnum}[1]{\usebox{\csname cnumbox\romannumeral#1\endcsname}}
 \providecommand{\societylogo}{}
 
 \journaltitle{Bioinformatics}
@@ -107,10 +114,15 @@ and checked the dependence on the model's training exposure.
 \begin{figure*}[t]
 \centering
 \includegraphics{figures/fig1_overview.pdf}
-\caption{The problem and \tp{}. (a) Spearman correlation of each of the 1,018 AlphaGenome tracks with the measured
-effects of all 1,353 substitutions in the \textit{IRF4} enhancer (SK-MEL-28; Fig.~\ref{fig:example}), using every label;
-24\% correlate negatively with the measurements (red). SK-MEL-28 has no tracks of its own; blue: the seven melanocyte
-tracks used as its proxy; dashed: mean of the proxy and of all tracks. (b) Schematic, with illustrative values. Each track is a hypothesis that the measured
+\caption{The problem and \tp{}. (a) Spearman correlation of each of the 1,018 AlphaGenome tracks (one dot each; CAGE 546, DNase 305, ATAC 167)
+with the measured effects of all 1,353 substitutions in the \textit{IRF4} enhancer (SK-MEL-28; Fig.~\ref{fig:example}),
+using every label. \cnum{1}~24\% correlate negatively with the measurements (red). SK-MEL-28 has no tracks of its own;
+blue: the seven tracks used as its proxy (six of melanocytes, one of the melanoma line SK-MEL-5). Dashed: correlation of
+\cnum{2}~the mean of all tracks ($\rho = 0.35$) and \cnum{3}~the mean of the proxy tracks ($\rho = 0.65$).
+(b) Schematic, with illustrative values. Rows: variants; columns: tracks and, at right, the mean of the matched
+tracks (blue); bars: weights. \cnum{1}~Prior from metadata; \cnum{2}~choice of the most disputed variant;
+\cnum{3}~measurement and update of the posterior, repeated $k$ times (default 8); \cnum{4}~prediction by model
+averaging. Each track is a hypothesis that the measured
 effect is an affine function of its prediction. From a prior favouring the matched tracks, \tp{} proposes about eight
 variants on which the tracks disagree, updates the posterior with their measured effects and predicts every other variant.}
 \label{fig:overview}
@@ -301,8 +313,9 @@ S3 & profiled, $k=8$: \texttt{matched\_cal} (random panel) $-$ matched & $-0.082
 \includegraphics[width=\textwidth]{figures/fig_siraj.pdf}
 \caption{Per-locus paired differences on the 125 Siraj loci for the pre-registered comparisons (frozen \tp{}, without
 the applicability check; each locus averaged over
-repeats and the two cell types; scenarios as in Section~\ref{sec:eval}). Dotted line in (a): the pre-registered harm
-threshold of P2 ($-0.05$).}
+repeats and the two cell types; scenarios as in Section~\ref{sec:eval}): (a) profiled, $k=8$ (P1, P2); (b)
+related-only, $k=16$ (P4); (c) unprofiled, $k=8$ (P3). One dot per locus, ranked by the difference; orange: \tp{}
+better. Dashed: mean over loci. \cnum{1}~The pre-registered harm threshold of P2 ($-0.05$).}
 \label{fig:siraj}
 \end{figure*}
 
@@ -322,7 +335,8 @@ reached 0.373 and beat random panels by 0.090 and the all-track mean by 0.077 (S
 The gain was concentrated where the default was poor (post hoc): 0.133 in the quarter of Siraj loci where the
 all-track mean was furthest from the best track, 0.004 in the closest quarter (Supplementary Table~S8).
 Figure~\ref{fig:example} shows one run, on the \textit{IRF4} enhancer in SK-MEL-28 melanoma cells with the melanocyte
-and related tracks hidden. After eight measurements the posterior favoured DNase tracks of neural crest cells, from which melanocytes derive, and the prediction reached
+and related tracks hidden. After eight measurements, a family of DNase tracks of neural crest cells, from which melanocytes derive, led the
+posterior (28 times its prior weight; the four leading families together held 30\%), and the prediction reached
 $\rho = 0.59$ on held-out variants, against 0.39 for the all-track mean.
 
 \begin{table*}[t]
@@ -361,11 +375,16 @@ All labels & Best single track (reference) & 0.454 & - & - & - \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_worked_example.pdf}
-\caption{Worked example: \textit{IRF4} enhancer in SK-MEL-28, melanocyte and related tracks hidden, AlphaGenome, one
-repeat, frozen \tp{}. (a) Measured effects; pilot panel in orange, in order. (b) Posterior weight of the four leading
-track families after 0, 4 and 8 measurements; a family is named by its most common biosample and output, with (+$n$)
-further tracks. (c) Held-out variants against the prediction; check $P$: permutation $P$ value of the applicability
-check (Section~\ref{sec:boundary}).}
+\caption{Worked example: \textit{IRF4} enhancer in SK-MEL-28, melanocyte and related tracks hidden (unprofiled
+scenario), AlphaGenome, one repeat, frozen \tp{}. (a) Measured effects of all substitutions, shown for reference;
+the pilot panel, chosen one variant at a time from the pool (half of the variants), is numbered in order of choice.
+(b) The four track families with the largest posterior weight after eight measurements: their weight after 4 and 8
+measurements divided by the prior weight, which is equal for every family (1: unchanged). A family groups tracks
+with near-identical predictions and is named by its most common biosample and output, with (+$n$) further tracks.
+(c) Spearman correlation with the measured effects of the variants outside the pool, after each of the eight
+measurements; the prediction averages all tracks, weighted by the posterior; at $k=0$ it is the all-track mean.
+Dashed: the all-track mean and the mean of the hidden proxy tracks (blue in Fig.~\ref{fig:overview}a), on the same
+variants. The applicability check did not fall back to the default (Section~\ref{sec:boundary}).}
 \label{fig:example}
 \end{figure*}
 

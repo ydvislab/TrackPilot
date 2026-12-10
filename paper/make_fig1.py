@@ -4,23 +4,25 @@ Run from the repository root:
     python paper/make_fig1.py
 With the local data present (pilot/data, pilot/predictions) it first writes the per-track correlations to
 results/a1/figdata/fig1_irf4_track_rho.tsv (derived statistics only); panel (a) is drawn from that table, so the
-figure can be redrawn without the data. Writes paper/figures/fig1_overview.pdf at the text width.
+figure can be redrawn without the data. Writes paper/figures/fig1_overview.pdf at the text width and, with
+python-pptx installed, paper/figures/fig1_overview.pptx: panel (b) as editable PowerPoint shapes drawn from the same
+shape list (schematic.py), panel (a) as a picture.
 """
 import os
 import sys
 
 import numpy as np
 import pandas as pd
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figstyle as st  # noqa: E402
+import schematic as sc  # noqa: E402
 from figstyle import plt  # noqa: E402
 
 E = "IRF4"
 TABLE = "results/a1/figdata/fig1_irf4_track_rho.tsv"
-W, H = st.TEXT_W, 2.62   # inches
-TITLE_Y, SUB_Y = 2.50, 2.35   # baselines of the panel titles, inches
+W, H = st.TEXT_W, 2.50   # inches
+TITLE_Y = 2.38            # baseline of the panel titles, inches
 
 
 def extract():
@@ -60,7 +62,8 @@ def axes_in(fig, x, y, w, h):
 
 
 def problem(fig, table):
-    """Panel (a), from the per-track table only: every dot is one track, rows by output type."""
+    """Panel (a), from the per-track table only: every dot is one track, rows by output type. Numbered callouts:
+    1 tracks with rho < 0, 2 the all-track mean, 3 the proxy mean (defined in the caption)."""
     t = pd.read_csv(table, sep="\t", keep_default_na=False)
     tr, mn = t[t.kind == "track"].copy(), t[t.kind == "mean"].set_index("name").rho.astype(float)
     tr["rho"] = tr.rho.astype(float)
@@ -68,61 +71,53 @@ def problem(fig, table):
     tr["output_type"] = tr.output_type.replace({"DNASE": "DNase", "": "track"})
     rho, proxy = tr.rho.to_numpy(), tr.proxy.to_numpy()
     neg = np.mean(rho < 0)
-    print(f"{len(rho)} tracks, negative {neg:.1%}, proxy tracks {proxy.sum()} ({rho[proxy].min():+.2f} to "
-          f"{rho[proxy].max():+.2f}); all-track mean {mn['all-track mean']:+.3f}; proxy mean {mn['proxy mean']:+.3f}")
+    print(f"{len(rho)} tracks, negative {neg:.1%} ({(rho < 0).sum()}), proxy tracks {proxy.sum()} "
+          f"({rho[proxy].min():+.2f} to {rho[proxy].max():+.2f}); all-track mean {mn['all-track mean']:+.3f}; "
+          f"proxy mean {mn['proxy mean']:+.3f}")
     print(tr.groupby("output_type").rho.agg(["size", "median", "min", "max"]).round(3).to_string())
 
     rows = tr.groupby("output_type").rho.median().sort_values(ascending=False).index.tolist()
-    ax = axes_in(fig, 0.62, 0.45, 1.98, 1.62)
+    ax = axes_in(fig, 0.50, 0.40, 2.16, 1.80)
     rng = np.random.default_rng(0)    # vertical jitter within a row only; x is each track's value
     for r, otype in enumerate(rows):
         g = tr[tr.output_type == otype]
-        yj = r + rng.uniform(-0.32, 0.32, len(g))
-        col = np.where(g.rho < 0, st.NEG, "#8f8f8c")
+        yj = r + rng.uniform(-0.33, 0.33, len(g))
+        col = np.where(g.rho < 0, st.NEG, "#8a8a87")
         sel = ~g.proxy.to_numpy()
-        ax.scatter(g.rho[sel], yj[sel], s=2.6, c=col[sel], lw=0, alpha=0.75, rasterized=True)
-        ax.scatter(g.rho[~sel], yj[~sel], s=13, c=st.MATCHED, lw=0.5, edgecolor=st.SURFACE, zorder=4)
+        ax.scatter(g.rho[sel], yj[sel], s=6, c=col[sel], lw=0.25, edgecolor=st.SURFACE)
+        ax.scatter(g.rho[~sel], yj[~sel], s=20, c=st.MATCHED, lw=0.6, edgecolor=st.SURFACE, zorder=4)
+    top, bot = -1.0, len(rows) - 0.5
+    ax.set_ylim(bot, top)
     ax.set_yticks(range(len(rows)))
-    ax.set_yticklabels([f"{o}\n$n$ = {int((tr.output_type == o).sum())}" for o in rows], linespacing=1.15)
-    ax.tick_params(axis="y", length=0)
+    ax.set_yticklabels(rows, fontsize=8)
+    ax.tick_params(axis="y", length=0, pad=3)
     ax.spines["left"].set_visible(False)
-    ax.set_ylim(len(rows) - 0.45, -0.75)
-    for name, label, color, dx, ha in [("all-track mean", "all-track mean", st.DEFAULT, -0.015, "right"),
-                                       ("proxy mean", "proxy mean", st.MATCHED, 0.015, "left")]:
+    for gx in [-0.4, -0.2, 0.2, 0.4, 0.6, 0.8]:    # grid kept below the callouts
+        ax.plot([gx, gx], [bot, -0.45], color=st.GRID, lw=0.5, zorder=0)
+    ax.plot([0, 0], [bot, -0.45], color=st.INK, lw=0.6, zorder=0)
+    yb = -0.74                                       # callout row
+    for n, name, color in [(2, "all-track mean", st.DEFAULT), (3, "proxy mean", st.MATCHED)]:
         x = mn[name]
-        ax.plot([x, x], [len(rows) - 0.45, -0.5], color=color, lw=0.9, ls=(0, (3, 1.8)), zorder=1)
-        ax.text(x + dx, -0.72, f"{label}\n$\\rho$ = {x:.2f}", ha=ha, va="top", fontsize=7, linespacing=1.1)
-    ax.axvline(0, color=st.INK, lw=0.5, ymin=0, ymax=0.83, zorder=0)
-    ax.text(-0.5, -0.72, f"$\\rho < 0$:\n{neg:.0%} of tracks", ha="left", va="top", fontsize=7, linespacing=1.1)
+        ax.plot([x, x], [bot, -0.55], color=color, lw=1.0, ls=(0, (3, 1.8)), zorder=1)
+        st.badge(ax, x, yb, n)
+    ax.plot([-0.45, -0.45, -0.02, -0.02], [-0.44, -0.52, -0.52, -0.44], color=st.INK, lw=0.6)
+    st.badge(ax, -0.235, yb, 1)
     ax.set_xlim(-0.52, 0.85)
     ax.set_xticks([-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8])
-    ax.set_xticklabels(["$-$0.4", "$-$0.2", "0", "0.2", "0.4", "0.6", "0.8"])
-    ax.grid(axis="x", color=st.GRID, linewidth=0.5)
-    ax.set_xlabel("Spearman $\\rho$ of one track with the measured effects")
-    fig.text(0.06 / W, TITLE_Y / H, f"$\\mathbf{{(a)}}$  {len(rho):,} tracks disagree on one element", ha="left",
-             va="baseline", fontsize=8)
-    fig.text(0.06 / W, SUB_Y / H, "IRF4 enhancer, SK-MEL-28; one dot per track",
-             ha="left", va="baseline", fontsize=7, color=st.INK2)
+    ax.set_xticklabels(["−0.4", "−0.2", "0", "0.2", "0.4", "0.6", "0.8"], fontsize=8)
+    ax.set_xlabel("Spearman $\\rho$ with the measured effects", fontsize=8)
+    st.panel_title(fig, 0.06, TITLE_Y, "a", f"{len(rho):,} tracks disagree on one element")
 
 
-def schematic(fig):
-    """Panel (b): one prediction matrix (variants x hypotheses) through the four steps; the bars above it are the
-    hypothesis weights, drawn to one scale from one weight vector. All values are schematic."""
+def schematic_shapes():
+    """Panel (b) as a list of shapes (schematic.py): one prediction matrix (variants x hypotheses) through the four
+    numbered steps; bars above the matrix are the hypothesis weights (heights schematic). No data."""
     x0 = 2.98
-    ax = axes_in(fig, x0, 0, W - x0, 2.27)     # drawn in inches
-    ax.set_xlim(x0, W)
-    ax.set_ylim(0, 2.27)
-    ax.axis("off")
-    fig.text(x0 / W, TITLE_Y / H, "$\\mathbf{(b)}$  TrackPilot", ha="left", va="baseline", fontsize=8)
-    fig.text(x0 / W, SUB_Y / H, "each track is a calibrated hypothesis; measure where they disagree",
-             ha="left", va="baseline", fontsize=7, color=st.INK2)
-
-    c, nr, nc, ga = 0.10, 8, 6, 0.04            # cell size (in), variants, tracks, gap before the anchor column
+    c, nr, nc, ga = 0.105, 8, 6, 0.04           # cell size (in), variants, tracks, gap before the anchor column
     mw = nc * c + ga + c                        # matrix width with the anchor column
-    ybot = 0.72
+    ybot = 0.68
     ytop = ybot + nr * c
     base = ytop + 0.04                          # baseline of the weight bars
-    scale = 0.28                                # bar height (in) of weight 1
     row = 3                                     # the disputed variant
     yrow = ytop - (row + 0.5) * c
     M = np.array([[.20, .35, .30, .25, .15, .30], [.55, .70, .60, .65, .45, .60], [.30, .15, .25, .20, .35, .20],
@@ -130,94 +125,123 @@ def schematic(fig):
                   [.80, .60, .70, .75, .85, .65], [.25, .45, .35, .40, .20, .35]])
     matched = [1, 2]
     M = np.column_stack([M, M[:, matched].mean(axis=1)])          # the anchor: mean of the matched tracks
-    prior = np.r_[[0.05 / nc] * nc, 0.95]
-    post = np.array([0.01, 0.07, 0.01, 0.60, 0.01, 0.20, 0.10])  # tracks 0-5, anchor; sums to 1
+    # bar heights (in), schematic: the anchor first holds most weight; after measurements it moves to the
+    # tracks that predicted them (orange). Every bar stays visible.
+    h_prior = np.r_[[0.05] * nc, 0.29]
+    h_post = np.array([0.03, 0.08, 0.03, 0.27, 0.03, 0.15, 0.06])
     lo, hi = np.array([0.95, 0.95, 0.94]), np.array([0.24, 0.24, 0.24])
-    light = "#a3a3a0"
+    grey_bar = "#8a8a87"
+    S = []
 
     def grey(v):
-        return tuple(lo + (hi - lo) * v)
+        return "#%02x%02x%02x" % tuple(int(round(255 * u)) for u in lo + (hi - lo) * v)
 
     def xcol(xl, j):
         return xl + j * c + (ga if j == nc else 0.0)
 
-    def matrix(xl, mark=False):
+    def matrix(xl, g, mark=False):
         for i in range(nr):
             for j in range(nc + 1):
-                ax.add_patch(Rectangle((xcol(xl, j), ytop - (i + 1) * c), c, c, lw=0.6, ec=st.SURFACE,
-                                       fc=grey(M[i, j])))
-        ax.add_patch(Rectangle((xl + matched[0] * c, ybot), len(matched) * c, nr * c, fc="none", ec=st.MATCHED,
-                               lw=1.0, zorder=3))
-        ax.add_patch(Rectangle((xcol(xl, nc), ybot), c, nr * c, fc="none", ec=st.MATCHED, lw=1.0, zorder=3))
+                S.append(sc.rect(xcol(xl, j), ytop - (i + 1) * c, c, c, fill=grey(M[i, j]), edge=st.SURFACE, lw=0.6,
+                                 group=g))
+        S.append(sc.rect(xl + matched[0] * c, ybot, len(matched) * c, nr * c, edge=st.MATCHED, lw=1.1, z=3, group=g))
+        S.append(sc.rect(xcol(xl, nc), ybot, c, nr * c, edge=st.MATCHED, lw=1.1, z=3, group=g))
         if mark:
-            ax.add_patch(Rectangle((xl - 0.015, yrow - c / 2), mw + 0.03, c, fc="none", ec=st.TP, lw=1.1, zorder=4))
+            S.append(sc.rect(xl - 0.015, yrow - c / 2, mw + 0.03, c, edge=st.TP, lw=1.2, z=4, group=g))
 
-    def weights(xl, w, colors):
-        ax.plot([xl, xl + mw], [base, base], color=st.AXIS, lw=0.5)
+    def weights(xl, h, colors, g):
+        S.append(sc.line([xl - 0.01, xl + mw + 0.01], [base, base], st.INK, 0.6, z=2, group=g))
         for j in range(nc + 1):
-            ax.add_patch(Rectangle((xcol(xl, j) + 0.15 * c, base), 0.7 * c, max(w[j] * scale, 0.012),
-                                   fc=colors[j], lw=0))
+            S.append(sc.rect(xcol(xl, j) + 0.12 * c, base, 0.76 * c, h[j], fill=colors[j], z=1, group=g))
 
-    def column(xl, w, vals, edge, header, hcolor):
+    def column(xl, w, vals, edge, header, hcolor, g):
         for i, v in enumerate(vals):
-            fc = st.SURFACE if v is None else (st.TP if v == "y" else grey(v))
-            ax.add_patch(Rectangle((xl, ytop - (i + 1) * c), w, c, lw=0.6, fc=fc,
-                                   ec="#d4d4d0" if v is None else st.SURFACE))
+            fill = st.SURFACE if v is None else (st.TP if v == "y" else grey(v))
+            S.append(sc.rect(xl, ytop - (i + 1) * c, w, c, fill=fill, edge="#c8c8c4" if v is None else st.SURFACE,
+                             lw=0.6, group=g))
         if edge:
-            ax.add_patch(Rectangle((xl, ybot), w, nr * c, fc="none", ec=edge, lw=1.1, zorder=3))
-        ax.text(xl + w / 2, base + 0.035, header, ha="center", va="baseline", fontsize=8, color=hcolor)
+            S.append(sc.rect(xl, ybot, w, nr * c, edge=edge, lw=1.2, z=3, group=g))
+        S.append(sc.text(xl + w / 2, base + 0.04, [(header, True)], ha="center", color=hcolor, z=6, group=g))
 
-    def label(xc, num, head, desc):
-        ax.text(xc, 0.47, f"$\\mathbf{{{num}}}$  {head}", ha="center", va="baseline", fontsize=7.5)
-        ax.text(xc, 0.325, desc, ha="center", va="baseline", fontsize=7, color=st.INK2)
+    def step(xc, n, head, g):
+        """Numbered step: black badge and name, centred at xc."""
+        xb = xc - (0.20 + sc.text_width([(head, False)])) / 2
+        S.append(sc.badge(xb + 0.075, 0.385, n, z=7, group=g))
+        S.append(sc.text(xb + 0.20, 0.347, head, z=6, group=g))
 
-    def arrow(p, q, color=st.INK, **kw):
-        ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=7, lw=0.8, color=color, shrinkA=0,
-                                     shrinkB=0, **kw))
+    def command(xa, xb, name):
+        S.append(sc.line([xa, xa, xb, xb], [0.25, 0.21, 0.21, 0.25], st.INK2, 0.6, group="commands"))
+        tw = sc.text_width([(name, False)])
+        S.append(sc.rect((xa + xb - tw) / 2 - 0.05, 0.015, tw + 0.10, 0.17, fill="#efefec", radius=0.06, z=1,
+                         group="commands"))
+        S.append(sc.text((xa + xb) / 2, 0.063, name, ha="center", z=6, group="commands"))
 
-    def bracket(xa, xb, text):
-        ax.plot([xa, xa, xb, xb], [0.23, 0.19, 0.19, 0.23], color=st.AXIS, lw=0.6)
-        ax.text((xa + xb) / 2, 0.145, text, ha="center", va="top", fontsize=7, family="DejaVu Sans Mono",
-                color=st.INK2)
+    x1, x2, xy, x3, xh = 3.16, 4.29, 5.29, 5.44, 6.57   # left edges: matrices, measured column, predictions
+    S.append(sc.text(x0, TITLE_Y, "(b)", bold=True, z=6, group="title"))
+    S.append(sc.text(x0 + 0.22, TITLE_Y, "TrackPilot", z=6, group="title"))
+    S.append(sc.rect(4.20, 0.63, 2.06, 1.57, fill="#fdf0e8", radius=0.06, z=-5))
+    prior_cols = [grey_bar] * nc + [st.MATCHED]
 
-    x1, x2, xy, x3, xh = 3.18, 4.22, 5.21, 5.36, 6.45   # left edges: matrices, measured column, predictions
-    ax.add_patch(FancyBboxPatch((4.12, 0.68), 2.04, 1.54, boxstyle="round,pad=0,rounding_size=0.06", fc="#fdf0e8",
-                                ec="none", zorder=-5))
-    prior_cols = [light] * nc + [st.MATCHED]
-
-    # 1: prior from metadata: the anchor (mean of the matched tracks) holds most of the mass
-    matrix(x1)
-    weights(x1, prior, prior_cols)
-    ax.text(x1 - 0.05, (ybot + ytop) / 2, "variants", rotation=90, ha="right", va="center", fontsize=7,
-            color=st.INK2)
-    ax.text(x1 - 0.05, base + 0.135, "weight", rotation=90, ha="right", va="center", fontsize=7, color=st.INK2)
-    ax.text(x1 + nc * c / 2, ybot - 0.10, "tracks", ha="center", va="baseline", fontsize=7, color=st.INK2)
-    ax.text(xcol(x1, nc) + c / 2, ybot - 0.10, "anchor", ha="center", va="baseline", fontsize=7, color=st.MATCHED)
-    label(x1 + mw / 2, 1, "Prior", "from metadata")
+    # 1: prior from metadata
+    matrix(x1, "1 prior")
+    weights(x1, h_prior, prior_cols, "1 prior")
+    S.append(sc.text(x1 - 0.105, (ybot + ytop) / 2, "variants", rot=90, ha="center", z=6, group="1 prior"))
+    S.append(sc.text(x1 + nc * c / 2, ybot - 0.12, "tracks", ha="center", z=6, group="1 prior"))
+    S.append(sc.text(x1 + nc * c / 2, base + 0.10, "weights", ha="center", z=6, group="1 prior"))
+    step(x1 + mw / 2, 1, "Prior", "1 prior")
 
     # 2: choose the variant on which the weighted hypotheses disagree most
-    matrix(x2, mark=True)
-    weights(x2, prior, prior_cols)
-    label(x2 + mw / 2, 2, "Choose", "most disputed variant")
+    matrix(x2, "2 choose", mark=True)
+    weights(x2, h_prior, prior_cols, "2 choose")
+    step(x2 + mw / 2, 2, "Choose", "2 choose")
 
-    # 3: measure it; the posterior moves to the hypotheses that predicted the measurements
-    column(xy, c, [None] * row + ["y"] + [None] * (nr - row - 1), None, "$y$", st.TP)
-    matrix(x3, mark=True)
-    weights(x3, post, [light, st.TP, light, st.TP, light, st.TP, st.MATCHED])
-    label((xy + x3 + mw) / 2, 3, "Measure", "update posterior")
+    # 3: measure it; the weights move to the hypotheses that predicted the measurements
+    column(xy, c, [None] * row + ["y"] + [None] * (nr - row - 1), None, "y", st.TP, "3 measure")
+    matrix(x3, "3 measure", mark=True)
+    weights(x3, h_post, [grey_bar, st.TP, grey_bar, st.TP, grey_bar, st.TP, st.MATCHED], "3 measure")
+    step((xy + x3 + mw) / 2, 3, "Measure", "3 measure")
 
     # 4: the posterior average over hypotheses, for every variant
-    column(xh, 0.16, list(M @ post), st.TP, "$\\hat{y}$", st.INK)
-    label(xh + 0.08, 4, "Predict", "model average")
+    w = h_post / h_post.sum()
+    column(xh, 0.17, list(M @ w), st.TP, "ŷ", st.INK, "4 predict")
+    step(xh + 0.085, 4, "Predict", "4 predict")
 
-    arrow((x1 + mw + 0.05, yrow), (x2 - 0.05, yrow))
-    arrow((x2 + mw + 0.03, yrow), (xy - 0.03, yrow), st.TP)
-    arrow((x3 + mw + 0.05, yrow), (xh - 0.05, yrow))
-    arrow((x3 + mw / 2, base + 0.33), (x2 + mw / 2, base + 0.33), st.TP, connectionstyle="arc3,rad=0.22")
-    ax.text((x2 + x3 + mw) / 2, base + 0.50, "repeat for $k$ variants (default 8)", ha="center", va="baseline",
-            fontsize=7, color=st.INK)
-    bracket(x1, x2 + mw, "trackpilot suggest")
-    bracket(x3, xh + 0.16, "trackpilot predict")
+    S.append(sc.arrow((x1 + mw + 0.05, yrow), (x2 - 0.05, yrow), z=5, group="flow"))
+    S.append(sc.arrow((x2 + mw + 0.03, yrow), (xy - 0.03, yrow), st.TP, z=5, group="flow"))
+    S.append(sc.arrow((x3 + mw + 0.05, yrow), (xh - 0.05, yrow), z=5, group="flow"))
+    S.append(sc.arrow((x3 + mw / 2, base + 0.34), (x2 + mw / 2, base + 0.34), st.TP, rad=0.20, z=5, group="loop"))
+    S.append(sc.text((x2 + x3 + mw) / 2, base + 0.50, [("repeat ", False), ("k", True), (" times", False)],
+                     ha="center", z=6, group="loop"))
+    command(x1, x2 + mw, "trackpilot suggest")
+    command(x3, xh + 0.17, "trackpilot predict")
+    return S
+
+
+def schematic(fig):
+    """Panel (b), drawn with matplotlib from schematic_shapes()."""
+    x = 2.98 - 0.2
+    ax = axes_in(fig, x, 0, W - x, H)          # data coordinates = figure inches
+    ax.set_xlim(x, W)
+    ax.set_ylim(0, H)
+    ax.axis("off")
+    ax.patch.set_visible(False)
+    sc.draw_mpl(ax, schematic_shapes())
+
+
+def write_pptx(table=TABLE, out="paper/figures/fig1_overview.pptx"):
+    """Editable PowerPoint version: panel (b) as native shapes, panel (a) (data) as a 600 dpi picture."""
+    import tempfile
+    from PIL import Image
+    fig = plt.figure(figsize=(W, H))
+    problem(fig, table)
+    with tempfile.TemporaryDirectory() as d:
+        full = os.path.join(d, "a.png")
+        fig.savefig(full, dpi=600)
+        plt.close(fig)
+        wa = 2.90                               # panel (a) occupies x < 2.90 in
+        crop = os.path.join(d, "a_crop.png")
+        Image.open(full).crop((0, 0, int(wa * 600), int(H * 600))).save(crop, dpi=(600, 600))
+        sc.to_pptx(schematic_shapes(), out, (W, H), pictures=[(crop, 0, H, wa)])
 
 
 def plot(table=TABLE, out="paper/figures/fig1_overview.pdf"):
@@ -232,3 +256,9 @@ if __name__ == "__main__":
     if not extract() and not os.path.exists(TABLE):
         sys.exit(f"neither the local data nor {TABLE} is present: run this once on the machine with the data")
     plot()
+    try:
+        import pptx  # noqa: F401
+    except ImportError:
+        print("python-pptx not installed: skipped the editable fig1_overview.pptx")
+    else:
+        write_pptx()
