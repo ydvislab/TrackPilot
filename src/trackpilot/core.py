@@ -31,6 +31,8 @@ from scipy.stats import norm, rankdata
 
 ANCHOR = "anchor"
 DEFAULT = "default"       # v3: the all-track mean as an anchor hypothesis when no track matches the cell type
+# v3 as frozen after development (docs/internal/method_v3_zh.md, docs/internal/v3_dev_selection.txt)
+V3 = dict(slope_center=1.0, slope_sd=0.5, transform="asinh", residual_tau2=0.05)
 SIGNAL_P = 0.5   # applicability check threshold, chosen on development units (docs/internal/applicability_check_zh.md)
 
 

@@ -156,9 +156,46 @@ def select(a):
     print(r.round(4).to_string(index=False))
 
 
+def test(a):
+    """Held-out tests V1-V4 of docs/internal/method_v3_zh.md section 5 (frozen v3 against v2 and the default)."""
+    from scipy.stats import beta as beta_dist, wilcoxon
+    base = os.path.join(ROOT, "results", "v3")
+    def um(ds, name):
+        return unit_means(os.path.join(base, f"{ds}_test", f"{name}.tsv.gz"))
+    rng = np.random.default_rng(1)
+    def lower(x, n_boot=10000):
+        x = np.asarray(x)
+        return float(np.quantile(rng.choice(x, (n_boot, len(x))).mean(1), 0.05))
+    v3, v2 = um("siraj", "v3"), um("siraj", "v2")
+    out = []
+    d = (v3.rho - v2.rho).xs(("hide_matched", 8), level=["scenario", "k"])
+    p = wilcoxon(d, alternative="greater").pvalue
+    out.append(("V1", "Siraj test, unprofiled, k=8: v3 - v2 > 0 (one-sided Wilcoxon)", len(d), d.mean(), p, p < 0.05))
+    d = (v3.rho - v3.rho_default).xs(("all", 8), level=["scenario", "k"])
+    x = int((d < -0.05).sum())
+    ub = float(beta_dist.ppf(0.95, x + 1, len(d) - x)) if x < len(d) else 1.0
+    lb = lower(d)
+    out.append(("V2", f"Siraj test, profiled, k=8: v3 - matched mean, lower bound {lb:+.4f} > -0.02; "
+                      f"{x} of {len(d)} loci D < -0.05, upper bound {ub:.3f} <= 0.15", len(d), d.mean(), lb,
+                lb > -0.02 and ub <= 0.15))
+    for scen in ["all", "hide_exact", "hide_matched"]:
+        d = (v3.rho - v3.rho_default).xs((scen, 2), level=["scenario", "k"])
+        lb = lower(d)
+        out.append(("V3", f"Siraj test, {scen}, k=2: v3 - default, lower bound > -0.02", len(d), d.mean(), lb, lb > -0.02))
+    n3 = um("neuron", "v3")
+    d = (n3.rho - n3.rho_default).xs(("hide_matched", 8), level=["scenario", "k"])
+    lb = lower(d)
+    out.append(("V4", "Neuron test, unprofiled, k=8: v3 - all-track mean, lower bound > -0.02", len(d), d.mean(), lb, lb > -0.02))
+    r = pd.DataFrame(out, columns=["test", "statement", "units", "mean", "p_or_bound", "holds"])
+    pd.set_option("display.width", 250)
+    pd.set_option("display.max_colwidth", 140)
+    print(r.to_string(index=False))
+    r.to_csv(os.path.join(base, "v3_tests.tsv"), sep="\t", index=False)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "summary", "select"])
+    ap.add_argument("cmd", choices=["run", "summary", "select", "test"])
     ap.add_argument("--dataset", choices=list(DATA))
     ap.add_argument("--set", choices=["dev", "test"])
     ap.add_argument("--name", default="v2")
@@ -166,4 +203,4 @@ if __name__ == "__main__":
     ap.add_argument("--repeats", default="0-4")
     ap.add_argument("--jobs", type=int, default=30)
     a = ap.parse_args()
-    {"run": run, "summary": summary, "select": select}[a.cmd](a)
+    {"run": run, "summary": summary, "select": select, "test": test}[a.cmd](a)
