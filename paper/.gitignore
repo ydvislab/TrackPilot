@@ -1,0 +1,14 @@
+# outputs of the figure and table scripts
+figures/
+supp_tables.tex
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.cls

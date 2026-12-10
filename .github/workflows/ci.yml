@@ -1,0 +1,43 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          pip install -e ".[test]"
+      - name: Unit tests (package)
+        run: pytest -q
+      - name: Command-line example
+        working-directory: examples
+        run: |
+          trackpilot suggest example_predictions.tsv.gz -k 8 -o panel.tsv
+          python -c "import pandas as pd; p = pd.read_csv('panel.tsv', sep='\t'); m = pd.read_csv('example_measurements.tsv', sep='\t'); m[m.variant_id.isin(p.variant_id)].to_csv('measured.tsv', sep='\t', index=False)"
+          trackpilot predict example_predictions.tsv.gz measured.tsv -o predictions.tsv --report report.html
+      - name: Download and check ground truth (Kircher et al. 2019)
+        run: python pilot/scripts/download_data.py pilot
+      - name: Build variant table
+        run: python pilot/scripts/build_variant_table.py pilot
+      - name: AlphaGenome scoring plan (no API call)
+        run: python pilot/scripts/alphagenome_score.py pilot --dry-run
+      - name: Supplementary tables and figures from the tracked results
+        run: |
+          python paper/make_supplement.py
+          python paper/make_fig1.py
+          python paper/make_figures.py
+          python paper/make_fig_s1.py
+      - name: Syntax check (analysis scripts)
+        run: python -m py_compile pilot/scripts/*.py paper/*.py
