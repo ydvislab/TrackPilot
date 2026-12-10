@@ -6,6 +6,7 @@ The run is first written to pilot/results/figdata/ (local only: it holds measure
 redistributed); the plot is drawn from those tables.
 """
 import os
+import re
 import sys
 import textwrap
 
@@ -14,6 +15,7 @@ import pandas as pd
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.ticker import FuncFormatter, MaxNLocator
+from matplotlib.transforms import blended_transform_factory
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figstyle as st  # noqa: E402
@@ -113,10 +115,17 @@ def wrap(label, width=22):
     return textwrap.fill(label, width)
 
 
+def shared_output(labels):
+    """The output name that every family label carries (before its '(+n)'), if they all share one, else None."""
+    core = [re.sub(r" \(\+\d+\)$", "", t) for t in labels]
+    return next((o for o in OUTPUT_NAME.values() if all(c.endswith(" " + o) for c in core)), None)
+
+
 def families(b, W):
     """Panel (b): the weight of each leading family relative to its prior weight (the prior is the same for every
     family), after 4 (light) and 8 (dark) measurements, as grouped horizontal bars on a linear axis; the value of the
-    k = 8 bar at its end. The colours are named in a legend above the panel (plot())."""
+    bar at its end. The colours are named in a legend above the panel (plot()). An output shared by all labels
+    is left out of them and returned, for the panel title."""
     w0 = float(W.w0.iloc[0])
     assert np.allclose(W.w0, w0, rtol=1e-6), "the family prior is expected to be uniform over families"
     f4, f8 = (W.w4 / w0).to_numpy(), (W.w8 / w0).to_numpy()
@@ -125,23 +134,44 @@ def families(b, W):
     xmax = 1.25 * max(f4.max(), f8.max())       # weights need not rise monotonically
     b.barh(rows - h / 2, f4, height=h, color=st.K_RAMP[0], lw=0, zorder=2)
     b.barh(rows + h / 2, f8, height=h, color=st.TP, lw=0, zorder=2)
+    times = lambda v: f"{v:.1f}×" if v < 10 else f"{v:.0f}×"           # two significant digits
     for i in rows:
-        b.text(f8[i] + 0.02 * xmax, i + h / 2, f"{f8[i]:.0f}×", ha="left", va="center_baseline", fontsize=8)
+        for f, dy in ((f4, -h / 2), (f8, h / 2)):
+            b.text(f[i] + 0.02 * xmax, i + dy, times(f[i]), ha="left", va="center_baseline", fontsize=8)
     b.set_xlim(0, xmax)
     b.set_ylim(len(W) - 0.45, -0.55)
     b.set_yticks(rows)
-    b.set_yticklabels([wrap(t) for t in W.label], fontsize=8, linespacing=1.0)
+    out = shared_output(W.label)
+    labels = [re.sub(rf" {out}(?= \(\+\d+\)$|$)", "", t) for t in W.label] if out else list(W.label)
+    b.set_yticklabels([wrap(t) for t in labels], fontsize=8, linespacing=1.0)
     b.tick_params(axis="y", length=0, pad=3)
     b.spines["left"].set_visible(False)
     b.xaxis.set_major_locator(MaxNLocator(3, integer=True))
     b.grid(axis="x", color=st.GRID, lw=0.5, zorder=0)
     b.set_xlabel("Posterior / prior weight", fontsize=8)
+    return out
 
 
-def legend_row(fig, x, y, handles, labels):
+def dodge(ys, gap):
+    """Label heights near ys (in the given order) at least gap apart, overlapping neighbours moved apart symmetrically."""
+    order = np.argsort(ys)
+    out = np.asarray(ys, float)[order]
+    for _ in range(100):
+        d = np.diff(out)
+        if (d >= gap - 1e-9).all():
+            break
+        a = int(np.argmin(d))
+        mid = (out[a] + out[a + 1]) / 2
+        out[a], out[a + 1] = mid - gap / 2, mid + gap / 2
+    res = np.empty_like(out)
+    res[order] = out
+    return res
+
+
+def legend_row(fig, x, y, handles, labels, handlelength=1.0):
     """A one-row legend without frame, its left edge at x and its centre at y (inches)."""
     fig.legend(handles, labels, loc="center left", bbox_to_anchor=(x / W_FIG, y / H_FIG), ncol=len(handles),
-               frameon=False, fontsize=8, handlelength=1.0, handleheight=0.7, handletextpad=0.4, columnspacing=1.2,
+               frameon=False, fontsize=8, handlelength=handlelength, handleheight=0.7, handletextpad=0.4, columnspacing=1.2,
                borderaxespad=0, borderpad=0)
 
 
@@ -170,12 +200,12 @@ def plot(fig_dir=FIGDATA, out="paper/figures/fig_worked_example.pdf"):
 
     # (b) the four leading families: weight relative to the prior, after 4 and 8 measurements
     b = axes_in(fig, 3.62, yb, 1.00, hp)
-    families(b, W)
-    st.panel_title(fig, 2.46, ty, "b", "Leading track families")
+    shared = families(b, W)
+    st.panel_title(fig, 2.46, ty, "b", f"Leading track families ({shared})" if shared else "Leading track families")
 
     # (c) accuracy on the variants outside the pool as measurements accrue; dashed: the label-free default (= k = 0)
-    # and the mean of the hidden proxy tracks (the blue of Fig. 1), each labelled on its line
-    c = axes_in(fig, 5.50, yb, 1.46, hp)
+    # and the mean of the hidden proxy tracks (the blue of Fig. 1), named by callouts 1 and 2 as in Fig. 1a
+    c = axes_in(fig, 5.50, yb, 1.20, hp)
     assert np.isclose(cur.iloc[0], s.rho_default, atol=1e-4) and np.isclose(cur.iloc[-1], s.rho_tp, atol=1e-4)
     dash = (0, (3, 1.8))
     c.axhline(s.rho_default, color=st.DEFAULT, lw=0.9, ls=dash, zorder=2)
@@ -183,13 +213,24 @@ def plot(fig_dir=FIGDATA, out="paper/figures/fig_worked_example.pdf"):
     c.plot(cur.index, cur.values, color=st.TP, lw=1.6, marker="o", ms=3.6, mec=st.SURFACE, mew=0.5, zorder=4)
     lo = min(cur.min(), s.rho_default, s.rho_proxy)
     hi = max(cur.max(), s.rho_default, s.rho_proxy)
-    pad = 0.04 * (hi - lo + 0.2)
     c.set_ylim(lo - 0.10, hi + 0.10)
-    c.text(0.15, s.rho_proxy + pad, "proxy mean (hidden)", ha="left", va="baseline", fontsize=8, color=st.MATCHED)
-    c.text(cur.index[-1], s.rho_default - pad, "all-track mean", ha="right", va="top", fontsize=8,
-           color=st.DEFAULT)
-    c.text(cur.index[-1], cur.iloc[-1] + pad, f"{cur.iloc[-1]:.2f}", ha="center", va="baseline", fontsize=8)
     c.set_xlim(-0.4, cur.index[-1] + 0.4)
+    refs = (s.rho_default, s.rho_proxy)
+    T = c.transData.transform
+    xs = np.linspace(cur.index[0], cur.index[-1], 400)
+    line = T(np.c_[xs, np.interp(xs, cur.index, cur.values)])
+    xb = max(np.arange(0.5, cur.index[-1], 0.25),
+             key=lambda x: min(np.hypot(*(line - T((x, r))).T).min() for r in refs))
+    for n, r in enumerate(refs, 1):
+        st.badge(c, xb, r, n)
+    # the values compared in the text, right of the plot at the height of the curve's end and of each reference
+    # (in the colour of its line; the curve's in ink), moved apart only as far as needed to stay legible
+    unit = (T((0, 1)) - T((0, 0)))[1] * 72 / fig.dpi                      # points per unit of rho
+    vals = [(s.rho_proxy, st.MATCHED), (cur.iloc[-1], st.INK), (s.rho_default, st.DEFAULT)]
+    ys = dodge([v for v, _ in vals], 8.6 / unit)
+    side = blended_transform_factory(c.transAxes, c.transData)
+    for (v, col), yv in zip(vals, ys):
+        c.text(1.0, yv, f" {v:.2f}", transform=side, ha="left", va="center_baseline", fontsize=8, color=col)
     c.set_xticks(range(0, int(cur.index[-1]) + 1, 2))
     c.set_xlabel("Measured variants $k$", fontsize=8)
     c.set_ylabel("Spearman $\\rho$", fontsize=8)
@@ -209,7 +250,7 @@ def plot(fig_dir=FIGDATA, out="paper/figures/fig_worked_example.pdf"):
     legend_row(fig, 2.46, ly, [Patch(fc=st.K_RAMP[0], lw=0), Patch(fc=st.TP, lw=0)],
                ["after 4 measurements", "after 8"])
     legend_row(fig, 5.10, ly, [Line2D([], [], color=st.TP, lw=1.6, marker="o", ms=3.6, mec=st.SURFACE, mew=0.5)],
-               ["TrackPilot"])
+               ["TrackPilot"], handlelength=2.0)       # long enough not to read as dashed
     place_numbers(a, panel[["pos", "measured"]].to_numpy(float))
     st.save(fig, out)
     print(f"top families at k = 8: {W.w8.round(3).tolist()} (sum {W.w8.sum():.3f}, at k = 4 {W.w4.sum():.3f}); "
