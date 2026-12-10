@@ -8,6 +8,34 @@ import pandas as pd
 R = "results/a1"
 
 
+
+# Code names of methods, panels and scenarios, as written in the result files, and the names the paper uses for them.
+# Applied to every table line (not to TeX comments), longest names first.
+PAPER_NAMES = [
+    (r"disc\+matched\\_cal@8", r"pilot panel + matched\\_cal ($k=8$)"),
+    (r"random\+matched\\_cal@8", r"random panel + matched\\_cal ($k=8$)"),
+    (r"\bdisc@(\d+)", r"pilot panel ($k=\1$)"), (r"\brandom@(\d+)", r"random panel ($k=\1$)"),
+    (r"\bmatched@0\b", "matched mean"), (r"\brelated@0\b", "related-cell mean"), (r"\ball\\_mean@0", "all-track mean"),
+    (r"\bdisc\\_static\b", "prior-weighted disagreement"), (r"\bdisagree\b", "unweighted disagreement"), (r"\bbatch\\_kb\b", "one-round panel"),
+    (r"\bhigh\\_effect\b", "largest predicted effect"), (r"\bmodel\\_selector\b", "MODEL SELECTOR"), (r"\bcoda\b", "CODA"),
+    (r"\ball\\_mean\b", "all-track mean"), (r"\bno\\_anchor\b", "no anchor"), (r"\bdeploy\b", "profiled"),
+    (r"\bv2 disc panel \$-\$ v2 random panel", "pilot panel $-$ random panel"), (r"\bdisc panel\b", "pilot panel"),
+    (r"\bdisc\b", "pilot panel"), (r"\bv2\b", "TrackPilot"),
+    (r"\$-\$ matched(?= &| \\\\)", "$-$ matched mean"),
+    (r"\bC1\b", "profiled"), (r"\bC2\b", "related-only"), (r"\bC3\b", "unprofiled"),
+    (r"Frozen TrackPilot, \$k=8\$, 200 repeats\.", "Frozen TrackPilot (TP), $k=8$, 200 repeats."),
+]
+
+
+def paper_names(text):
+    out = []
+    for line in text.split("\n"):
+        if not line.lstrip().startswith("%"):
+            for a, b in PAPER_NAMES:
+                line = re.sub(a, b, line)
+        out.append(line)
+    return "\n".join(out)
+
 def tsv(path):
     return pd.read_csv(f"{R}/{path}", sep="\t")
 
@@ -20,15 +48,30 @@ def ci(lo, hi):
     return f"{f(lo)} to {f(hi)}"
 
 
+# A heading before the first table of each topic, in the order of the main text.
+SECTIONS = {"tab:s1": "Siraj test: label definition, direction of effects and held-out checkpoints",
+            "tab:s4": "Choosing the pilot panel and the baselines",
+            "tab:s7": "Gains by number of measurements and by default accuracy",
+            "tab:s9": "Further pre-registered tests: cross-locus prior and neurons",
+            "tab:s11": "Applicability check",
+            "tab:s13": "Cell types without tracks of their own"}
+
+
 def table(label, caption, cols, rows, spec=None):
     spec = spec or "l" * len(cols)
+    head = f"\\section*{{{SECTIONS[label]}}}\n\n" if label in SECTIONS else ""
+    return head + _table(label, caption, cols, rows, spec)
+
+
+def _table(label, caption, cols, rows, spec):
     body = "\n".join(" & ".join(str(c) for c in r) + r" \\" for r in rows)
     if len(rows) > 30:   # spans pages
         head = " & ".join(cols) + r" \\"
         return (f"{{\\small\\begin{{longtable}}{{{spec}}}\n\\caption{{{caption}}}\\label{{{label}}}\\\\\n"
                 f"\\toprule\n{head}\n\\midrule\n\\endfirsthead\n\\toprule\n{head}\n\\midrule\n\\endhead\n"
                 f"{body}\n\\bottomrule\n\\end{{longtable}}}}\n")
-    return (f"\\begin{{table}}[H]\n\\caption{{{caption}}}\\label{{{label}}}\n\\centering\\small\n"
+    size = r"\footnotesize\setlength{\tabcolsep}{3pt}" if len(cols) >= 9 else r"\small"   # wide tables fit the page
+    return (f"\\begin{{table}}[H]\n\\caption{{{caption}}}\\label{{{label}}}\n\\centering{size}\n"
             f"\\begin{{tabular}}{{{spec}}}\n\\toprule\n{' & '.join(cols)} \\\\\n\\midrule\n{body}\n"
             f"\\bottomrule\n\\end{{tabular}}\n\\end{{table}}\n")
 
@@ -50,7 +93,7 @@ parts = []
 # S1: the pre-registered Siraj test with labels relative to the reference oligo and with the published centring
 ref, pub = decision("siraj_ref/siraj_decision.txt"), decision("siraj_decision.txt")
 what = {"P1": "mean D (lower bound)", "P2": "harmed (upper bound)", "P3": "v2 $-$ all-track mean ($P$)",
-        "P4": "v2 $-$ related mean ($P$)"}
+        "P4": "v2 $-$ related-cell mean ($P$)"}
 # P1 k=8, reference-relative: the decision file rounds the mean to 4 dp (0.0095), which formats as +0.009 after a second
 # rounding; the per-locus mean (0.00953, as in the main text) gives +0.010.
 p1_ref = tsv("siraj_ref/siraj_by_locus.tsv").C1_D_k8.mean()
@@ -76,8 +119,8 @@ parts.append(table("tab:s1", "Siraj test (125 loci): effects relative to the mea
 
 # S2: directional accuracy
 d = tsv("direction/direction_contrasts.tsv")
-names = {"siraj": "Siraj", "kircher_v1": "Kircher (v1)", "kircher_v2": "Kircher (v2)",
-         "kircher_v2_no_offset": "Kircher (v2, no offset)", "kircher_v2_with_offset_c3": "Kircher (v2)"}
+names = {"siraj": "Siraj", "kircher_v1": "Kircher (uniform prior)", "kircher_v2": "Kircher (frozen)",
+         "kircher_v2_no_offset": "Kircher (frozen, no offset)", "kircher_v2_with_offset_c3": "Kircher (frozen)"}
 rows = [[names[r.set], r.contrast, r["first"].replace("_", r"\_"), r.second.replace("_", r"\_"), r.units,
          f(r.acc_first, sign=False), f(r.acc_second, sign=False), f(r["mean"]), ci(r.ci_low, r.ci_high),
          f"{r.positive}/{r.negative}"] for _, r in d.iterrows()]
@@ -113,8 +156,11 @@ for name, path in [("Siraj", "siraj_ref/cmp/cmp_siraj_contrasts.tsv"), ("Kircher
     for _, r in t.iterrows():
         rows.append([name, r["view"].replace("_", r"\_"), r.k, r.contrast.replace("_", r"\_").replace(" - ", " $-$ "),
                      r.units, f(r["mean"]), ci(r.ci_low, r.ci_high), r.reading.replace("within 0.02", "")])
-parts.append(table("tab:s4", "Acquisition comparators (post hoc; frozen v2 inference, 50 repeats). Siraj views C1--C3; "
-                   "Kircher test regions with matched tracks kept (deploy) or without an anchor (no\\_anchor). "
+parts.append(table("tab:s4", "Acquisition comparators (post hoc; frozen TrackPilot posterior, 50 repeats). Siraj loci in the three "
+                   "scenarios; Kircher test regions with matched tracks, profiled or with no anchor (unprofiled, or all "
+                   "tracks where a region has no matched tracks). Prior-weighted disagreement: the variants on which "
+                   "the prior-weighted tracks disagree most, chosen without updating; unweighted disagreement: the "
+                   "largest variance across all tracks. "
                    "Reading: 95\\% interval within $\\pm0.02$ = equivalent; above or below 0 = first or second better.",
                    ["Data", "View", "$k$", "Contrast", "$n$", "Mean", "95\\% CI", "Reading"], rows, "llrlrrll"))
 
@@ -163,7 +209,7 @@ parts.append(table("tab:s6b", "EIG convergence check, accuracy: differences in S
 
 # S7: label efficiency and where the gain is (post hoc, descriptive; pilot/scripts/reframe_report.py)
 parts.append("\\renewcommand{\\thetable}{S\\arabic{table}}\n")
-view = {"all": "C1 profiled", "hide_exact": "C2 related only", "hide_matched": "C3 unprofiled"}
+view = {"all": "profiled", "hide_exact": "related-only", "hide_matched": "unprofiled"}
 eff, gap = tsv("reframe/label_efficiency.tsv"), tsv("reframe/gain_by_gap.tsv")
 rows = [[view[r.scenario], int(r.k), f(r.pilot, sign=False), f(r.random, sign=False), f(r.default, sign=False),
          f(r.oracle, sign=False), f"{100 * r.gap_closed:.0f}\\%"] for _, r in eff.iterrows()]
@@ -229,9 +275,8 @@ name = {"kircher": "Kircher (11 regions)", "siraj": "Siraj (85 loci)", "neuron":
 rows = [[name[r.dataset], view[r.scenario], f(r.rho_tp, sign=False), f(r.gated, sign=False), f(r.rho_default, sign=False),
          f"{100 * r.share_no_signal:.0f}\\%"] for _, r in sec.iterrows()]
 parts.append(table("tab:s11", "Applicability check (pre-registered extension; test units, $k=8$, 20 repeats, threshold "
-                   "$P>0.5$ chosen on development units). After the pilot panel is measured, a permutation test (200 "
-                   "shuffles of the eight labels) compares the mixture's log evidence with that of shuffled labels; if "
-                   "the labels are explained no better, the label-free default is returned. Mean Spearman correlation "
+                   "$P>0.5$ chosen on development units; the check is described in the Methods of the main text). "
+                   "Mean Spearman correlation "
                    "of TrackPilot without and with the check, of the default, and the share of runs in which the fallback was triggered. "
                    "Evaluated with sequentially chosen panels. A1 (neurons: checked $-$ unchecked $>0$; checked non-inferior to the default, "
                    "margin 0.02) and A2 (Siraj: gains over the defaults kept; checked non-inferior to unchecked, "
@@ -245,13 +290,14 @@ cur = tsv("applicability/threshold_curve.tsv")
 cols = [("siraj|all", "Siraj C1"), ("siraj|hide_matched", "Siraj C3"), ("kircher|all", "Kircher C1"),
         ("kircher|hide_matched", "Kircher C3"), ("neuron|all", "Neurons C1"), ("neuron|hide_matched", "Neurons C3"),
         ("neuron_enformer|all", "Neurons C1, Enf."), ("neuron_enformer|hide_matched", "Neurons C3, Enf.")]
+# headers on two lines so the nine columns fit the page (data, then scenario)
+cols = [(c, "\\shortstack[r]{" + n.replace(" ", "\\\\", 1) + "}") for c, n in cols]
 rows = [["none" if r.pstar == 1 else f"{r.pstar:g}"] + [f(r[c]) for c, _ in cols] for _, r in cur.iterrows()]
 parts.append(table("tab:s12", "Threshold of the applicability check (post hoc, descriptive; test units, $k=8$, 20 "
                    "repeats). Mean difference in Spearman correlation between the checked prediction and the label-free "
                    "default for each threshold (fall back to the default when the permutation $P$ exceeds it); "
                    "``none'': no check. The frozen threshold is 0.5; on the development units 0.2, 0.3 and 0.5 scored "
-                   "within 0.0005 of each other. On the neuron assay the permutation $P$ values were empirically close to "
-                   "uniform, so a threshold $p^*$ let about a share $p^*$ of runs pass.",
+                   "within 0.0005 of each other.",
                    ["$p^*$"] + [n for _, n in cols], rows, "l" + "r" * len(cols)))
 
 # S13: Kircher regions in cell lines the models do not profile (post hoc subgroup; unprofiled_report.py)
@@ -261,7 +307,7 @@ rows = [[r.model, r.region, r.cell, f(r.proxy_mean, sign=False), f(r.tp_c1, sign
 parts.append(table("tab:s13", "Kircher test regions measured in human cell lines without tracks of their own (post hoc "
                    "subgroup; the cell lines were flagged as unprofiled, and a related biosample chosen as their proxy, "
                    "when the variant table was built, before any run). Frozen TrackPilot, $k=8$, 200 repeats. "
-                   "With proxy: the proxy tracks are the matched tracks; proxy hidden: proxy and related tracks hidden. "
+                   "With proxy: the proxy tracks are the matched tracks; proxy hidden: proxy tracks hidden. "
                    + " ".join(l.strip().replace(" > 0)", " $>0$)").replace(" - ", " $-$ ") + "." for l in open(f"{R}/unprofiled/summary.txt")),
                    ["Model", "Region", "Cell line", "Proxy mean", "TP, with proxy", "All-track mean", "TP, proxy hidden",
                     "Random panel"], rows, "lllrrrrr"))
@@ -298,11 +344,10 @@ parts.append(table("tab:s14", "Pre-registered test: Kircher experiments measured
                    "MIN6, fibroblasts for NIH/3T3). Frozen TrackPilot, $k=8$, 200 repeats. Hypotheses: M1, proxy hidden, "
                    "TP $-$ all-track mean $\\ge 0.03$ and $\\ge 4/5$ regions $>0$; M2, proxy hidden, pilot $-$ random "
                    "panel $\\ge 4/5$ regions $>0$; M3, with proxy, TP $-$ proxy mean $\\ge -0.02$ and no region below "
-                   "$-0.05$; supported if M1 and M3 hold. " + "; ".join(verdicts) + ". Neither model met the "
-                   "pre-registered criterion. Best track: best single track chosen with all labels (post hoc). "
+                   "$-0.05$; supported if M1 and M3 hold. " + "; ".join(verdicts) + ". Best track: best single track chosen with all labels (post hoc). "
                    + mouse_fallback_sentence(),
                    ["Model", "Region", "Cell line", "Proxy mean", "TP, with proxy", "All-track mean", "TP, proxy hidden",
                     "Random panel", "Best track"], rows, "lllrrrrrr"))
 
-open("paper/supp_tables.tex", "w").write("\n".join(parts))
+open("paper/supp_tables.tex", "w").write(paper_names("\n".join(parts)))
 print("wrote paper/supp_tables.tex")
