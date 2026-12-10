@@ -106,12 +106,14 @@ class TrackPilot:
 
     def __init__(self, predictions: pd.DataFrame, anchor=None, exclude=None, *, anchor_prior=0.95, family_r=0.9,
                  family_prior=True, alpha=0.1, beta=0.5, anchor_slope_sd=0.5, families_after_exclude=False,
-                 default_prior=0.0, transform=None, slope_center=0.0, mean_hypotheses=None, assay_share=0.1):
+                 default_prior=0.0, transform=None, slope_center=0.0, slope_sd=1.0, mean_hypotheses=None,
+                 assay_share=0.1):
         """Method v3 options (docs/internal/method_v3_zh.md); their defaults give the frozen v2.
 
         default_prior    without matched tracks, the all-track mean becomes an anchor hypothesis with this prior mass
         transform        None, "rank" (normal scores) or "asinh": applied to labels and predictions before the fit
         slope_center     single-track slope prior mean, in units of sqrt(beta) (v2: 0)
+        slope_sd         single-track slope prior SD, in units of sqrt(beta) (v2: 1)
         mean_hypotheses  None, "family" (the mean of each family of two or more tracks holds half the family's mass)
                          or "family+assay" (also the mean of each assay type, holding assay_share of the mass)
         """
@@ -180,7 +182,7 @@ class TrackPilot:
                                          np.full(n_extra, np.log(max(mass, 1e-300)))])
         self.slope_mean = np.concatenate([np.full(n_plain, slope_center * np.sqrt(beta)),
                                           np.full(n_extra, np.sqrt(beta))])
-        self.slope_var = np.concatenate([np.full(n_plain, beta),
+        self.slope_var = np.concatenate([np.full(n_plain, slope_sd ** 2 * beta),
                                          np.full(n_extra, (anchor_slope_sd * np.sqrt(beta)) ** 2)])
 
     # ---- inference -------------------------------------------------------------------------------------------
