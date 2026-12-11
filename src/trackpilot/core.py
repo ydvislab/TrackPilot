@@ -47,15 +47,19 @@ def softmax(ll):
     return w / w.sum()
 
 
+def _asinh_scale(v):
+    """m of the asinh transform: the median absolute value (else the mean, else 1)."""
+    s = np.median(np.abs(v))
+    return float(s if s > 0 else (np.mean(np.abs(v)) or 1.0))
+
+
 def _transform(v, kind):
     """Monotone transform of one vector (labels or one hypothesis' predictions) to temper heavy tails."""
     v = np.asarray(v, float)
     if kind == "rank":
         return norm.ppf((rankdata(v) - 0.5) / len(v))
     if kind == "asinh":
-        s = np.median(np.abs(v))
-        s = s if s > 0 else (np.mean(np.abs(v)) or 1.0)
-        return np.arcsinh(v / s)
+        return np.arcsinh(v / _asinh_scale(v))
     raise ValueError(f"unknown transform {kind!r}")
 
 
@@ -83,6 +87,11 @@ class Fit:
     _variants: pd.Index
     _F: np.ndarray | None = None  # v3 structured residual: variant features (variants x components)
     _R: np.ndarray | None = None  # and the posterior-mean residual coefficients of each hypothesis (components x H)
+    _label_scale: float | None = None   # asinh transform: m of psi(y) = asinh(y / m); predictions are mapped back
+
+    def _out(self, v):
+        """Back to the scale of the labels (monotone, so ranks are unchanged)."""
+        return v if self._label_scale is None else self._label_scale * np.sinh(v)
 
     def _resid(self, w=None, t=None):
         if self._R is None:
@@ -91,17 +100,19 @@ class Fit:
 
     def predict(self):
         """Posterior-average prediction for every variant."""
-        return pd.Series((self.intercept + self._Z * self.slope) @ self.weights + self._resid(w=self.weights),
-                         index=self._variants, name="prediction")
+        v = (self.intercept + self._Z * self.slope) @ self.weights + self._resid(w=self.weights)
+        return pd.Series(self._out(v), index=self._variants, name="prediction")
 
     def predict_no_offset(self):
         """Posterior-average prediction without the fitted intercepts; use it to call effect directions."""
-        return pd.Series((self._Z * self.slope) @ self.weights, index=self._variants, name="prediction_no_offset")
+        return pd.Series(self._out((self._Z * self.slope) @ self.weights), index=self._variants,
+                         name="prediction_no_offset")
 
     def predict_map(self):
         """Prediction of the single most probable hypothesis, calibrated."""
         t = int(np.argmax(self.log_posterior))
-        return pd.Series(self.intercept[t] + self.slope[t] * self._Z[:, t] + self._resid(t=t), index=self._variants,
+        return pd.Series(self._out(self.intercept[t] + self.slope[t] * self._Z[:, t] + self._resid(t=t)),
+                         index=self._variants,
                          name="prediction_map")
 
     @property
@@ -252,7 +263,8 @@ class TrackPilot:
         labels = labels.dropna()
         rows = self._rows(labels.index)
         ll, A, B, s2, R = self._posterior(rows, labels.to_numpy(float))
-        return Fit(self.hypotheses, softmax(ll), A, B, ll, s2, self.Z, self.variants, self.F, R)
+        scale = _asinh_scale(labels.to_numpy(float)) if self.transform == "asinh" else None
+        return Fit(self.hypotheses, softmax(ll), A, B, ll, s2, self.Z, self.variants, self.F, R, scale)
 
     def signal_check(self, labels: pd.Series, n_perm=200, seed=0) -> float:
         """Applicability check: permutation P value of the mixture's log evidence for the measured labels.

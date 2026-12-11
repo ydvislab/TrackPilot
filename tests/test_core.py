@@ -129,3 +129,16 @@ def test_defaults_are_the_frozen_method():
     params = inspect.signature(TrackPilot.__init__).parameters
     assert {k: params[k].default for k in V3} == V3
     assert set(BASE) == set(V3)
+
+
+def test_predictions_are_on_the_label_scale(example):
+    """The transform is undone for the output: predictions follow the scale of the labels, ranks are unchanged."""
+    X, _, y = example
+    tp = TrackPilot(X)
+    panel = tp.suggest(8)
+    for scale in [1.0, 100.0]:
+        p = tp.fit(scale * y.loc[panel]).predict()
+        ratio = np.median(np.abs(p)) / np.median(np.abs(scale * y))
+        assert 0.2 < ratio < 5
+    p1, p100 = tp.fit(y.loc[panel]).predict(), tp.fit(100 * y.loc[panel]).predict()
+    assert np.allclose(p100, 100 * p1)
