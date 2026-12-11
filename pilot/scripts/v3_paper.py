@@ -19,10 +19,17 @@ and, per scenario and repeat, the label-free default and the best single track c
 usage (from the repository root):
   python pilot/scripts/v3_paper.py run <dataset> [--jobs N]     datasets: see DATASETS
 Output: pilot/results/v3_paper/<dataset>.tsv.gz (dataset, element, unit, scenario, repeat, k, method, rho)
+Each element is first written to pilot/results/v3_paper/parts/<dataset>/ as it finishes, so an interrupted run resumes
+where it stopped; inputs are first read into pilot/results/v3_paper/cache/ by --load-jobs processes (reading the
+prediction tables takes much memory), and the elements are then evaluated by --jobs processes, one thread each.
 """
+import os
+
+for _v in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"]:   # one BLAS thread per worker process
+    os.environ.setdefault(_v, "1")
+
 import argparse
 import glob
-import os
 import re
 import sys
 import time
@@ -194,15 +201,55 @@ def job(item, name):
     return [(name, element, unit) + r for r in rows]
 
 
+COLUMNS = ["dataset", "element", "unit", "scenario", "repeat", "k", "method", "rho"]
+
+
+def part_path(name, element):
+    return os.path.join(ROOT, "results", "v3_paper", "parts", name, f"{element}.tsv.gz")
+
+
+def load_only(item, name):
+    try:
+        cached_load(name, item[0])
+    except Exception as e:  # noqa: BLE001  (reported by run)
+        return f"{item[0]}: {e!r}"
+
+
+def job_saved(item, name):
+    path = part_path(name, item[0])
+    if os.path.exists(path):
+        return None
+    try:
+        d = pd.DataFrame(job(item, name), columns=COLUMNS)
+    except Exception as e:  # noqa: BLE001  (reported by run)
+        return f"{item[0]}: {e!r}"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    d.to_csv(path + ".tmp", sep="\t", index=False, compression="gzip")
+    os.replace(path + ".tmp", path)
+
+
 def run(a):
     items = elements(a.dataset)
     out_dir = os.path.join(ROOT, "results", "v3_paper")
     os.makedirs(out_dir, exist_ok=True)
     t0 = time.time()
-    with Pool(a.jobs) as pool:
-        res = pool.map(partial(job, name=a.dataset), items, chunksize=1)
-    d = pd.DataFrame([r for rr in res for r in rr],
-                     columns=["dataset", "element", "unit", "scenario", "repeat", "k", "method", "rho"])
+    todo = [it for it in items if not os.path.exists(part_path(a.dataset, it[0]))]
+    unread = [it for it in todo if not os.path.exists(os.path.join(out_dir, "cache", a.dataset, f"{it[0]}.pkl"))]
+    errors = []
+    if unread:
+        with Pool(min(a.load_jobs, len(unread))) as pool:
+            errors += [e for e in pool.map(partial(load_only, name=a.dataset), unread, chunksize=1) if e]
+    if todo:
+        with Pool(min(a.jobs, len(todo))) as pool:
+            for e in pool.imap_unordered(partial(job_saved, name=a.dataset), todo, chunksize=1):
+                if e:
+                    errors.append(e)
+                    print("FAILED", e, flush=True)
+    missing = [it[0] for it in items if not os.path.exists(part_path(a.dataset, it[0]))]
+    if missing:
+        print(f"{a.dataset}: {len(missing)} of {len(items)} elements missing; errors: {errors[:3]}", flush=True)
+        raise SystemExit(1)
+    d = pd.concat([pd.read_csv(part_path(a.dataset, it[0]), sep="\t") for it in items], ignore_index=True)
     d.to_csv(os.path.join(out_dir, f"{a.dataset}.tsv.gz"), sep="\t", index=False)
     print(f"{a.dataset}: {len(items)} elements, {d.unit.nunique()} units, {len(d)} rows, {time.time() - t0:.0f}s",
           flush=True)
@@ -213,4 +260,5 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["run"])
     ap.add_argument("dataset", choices=list(DATASETS))
     ap.add_argument("--jobs", type=int, default=24)
+    ap.add_argument("--load-jobs", type=int, default=6)
     run(ap.parse_args())
