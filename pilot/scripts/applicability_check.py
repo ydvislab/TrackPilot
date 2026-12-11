@@ -20,6 +20,7 @@ from scipy.stats import wilcoxon
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tests"))
 from paper_data import ROOT, SIRAJ, load, rank_corr, scenarios  # noqa: E402
+from trackpilot.core import BASE  # noqa: E402
 
 K, B, REPS = 8, 200, range(20)
 GRID = [0.05, 0.1, 0.2, 0.3, 0.5]
@@ -70,7 +71,7 @@ def job(u):
     dataset, element, unit, stage, vpath, pdir, version = u
     X, y, matched, related = load(element, vpath, pdir, version)
     n, rows = len(y), []
-    for scen, tp in scenarios(X, matched, related).items():
+    for scen, tp in scenarios(X, matched, related, **BASE).items():
         if scen not in SCENS:
             continue
         prior = tp.prior_prediction()
@@ -93,7 +94,7 @@ def job_workflow(u, fam_after=False):
     dataset, element, unit, stage, vpath, pdir, version = u
     X, y, matched, related = load(element, vpath, pdir, version)
     n, rows = len(y), []
-    for scen, tp in scenarios(X, matched, related, families_after_exclude=fam_after).items():
+    for scen, tp in scenarios(X, matched, related, families_after_exclude=fam_after, **BASE).items():
         if scen not in SCENS:
             continue
         prior = tp.prior_prediction()

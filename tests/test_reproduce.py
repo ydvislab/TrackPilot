@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 
 from paper_data import ROOT, SIRAJ, available, load, rank_corr, scenarios
+from trackpilot.core import BASE
 
 LOCI = ["10_121010256_A_G_wC", "19_1493207_C_T_wC", "7_27717716_G_C_wC"]
 REPEATS = 3
@@ -36,7 +37,7 @@ def test_siraj_runs(locus):
         element = f"{locus}.{cell}"
         X, y, matched, related = load(element, SIRAJ["variants"], SIRAJ["pred_dir"])
         n = len(y)
-        for scen, tp in scenarios(X, matched, related).items():
+        for scen, tp in scenarios(X, matched, related, **BASE).items():
             for rep in range(REPEATS):
                 rng = np.random.default_rng([0, rep])
                 pool = rng.choice(n, int(0.5 * n), replace=False)

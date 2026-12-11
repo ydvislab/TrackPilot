@@ -22,6 +22,7 @@ from scipy.stats import wilcoxon, beta
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tests"))
 from paper_data import ROOT, SIRAJ, load, rank_corr  # noqa: E402
 from trackpilot import TrackPilot  # noqa: E402
+from trackpilot.core import BASE  # noqa: E402
 
 LOCI = sorted(os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(ROOT, SIRAJ["runs"].format(locus="*"))))
 DEV = set(np.random.default_rng(2611).choice(LOCI, 40, replace=False))
@@ -33,11 +34,11 @@ REPORT = "results/a1/cross_locus"
 def build(locus, cell, scen):
     X, y, matched, related = load(f"{locus}.{cell}", SIRAJ["variants"], SIRAJ["pred_dir"])
     if scen == "all":
-        tp = TrackPilot(X, matched)
+        tp = TrackPilot(X, matched, **BASE)
     elif scen == "hide_exact":
-        tp = TrackPilot(X, related, matched)
+        tp = TrackPilot(X, related, matched, **BASE)
     else:
-        tp = TrackPilot(X, None, matched | related)
+        tp = TrackPilot(X, None, matched | related, **BASE)
     return tp, y
 
 

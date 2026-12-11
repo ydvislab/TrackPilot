@@ -42,9 +42,9 @@ from trackpilot.core import V3  # noqa: E402
 KS = [1, 2, 3, 4, 6, 8, 12, 16]
 REG_KS = [8, 16]
 REPEATS = range(0, 20)
-ABLATIONS = {"base": {}, "no_slope": {k: v for k, v in V3.items() if k not in ("slope_center", "slope_sd")},
-             "no_asinh": {k: v for k, v in V3.items() if k != "transform"},
-             "no_resid": {k: v for k, v in V3.items() if k != "residual_tau2"}}
+BASE = dict(slope_center=0.0, slope_sd=1.0, transform=None, residual_tau2=0.0)   # the base model (trackpilot.core.BASE)
+ABLATIONS = {"base": BASE, "no_slope": {**V3, "slope_center": 0.0, "slope_sd": 1.0},
+             "no_asinh": {**V3, "transform": None}, "no_resid": {**V3, "residual_tau2": 0.0}}
 SPLIT = os.path.join(HERE, "..", "..", "docs", "internal", "v3_split.tsv")
 AG = "ALL_FOLDS"
 # name: (variants table, prediction directory, version, unit set, full method set)

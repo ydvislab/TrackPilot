@@ -24,6 +24,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests"))
 from paper_data import ROOT, load, rank_corr, scenarios, variants  # noqa: E402
+from trackpilot.core import BASE  # noqa: E402
 
 DATA = {"siraj": ("data/siraj_ref/proxy_variants.tsv", "predictions/siraj_all"),
         "kircher": ("data/variants_grch38.tsv", "predictions/alphagenome_all"),
@@ -64,7 +65,7 @@ def job(item, dataset, opts, repeats):
     X, y, matched, related = cached_load(dataset, element)
     n = len(y)
     rows = []
-    for scen, tp in scenarios(X, matched, related, **opts).items():
+    for scen, tp in scenarios(X, matched, related, **{**BASE, **opts}).items():
         default = tp.prior_prediction()
         for rep in repeats:
             rng = np.random.default_rng([0, rep])
