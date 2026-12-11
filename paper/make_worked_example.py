@@ -1,4 +1,4 @@
-"""Figure 3, worked example: IRF4 enhancer in SK-MEL-28 (Kircher test set), unprofiled scenario, repeat 0, AlphaGenome.
+"""Figure 2, worked example: IRF4 enhancer in SK-MEL-28 (Kircher test set), unprofiled scenario, repeat 0, AlphaGenome.
 (a) measured effects along the element with the pilot panel; (b) posterior over track families after 0, 4 and 8
 measurements; (c) held-out variants, measured against predicted. Run from the repository root (package installed):
     python paper/make_worked_example.py      -> paper/figures/fig_worked_example.pdf

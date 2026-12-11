@@ -1,461 +1,311 @@
-\section*{Siraj test: label definition, direction of effects and held-out checkpoints}
+\begin{figure}[H]
 
-\begin{table}[H]
-\caption{Siraj test (125 loci): effects relative to the measured reference oligo (primary) and centred on all oligos of the element as published (original analysis). P1--P4 are the pre-registered hypotheses; all held under both definitions. Secondary rows give the mean difference over loci and its 95\% bootstrap interval. S3b was added with the reference-relative labels.}\label{tab:s1}
-\centering\small
-\begin{tabular}{llll}
+\centering
+
+\includegraphics{figures/fig_s1_siraj_by_locus.pdf}
+
+\caption{Per-locus differences on the 63 Siraj test loci at $k=8$ (averaged over repeats and both cell types): \tp{} minus the label-free default of each scenario. \cnum{1}~Harm threshold of V2 ($-0.05$). Source: \texttt{paper/make\_figures.py}.}
+
+\label{fig:s1}
+
+\end{figure}
+
+\begin{longtable}{@{}llrrrrrrr@{}}
+\caption{Held-out accuracy against the number of measured variants $k$ (20 repeats; mean over units). Default: the label-free default of the scenario; \tp{}: panel chosen one variant at a time; one round: panel fixed before any measurement; random: random panel, same inference; base: the base model with its own panel; $\Delta$: \tp{} minus default with its 95\% bootstrap interval over units; best track: the single track chosen with all held-out labels (a reference that no method can use; with few held-out variants per unit, as in the neuron tiles, the best of a thousand tracks is high by chance). One-round and base-model panels were run on the Siraj, Kircher and neuron test units with AlphaGenome only.}\label{tab:s5}\\
 \toprule
- & Quantity & Reference-relative & Published centring \\
-\midrule
-P1 $k=8$ & mean D (lower bound) & +0.010 (+0.005) & +0.010 (+0.005) \\
-P2 $k=8$ & harmed (upper bound) & 3/125 (0.061) & 3/125 (0.061) \\
-P1 $k=16$ & mean D (lower bound) & +0.019 (+0.013) & +0.020 (+0.013) \\
-P2 $k=16$ & harmed (upper bound) & 1/125 (0.037) & 1/125 (0.037) \\
-P3 $k=8$ & TrackPilot $-$ all-track mean ($P$) & +0.047 ($P$=3e-12) & +0.048 ($P$=8e-13) \\
-P4 $k=16$ & TrackPilot $-$ related-cell mean ($P$) & +0.040 ($P$=3e-19) & +0.041 ($P$=1e-19) \\
-S1 profiled k=8 & pilot panel $-$ random panel & +0.016 [+0.012 to +0.021] & +0.018 [+0.013 to +0.022] \\
-S1 unprofiled k=8 & pilot panel $-$ random panel & +0.096 [+0.087 to +0.104] & +0.093 [+0.085 to +0.101] \\
-S2 profiled k=8 & TrackPilot $-$ meta\_ridge on the same pilot panel & +0.007 [+0.003 to +0.011] & +0.008 [+0.004 to +0.012] \\
-S3 profiled k=8 & matched\_cal (random panel) $-$ matched mean & $-$0.082 [$-$0.090 to $-$0.075] & $-$0.079 [$-$0.086 to $-$0.072] \\
-S3b profiled k=8 & matched\_cal (pilot panel) $-$ matched mean & $-$0.010 [$-$0.015 to $-$0.006] & -- \\
-S5 profiled k=8 & family prior $-$ uniform prior & $-$0.002 [$-$0.004 to $-$0.000] & $-$0.002 [$-$0.003 to +0.000] \\
-S7 HEPG2 profiled k=8 & TrackPilot $-$ matched mean & +0.016 [+0.007 to +0.026] & +0.017 [+0.007 to +0.026] \\
-S7 HEPG2 unprofiled k=8 & TrackPilot $-$ all-track mean & +0.050 [+0.029 to +0.074] & +0.052 [+0.031 to +0.076] \\
-S7 K562 profiled k=8 & TrackPilot $-$ matched mean & +0.003 [$-$0.001 to +0.007] & +0.003 [$-$0.002 to +0.007] \\
-S7 K562 unprofiled k=8 & TrackPilot $-$ all-track mean & +0.043 [+0.029 to +0.058] & +0.044 [+0.031 to +0.059] \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[H]
-\caption{Directional accuracy (post hoc): fraction of significant held-out variants ($P<10^{-5}$, $|\text{effect}|\ge0.1$) whose predicted sign is correct. Labelled methods use the posterior-average prediction; \emph{no offset} drops the fitted offsets (diagnostic). Interval: 95\% bootstrap over units; last column, units better/worse.}\label{tab:s2}
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.1cm}rrrrll}
-\toprule
-Set & Contrast & First & Second & $n$ & Acc.\,1 & Acc.\,2 & Diff. & 95\% CI & +/$-$ \\
-\midrule
-Siraj & P1 & pilot panel ($k=8$) & matched mean & 125 & 0.874 & 0.867 & +0.007 & $-$0.010 to +0.024 & 63/60 \\
-Siraj & P1 (S4) & pilot panel ($k=16$) & matched mean & 125 & 0.886 & 0.867 & +0.019 & +0.001 to +0.037 & 66/57 \\
-Siraj & P3 & pilot panel ($k=8$) & all-track mean & 125 & 0.864 & 0.809 & +0.055 & +0.032 to +0.078 & 76/48 \\
-Siraj & P4 & pilot panel ($k=16$) & related-cell mean & 125 & 0.873 & 0.834 & +0.039 & +0.020 to +0.057 & 80/45 \\
-Siraj & S1 & pilot panel ($k=8$) & random panel ($k=8$) & 125 & 0.864 & 0.789 & +0.074 & +0.061 to +0.089 & 107/18 \\
-Siraj & S3 & random panel + matched\_cal ($k=8$) & matched mean & 125 & 0.817 & 0.867 & $-$0.050 & $-$0.068 to $-$0.032 & 30/95 \\
-Siraj & S3b & pilot panel + matched\_cal ($k=8$) & matched mean & 125 & 0.865 & 0.867 & $-$0.002 & $-$0.021 to +0.017 & 57/66 \\
-Kircher (uniform prior) & H1 & pilot panel ($k=8$) & random panel ($k=8$) & 11 & 0.675 & 0.694 & $-$0.018 & $-$0.105 to +0.042 & 7/4 \\
-Kircher (uniform prior) & H2 & pilot panel ($k=8$) & all-track mean & 11 & 0.675 & 0.774 & $-$0.099 & $-$0.267 to +0.046 & 4/7 \\
-Kircher (frozen) & TrackPilot profiled k=8 & pilot panel ($k=8$) & matched mean & 11 & 0.706 & 0.839 & $-$0.133 & $-$0.264 to $-$0.026 & 2/9 \\
-Kircher (frozen) & TrackPilot profiled k=16 & pilot panel ($k=16$) & matched mean & 11 & 0.730 & 0.839 & $-$0.108 & $-$0.230 to $-$0.010 & 3/8 \\
-Kircher (frozen, no offset) & TrackPilot profiled k=8 & pilot panel ($k=8$) & matched mean & 11 & 0.768 & 0.839 & $-$0.071 & $-$0.207 to +0.011 & 5/4 \\
-Kircher (frozen, no offset) & TrackPilot profiled k=16 & pilot panel ($k=16$) & matched mean & 11 & 0.790 & 0.839 & $-$0.048 & $-$0.158 to +0.027 & 6/3 \\
-Kircher (frozen, no offset) & TrackPilot unprofiled k=8 & pilot panel ($k=8$) & all-track mean & 11 & 0.743 & 0.774 & $-$0.031 & $-$0.188 to +0.107 & 8/3 \\
-Kircher (frozen, no offset) & TrackPilot unprofiled k=8 vs random & pilot panel ($k=8$) & random panel ($k=8$) & 11 & 0.743 & 0.700 & +0.042 & $-$0.029 to +0.101 & 9/2 \\
-Kircher (frozen) & TrackPilot unprofiled k=8 & pilot panel ($k=8$) & all-track mean & 11 & 0.694 & 0.774 & $-$0.079 & $-$0.232 to +0.055 & 4/7 \\
-Kircher (frozen) & TrackPilot unprofiled k=8 vs random & pilot panel ($k=8$) & random panel ($k=8$) & 11 & 0.694 & 0.693 & +0.002 & $-$0.066 to +0.052 & 8/3 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[H]
-\caption{Siraj test repeated with, for each locus, the AlphaGenome checkpoint that held out its genomic fold (labels relative to the reference oligo). Columns give the pre-registered contrast with the distilled checkpoint (ALL\_FOLDS) and with the held-out checkpoint, and the paired change with its 95\% bootstrap interval over loci.}\label{tab:s3}
-\centering\small
-\begin{tabular}{lrrll}
-\toprule
-Hypothesis & ALL\_FOLDS & Held-out fold & Change [95\% CI] & Verdict \\
-\midrule
-P1 $k=8$ & +0.010 & +0.024 & +0.014 [+0.008 to +0.022] & holds \\
-P1 $k=16$ & +0.019 & +0.037 & +0.018 [+0.009 to +0.027] & holds \\
-P3 $k=8$ & +0.047 & +0.050 & +0.003 [$-$0.006 to +0.013] & holds \\
-P4 $k=16$ & +0.040 & +0.053 & +0.013 [+0.006 to +0.021] & holds \\
-P2 $k=8$ & 3/125 harmed & 1/125 harmed & -- & holds \\
-P2 $k=16$ & 1/125 harmed & 1/125 harmed & -- & holds \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section*{Choosing the pilot panel and the baselines}
-
-{\small\begin{longtable}{llrlrrll}
-\caption{Acquisition comparators (post hoc; frozen TrackPilot posterior, 50 repeats). Siraj loci in the three scenarios; Kircher test regions with matched tracks, profiled or with no anchor (unprofiled, or all tracks where a region has no matched tracks). Prior-weighted disagreement: the variants on which the prior-weighted tracks disagree most, chosen without updating; unweighted disagreement: the largest variance across all tracks. Reading: 95\% interval within $\pm0.02$ = equivalent; above or below 0 = first or second better.}\label{tab:s4}\\
-\toprule
-Data & View & $k$ & Contrast & $n$ & Mean & 95\% CI & Reading \\
+Scenario & $k$ & Default & \tp{} & One round & Random & Base & $\Delta$ (95\% interval) & Best track \\
 \midrule
 \endfirsthead
 \toprule
-Data & View & $k$ & Contrast & $n$ & Mean & 95\% CI & Reading \\
+Scenario & $k$ & Default & \tp{} & One round & Random & Base & $\Delta$ (95\% interval) & Best track \\
 \midrule
 \endhead
-Siraj & profiled & 8 & pilot panel $-$ one-round panel & 125 & +0.002 & $-$0.000 to +0.004 & equivalent  \\
-Siraj & related-only & 8 & pilot panel $-$ one-round panel & 125 & +0.005 & +0.003 to +0.007 & equivalent  \\
-Siraj & unprofiled & 8 & pilot panel $-$ one-round panel & 125 & +0.004 & +0.002 to +0.006 & equivalent  \\
-Siraj & profiled & 8 & pilot panel $-$ prior-weighted disagreement & 125 & +0.007 & +0.004 to +0.012 & equivalent  \\
-Siraj & related-only & 8 & pilot panel $-$ prior-weighted disagreement & 125 & +0.014 & +0.008 to +0.020 & first better \\
-Siraj & unprofiled & 8 & pilot panel $-$ prior-weighted disagreement & 125 & +0.023 & +0.017 to +0.029 & first better \\
-Siraj & profiled & 8 & eig $-$ pilot panel & 125 & +0.000 & $-$0.001 to +0.002 & equivalent  \\
-Siraj & related-only & 8 & eig $-$ pilot panel & 125 & +0.001 & $-$0.000 to +0.002 & equivalent  \\
-Siraj & unprofiled & 8 & eig $-$ pilot panel & 125 & +0.000 & $-$0.001 to +0.002 & equivalent  \\
-Siraj & profiled & 8 & one-round panel $-$ prior-weighted disagreement & 125 & +0.005 & +0.002 to +0.010 & equivalent  \\
-Siraj & related-only & 8 & one-round panel $-$ prior-weighted disagreement & 125 & +0.009 & +0.004 to +0.014 & equivalent  \\
-Siraj & unprofiled & 8 & one-round panel $-$ prior-weighted disagreement & 125 & +0.019 & +0.014 to +0.025 & first better \\
-Siraj & profiled & 8 & pilot panel $-$ largest predicted effect & 125 & +0.010 & +0.005 to +0.016 & equivalent  \\
-Siraj & related-only & 8 & pilot panel $-$ largest predicted effect & 125 & +0.017 & +0.011 to +0.024 & first better \\
-Siraj & unprofiled & 8 & pilot panel $-$ largest predicted effect & 125 & +0.028 & +0.020 to +0.035 & first better \\
-Siraj & profiled & 8 & pilot panel $-$ unweighted disagreement & 125 & +0.013 & +0.008 to +0.018 & equivalent  \\
-Siraj & related-only & 8 & pilot panel $-$ unweighted disagreement & 125 & +0.017 & +0.011 to +0.023 & first better \\
-Siraj & unprofiled & 8 & pilot panel $-$ unweighted disagreement & 125 & +0.032 & +0.024 to +0.041 & first better \\
-Siraj & profiled & 16 & pilot panel $-$ one-round panel & 125 & +0.004 & +0.002 to +0.007 & equivalent  \\
-Siraj & related-only & 16 & pilot panel $-$ one-round panel & 125 & +0.008 & +0.006 to +0.010 & equivalent  \\
-Siraj & unprofiled & 16 & pilot panel $-$ one-round panel & 125 & +0.006 & +0.004 to +0.009 & equivalent  \\
-Siraj & profiled & 16 & pilot panel $-$ prior-weighted disagreement & 125 & +0.009 & +0.005 to +0.013 & equivalent  \\
-Siraj & related-only & 16 & pilot panel $-$ prior-weighted disagreement & 125 & +0.016 & +0.013 to +0.021 & first better \\
-Siraj & unprofiled & 16 & pilot panel $-$ prior-weighted disagreement & 125 & +0.016 & +0.012 to +0.021 & first better \\
-Siraj & profiled & 16 & eig $-$ pilot panel & 125 & +0.001 & +0.000 to +0.002 & equivalent  \\
-Siraj & related-only & 16 & eig $-$ pilot panel & 125 & +0.001 & +0.000 to +0.002 & equivalent  \\
-Siraj & unprofiled & 16 & eig $-$ pilot panel & 125 & +0.000 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & profiled & 16 & one-round panel $-$ prior-weighted disagreement & 125 & +0.005 & +0.002 to +0.009 & equivalent  \\
-Siraj & related-only & 16 & one-round panel $-$ prior-weighted disagreement & 125 & +0.008 & +0.005 to +0.012 & equivalent  \\
-Siraj & unprofiled & 16 & one-round panel $-$ prior-weighted disagreement & 125 & +0.010 & +0.006 to +0.014 & equivalent  \\
-Siraj & profiled & 16 & pilot panel $-$ largest predicted effect & 125 & +0.012 & +0.007 to +0.018 & equivalent  \\
-Siraj & related-only & 16 & pilot panel $-$ largest predicted effect & 125 & +0.023 & +0.018 to +0.029 & first better \\
-Siraj & unprofiled & 16 & pilot panel $-$ largest predicted effect & 125 & +0.027 & +0.021 to +0.033 & first better \\
-Siraj & profiled & 16 & pilot panel $-$ unweighted disagreement & 125 & +0.011 & +0.006 to +0.016 & equivalent  \\
-Siraj & related-only & 16 & pilot panel $-$ unweighted disagreement & 125 & +0.015 & +0.011 to +0.020 & first better \\
-Siraj & unprofiled & 16 & pilot panel $-$ unweighted disagreement & 125 & +0.020 & +0.016 to +0.025 & first better \\
-Kircher & profiled & 8 & pilot panel $-$ one-round panel & 11 & +0.004 & $-$0.001 to +0.009 & equivalent  \\
-Kircher & no anchor & 8 & pilot panel $-$ one-round panel & 11 & +0.003 & $-$0.004 to +0.010 & equivalent  \\
-Kircher & profiled & 8 & pilot panel $-$ prior-weighted disagreement & 11 & +0.006 & +0.000 to +0.011 & equivalent  \\
-Kircher & no anchor & 8 & pilot panel $-$ prior-weighted disagreement & 11 & +0.015 & $-$0.001 to +0.035 & undetermined \\
-Kircher & profiled & 8 & eig $-$ pilot panel & 11 & +0.003 & +0.001 to +0.005 & equivalent  \\
-Kircher & no anchor & 8 & eig $-$ pilot panel & 11 & +0.002 & $-$0.001 to +0.005 & equivalent  \\
-Kircher & profiled & 8 & one-round panel $-$ prior-weighted disagreement & 11 & +0.002 & $-$0.003 to +0.006 & equivalent  \\
-Kircher & no anchor & 8 & one-round panel $-$ prior-weighted disagreement & 11 & +0.012 & +0.001 to +0.029 & first better \\
-Kircher & profiled & 8 & pilot panel $-$ largest predicted effect & 11 & +0.004 & $-$0.007 to +0.017 & equivalent  \\
-Kircher & no anchor & 8 & pilot panel $-$ largest predicted effect & 11 & +0.029 & +0.001 to +0.059 & first better \\
-Kircher & profiled & 8 & pilot panel $-$ unweighted disagreement & 11 & +0.005 & $-$0.009 to +0.023 & undetermined \\
-Kircher & no anchor & 8 & pilot panel $-$ unweighted disagreement & 11 & +0.019 & $-$0.003 to +0.041 & undetermined \\
-Kircher & profiled & 16 & pilot panel $-$ one-round panel & 11 & +0.005 & +0.000 to +0.012 & equivalent  \\
-Kircher & no anchor & 16 & pilot panel $-$ one-round panel & 11 & +0.008 & +0.002 to +0.013 & equivalent  \\
-Kircher & profiled & 16 & pilot panel $-$ prior-weighted disagreement & 11 & +0.020 & +0.000 to +0.048 & first better \\
-Kircher & no anchor & 16 & pilot panel $-$ prior-weighted disagreement & 11 & +0.013 & $-$0.002 to +0.028 & undetermined \\
-Kircher & profiled & 16 & eig $-$ pilot panel & 11 & +0.004 & +0.001 to +0.007 & equivalent  \\
-Kircher & no anchor & 16 & eig $-$ pilot panel & 11 & +0.002 & $-$0.001 to +0.006 & equivalent  \\
-Kircher & profiled & 16 & one-round panel $-$ prior-weighted disagreement & 11 & +0.015 & $-$0.003 to +0.043 & undetermined \\
-Kircher & no anchor & 16 & one-round panel $-$ prior-weighted disagreement & 11 & +0.005 & $-$0.011 to +0.018 & equivalent  \\
-Kircher & profiled & 16 & pilot panel $-$ largest predicted effect & 11 & +0.022 & $-$0.004 to +0.055 & undetermined \\
-Kircher & no anchor & 16 & pilot panel $-$ largest predicted effect & 11 & +0.001 & $-$0.021 to +0.023 & undetermined \\
-Kircher & profiled & 16 & pilot panel $-$ unweighted disagreement & 11 & +0.020 & +0.002 to +0.041 & first better \\
-Kircher & no anchor & 16 & pilot panel $-$ unweighted disagreement & 11 & +0.008 & $-$0.004 to +0.019 & equivalent  \\
+\multicolumn{9}{@{}l}{\textit{Siraj, 63 loci}} \\
+profiled & 1 & 0.464 & 0.473 & 0.473 & 0.466 & 0.432 & +0.009 (+0.002 to +0.018) & 0.540 \\
+ & 2 & 0.464 & 0.478 & 0.479 & 0.467 & 0.456 & +0.015 (+0.007 to +0.023) &  \\
+ & 4 & 0.464 & 0.485 & 0.484 & 0.468 & 0.466 & +0.021 (+0.011 to +0.033) &  \\
+ & 8 & 0.464 & 0.495 & 0.495 & 0.473 & 0.477 & +0.031 (+0.019 to +0.045) &  \\
+ & 16 & 0.464 & 0.504 & 0.504 & 0.482 & 0.487 & +0.040 (+0.026 to +0.057) &  \\
+related-only & 1 & 0.402 & 0.416 & 0.416 & 0.405 & 0.376 & +0.014 (+0.007 to +0.023) & 0.527 \\
+ & 2 & 0.402 & 0.423 & 0.424 & 0.407 & 0.398 & +0.021 (+0.012 to +0.033) &  \\
+ & 4 & 0.402 & 0.433 & 0.431 & 0.410 & 0.410 & +0.032 (+0.021 to +0.045) &  \\
+ & 8 & 0.402 & 0.451 & 0.446 & 0.420 & 0.425 & +0.049 (+0.035 to +0.066) &  \\
+ & 16 & 0.402 & 0.470 & 0.463 & 0.435 & 0.447 & +0.068 (+0.052 to +0.086) &  \\
+unprofiled & 1 & 0.376 & 0.384 & 0.384 & 0.361 & 0.225 & +0.007 ($-$0.014 to +0.030) & 0.524 \\
+ & 2 & 0.376 & 0.406 & 0.406 & 0.364 & 0.343 & +0.030 (+0.010 to +0.052) &  \\
+ & 4 & 0.376 & 0.429 & 0.427 & 0.375 & 0.399 & +0.053 (+0.032 to +0.076) &  \\
+ & 8 & 0.376 & 0.450 & 0.444 & 0.401 & 0.434 & +0.074 (+0.051 to +0.101) &  \\
+ & 16 & 0.376 & 0.470 & 0.462 & 0.430 & 0.458 & +0.093 (+0.069 to +0.122) &  \\
+\multicolumn{9}{@{}l}{\textit{Kircher, 11 regions}} \\
+profiled & 1 & 0.408 & 0.412 & 0.412 & 0.411 & 0.379 & +0.005 ($-$0.014 to +0.028) & 0.474 \\
+ & 2 & 0.408 & 0.416 & 0.409 & 0.410 & 0.401 & +0.008 ($-$0.017 to +0.043) &  \\
+ & 4 & 0.408 & 0.431 & 0.433 & 0.413 & 0.401 & +0.023 ($-$0.008 to +0.066) &  \\
+ & 8 & 0.408 & 0.442 & 0.442 & 0.416 & 0.407 & +0.034 ($-$0.005 to +0.086) &  \\
+ & 16 & 0.408 & 0.452 & 0.449 & 0.423 & 0.423 & +0.045 ($-$0.001 to +0.103) &  \\
+unprofiled & 1 & 0.302 & 0.306 & 0.306 & 0.280 & 0.193 & +0.004 ($-$0.014 to +0.018) & 0.464 \\
+ & 2 & 0.302 & 0.336 & 0.336 & 0.297 & 0.282 & +0.034 (0.000 to +0.083) &  \\
+ & 4 & 0.302 & 0.359 & 0.361 & 0.319 & 0.330 & +0.057 (+0.012 to +0.122) &  \\
+ & 8 & 0.302 & 0.390 & 0.387 & 0.344 & 0.370 & +0.089 (+0.033 to +0.160) &  \\
+ & 16 & 0.302 & 0.413 & 0.404 & 0.372 & 0.382 & +0.111 (+0.049 to +0.189) &  \\
+\multicolumn{9}{@{}l}{\textit{Neurons, 80 regions}} \\
+profiled & 1 & 0.071 & 0.071 & 0.071 & 0.071 & 0.062 & $-$0.001 ($-$0.006 to +0.005) & 0.436 \\
+ & 2 & 0.071 & 0.070 & 0.070 & 0.070 & 0.059 & $-$0.001 ($-$0.010 to +0.008) &  \\
+ & 4 & 0.071 & 0.071 & 0.068 & 0.065 & 0.066 & $-$0.001 ($-$0.011 to +0.011) &  \\
+ & 8 & 0.071 & 0.067 & 0.061 & 0.060 & 0.059 & $-$0.004 ($-$0.016 to +0.009) &  \\
+ & 16 & 0.071 & 0.060 & 0.060 & 0.056 & 0.058 & $-$0.011 ($-$0.026 to +0.005) &  \\
+related-only & 1 & 0.056 & 0.057 & 0.057 & 0.056 & 0.054 & +0.001 ($-$0.005 to +0.007) & 0.435 \\
+ & 2 & 0.056 & 0.053 & 0.054 & 0.055 & 0.053 & $-$0.003 ($-$0.010 to +0.005) &  \\
+ & 4 & 0.056 & 0.055 & 0.057 & 0.051 & 0.053 & $-$0.001 ($-$0.010 to +0.009) &  \\
+ & 8 & 0.056 & 0.053 & 0.056 & 0.049 & 0.049 & $-$0.003 ($-$0.015 to +0.009) &  \\
+ & 16 & 0.056 & 0.047 & 0.052 & 0.046 & 0.049 & $-$0.009 ($-$0.023 to +0.006) &  \\
+unprofiled & 1 & 0.049 & 0.046 & 0.046 & 0.039 & 0.014 & $-$0.002 ($-$0.012 to +0.008) & 0.433 \\
+ & 2 & 0.049 & 0.048 & 0.047 & 0.039 & 0.026 & $-$0.001 ($-$0.014 to +0.012) &  \\
+ & 4 & 0.049 & 0.054 & 0.052 & 0.036 & 0.034 & +0.005 ($-$0.009 to +0.020) &  \\
+ & 8 & 0.049 & 0.053 & 0.055 & 0.039 & 0.033 & +0.004 ($-$0.014 to +0.023) &  \\
+ & 16 & 0.049 & 0.047 & 0.045 & 0.042 & 0.037 & $-$0.002 ($-$0.020 to +0.017) &  \\
+\multicolumn{9}{@{}l}{\textit{Mouse cells, 5 regions}} \\
+profiled & 1 & 0.232 & 0.249 & -- & 0.236 & -- & +0.017 ($-$0.008 to +0.055) & 0.340 \\
+ & 2 & 0.232 & 0.261 & -- & 0.239 & -- & +0.029 ($-$0.004 to +0.081) &  \\
+ & 4 & 0.232 & 0.271 & -- & 0.242 & -- & +0.039 ($-$0.005 to +0.112) &  \\
+ & 8 & 0.232 & 0.280 & -- & 0.249 & -- & +0.048 ($-$0.004 to +0.128) &  \\
+ & 16 & 0.232 & 0.295 & -- & 0.259 & -- & +0.063 (+0.007 to +0.156) &  \\
+unprofiled & 1 & 0.246 & 0.231 & -- & 0.216 & -- & $-$0.015 ($-$0.026 to $-$0.005) & 0.340 \\
+ & 2 & 0.246 & 0.235 & -- & 0.216 & -- & $-$0.011 ($-$0.024 to $-$0.001) &  \\
+ & 4 & 0.246 & 0.247 & -- & 0.214 & -- & +0.001 ($-$0.013 to +0.013) &  \\
+ & 8 & 0.246 & 0.266 & -- & 0.222 & -- & +0.020 ($-$0.002 to +0.039) &  \\
+ & 16 & 0.246 & 0.283 & -- & 0.235 & -- & +0.037 (+0.005 to +0.068) &  \\
+\multicolumn{9}{@{}l}{\textit{Enformer: Siraj, 20 loci}} \\
+profiled & 1 & 0.377 & 0.395 & -- & 0.382 & -- & +0.018 ($-$0.008 to +0.052) & 0.497 \\
+ & 2 & 0.377 & 0.404 & -- & 0.386 & -- & +0.027 (+0.001 to +0.063) &  \\
+ & 4 & 0.377 & 0.418 & -- & 0.391 & -- & +0.041 (+0.011 to +0.081) &  \\
+ & 8 & 0.377 & 0.433 & -- & 0.397 & -- & +0.055 (+0.021 to +0.098) &  \\
+ & 16 & 0.377 & 0.448 & -- & 0.412 & -- & +0.071 (+0.031 to +0.118) &  \\
+related-only & 1 & 0.357 & 0.366 & -- & 0.359 & -- & +0.009 ($-$0.003 to +0.023) & 0.490 \\
+ & 2 & 0.357 & 0.366 & -- & 0.361 & -- & +0.009 ($-$0.009 to +0.027) &  \\
+ & 4 & 0.357 & 0.381 & -- & 0.363 & -- & +0.024 (+0.005 to +0.052) &  \\
+ & 8 & 0.357 & 0.403 & -- & 0.373 & -- & +0.046 (+0.021 to +0.079) &  \\
+ & 16 & 0.357 & 0.426 & -- & 0.387 & -- & +0.069 (+0.037 to +0.109) &  \\
+unprofiled & 1 & 0.338 & 0.320 & -- & 0.294 & -- & $-$0.018 ($-$0.048 to +0.010) & 0.485 \\
+ & 2 & 0.338 & 0.343 & -- & 0.301 & -- & +0.005 ($-$0.021 to +0.030) &  \\
+ & 4 & 0.338 & 0.384 & -- & 0.321 & -- & +0.046 (+0.014 to +0.079) &  \\
+ & 8 & 0.338 & 0.407 & -- & 0.348 & -- & +0.069 (+0.031 to +0.108) &  \\
+ & 16 & 0.338 & 0.435 & -- & 0.384 & -- & +0.096 (+0.056 to +0.144) &  \\
+\multicolumn{9}{@{}l}{\textit{Enformer: Kircher, 11 regions}} \\
+profiled & 1 & 0.343 & 0.346 & -- & 0.346 & -- & +0.003 ($-$0.002 to +0.008) & 0.421 \\
+ & 2 & 0.343 & 0.356 & -- & 0.347 & -- & +0.013 (+0.003 to +0.028) &  \\
+ & 4 & 0.343 & 0.363 & -- & 0.347 & -- & +0.020 (+0.003 to +0.040) &  \\
+ & 8 & 0.343 & 0.375 & -- & 0.347 & -- & +0.031 (+0.008 to +0.059) &  \\
+ & 16 & 0.343 & 0.385 & -- & 0.358 & -- & +0.042 (+0.012 to +0.078) &  \\
+unprofiled & 1 & 0.220 & 0.222 & -- & 0.184 & -- & +0.002 ($-$0.030 to +0.043) & 0.412 \\
+ & 2 & 0.220 & 0.252 & -- & 0.209 & -- & +0.033 ($-$0.013 to +0.086) &  \\
+ & 4 & 0.220 & 0.311 & -- & 0.241 & -- & +0.091 (+0.012 to +0.191) &  \\
+ & 8 & 0.220 & 0.341 & -- & 0.275 & -- & +0.121 (+0.024 to +0.240) &  \\
+ & 16 & 0.220 & 0.358 & -- & 0.316 & -- & +0.138 (+0.040 to +0.261) &  \\
+\multicolumn{9}{@{}l}{\textit{Enformer: neurons, 80 regions}} \\
+profiled & 1 & 0.070 & 0.067 & -- & 0.071 & -- & $-$0.003 ($-$0.010 to +0.003) & 0.445 \\
+ & 2 & 0.070 & 0.064 & -- & 0.069 & -- & $-$0.006 ($-$0.015 to +0.003) &  \\
+ & 4 & 0.070 & 0.059 & -- & 0.063 & -- & $-$0.012 ($-$0.021 to $-$0.002) &  \\
+ & 8 & 0.070 & 0.055 & -- & 0.057 & -- & $-$0.015 ($-$0.026 to $-$0.003) &  \\
+ & 16 & 0.070 & 0.052 & -- & 0.053 & -- & $-$0.018 ($-$0.032 to $-$0.003) &  \\
+related-only & 1 & 0.050 & 0.050 & -- & 0.050 & -- & 0.000 ($-$0.005 to +0.004) & 0.445 \\
+ & 2 & 0.050 & 0.052 & -- & 0.049 & -- & +0.002 ($-$0.004 to +0.008) &  \\
+ & 4 & 0.050 & 0.050 & -- & 0.045 & -- & 0.000 ($-$0.007 to +0.007) &  \\
+ & 8 & 0.050 & 0.046 & -- & 0.040 & -- & $-$0.004 ($-$0.014 to +0.007) &  \\
+ & 16 & 0.050 & 0.041 & -- & 0.042 & -- & $-$0.009 ($-$0.022 to +0.004) &  \\
+unprofiled & 1 & 0.054 & 0.045 & -- & 0.038 & -- & $-$0.009 ($-$0.021 to +0.003) & 0.444 \\
+ & 2 & 0.054 & 0.047 & -- & 0.040 & -- & $-$0.007 ($-$0.018 to +0.004) &  \\
+ & 4 & 0.054 & 0.050 & -- & 0.040 & -- & $-$0.004 ($-$0.017 to +0.008) &  \\
+ & 8 & 0.054 & 0.046 & -- & 0.037 & -- & $-$0.008 ($-$0.022 to +0.007) &  \\
+ & 16 & 0.054 & 0.043 & -- & 0.040 & -- & $-$0.011 ($-$0.027 to +0.006) &  \\
+\multicolumn{9}{@{}l}{\textit{Enformer: mouse cells, 5 regions}} \\
+profiled & 1 & 0.190 & 0.182 & -- & 0.191 & -- & $-$0.008 ($-$0.015 to 0.000) & 0.309 \\
+ & 2 & 0.190 & 0.202 & -- & 0.190 & -- & +0.012 ($-$0.053 to +0.095) &  \\
+ & 4 & 0.190 & 0.227 & -- & 0.195 & -- & +0.038 ($-$0.018 to +0.123) &  \\
+ & 8 & 0.190 & 0.246 & -- & 0.201 & -- & +0.056 ($-$0.004 to +0.149) &  \\
+ & 16 & 0.190 & 0.257 & -- & 0.216 & -- & +0.068 (0.000 to +0.175) &  \\
+unprofiled & 1 & 0.193 & 0.174 & -- & 0.147 & -- & $-$0.018 ($-$0.044 to +0.007) & 0.308 \\
+ & 2 & 0.193 & 0.194 & -- & 0.156 & -- & +0.002 ($-$0.030 to +0.034) &  \\
+ & 4 & 0.193 & 0.221 & -- & 0.169 & -- & +0.028 ($-$0.002 to +0.067) &  \\
+ & 8 & 0.193 & 0.236 & -- & 0.181 & -- & +0.043 (+0.007 to +0.097) &  \\
+ & 16 & 0.193 & 0.255 & -- & 0.206 & -- & +0.063 (+0.023 to +0.114) &  \\
+\multicolumn{9}{@{}l}{\textit{Held-out-fold checkpoints: Siraj, 63 loci}} \\
+profiled & 1 & 0.391 & 0.403 & -- & 0.395 & -- & +0.012 (+0.005 to +0.019) & 0.495 \\
+ & 2 & 0.391 & 0.413 & -- & 0.397 & -- & +0.022 (+0.013 to +0.032) &  \\
+ & 4 & 0.391 & 0.423 & -- & 0.400 & -- & +0.032 (+0.020 to +0.046) &  \\
+ & 8 & 0.391 & 0.435 & -- & 0.408 & -- & +0.044 (+0.030 to +0.060) &  \\
+ & 16 & 0.391 & 0.449 & -- & 0.419 & -- & +0.057 (+0.042 to +0.075) &  \\
+related-only & 1 & 0.342 & 0.359 & -- & 0.346 & -- & +0.016 (+0.009 to +0.024) & 0.486 \\
+ & 2 & 0.342 & 0.368 & -- & 0.348 & -- & +0.026 (+0.017 to +0.036) &  \\
+ & 4 & 0.342 & 0.381 & -- & 0.353 & -- & +0.039 (+0.029 to +0.051) &  \\
+ & 8 & 0.342 & 0.400 & -- & 0.363 & -- & +0.058 (+0.045 to +0.073) &  \\
+ & 16 & 0.342 & 0.420 & -- & 0.381 & -- & +0.078 (+0.064 to +0.095) &  \\
+unprofiled & 1 & 0.330 & 0.339 & -- & 0.311 & -- & +0.009 ($-$0.012 to +0.032) & 0.484 \\
+ & 2 & 0.330 & 0.359 & -- & 0.315 & -- & +0.029 (+0.006 to +0.054) &  \\
+ & 4 & 0.330 & 0.379 & -- & 0.330 & -- & +0.049 (+0.025 to +0.076) &  \\
+ & 8 & 0.330 & 0.403 & -- & 0.355 & -- & +0.073 (+0.049 to +0.102) &  \\
+ & 16 & 0.330 & 0.422 & -- & 0.380 & -- & +0.093 (+0.066 to +0.123) &  \\
+\multicolumn{9}{@{}l}{\textit{Held-out-fold checkpoints: Kircher, 11 regions}} \\
+profiled & 1 & 0.392 & 0.396 & -- & 0.394 & -- & +0.004 ($-$0.002 to +0.013) & 0.440 \\
+ & 2 & 0.392 & 0.390 & -- & 0.393 & -- & $-$0.002 ($-$0.022 to +0.012) &  \\
+ & 4 & 0.392 & 0.402 & -- & 0.391 & -- & +0.009 ($-$0.006 to +0.027) &  \\
+ & 8 & 0.392 & 0.403 & -- & 0.388 & -- & +0.011 ($-$0.007 to +0.031) &  \\
+ & 16 & 0.392 & 0.408 & -- & 0.389 & -- & +0.015 ($-$0.003 to +0.036) &  \\
+unprofiled & 1 & 0.286 & 0.261 & -- & 0.251 & -- & $-$0.025 ($-$0.057 to 0.000) & 0.432 \\
+ & 2 & 0.286 & 0.293 & -- & 0.261 & -- & +0.007 ($-$0.017 to +0.030) &  \\
+ & 4 & 0.286 & 0.317 & -- & 0.284 & -- & +0.031 ($-$0.019 to +0.082) &  \\
+ & 8 & 0.286 & 0.346 & -- & 0.304 & -- & +0.061 (+0.003 to +0.134) &  \\
+ & 16 & 0.286 & 0.364 & -- & 0.329 & -- & +0.079 (+0.016 to +0.153) &  \\
 \bottomrule
-\end{longtable}}
+\end{longtable}
 
-{\small\begin{longtable}{llrlrrlrl}
-\caption{CODA- and MODEL SELECTOR-style baselines (post hoc; 50 repeats). Both use the calibrated likelihood, no metadata and the information-gain panel; CODA uses a consensus prior ($\kappa=10$, fixed on development elements), MODEL SELECTOR a uniform prior ($\kappa=0$). \emph{Single track}: the most probable track, the methods' own output; \emph{average}: their posterior average. Positive: units where the first is better.}\label{tab:s5}\\
+\begin{longtable}{@{}lllr@{}}
+\caption{\tp{} minus each comparison at $k=8$ on the AlphaGenome held-out datasets: mean difference in Spearman correlation, 95\% bootstrap interval over units, units where \tp{} is better and one-sided Wilcoxon $P$. Ridge and LASSO over all tracks with leave-one-out penalties; an all-zero LASSO fit ranks nothing ($\rho=0$). The re-fitted default changes the ranking only through the sign of the fitted slope.}\label{tab:s6}\\
 \toprule
-Data & View & $k$ & Contrast & $n$ & Mean & 95\% CI & + & Reading \\
+Scenario & \tp{} minus & Difference (95\% interval) & Better, $P$ \\
 \midrule
 \endfirsthead
 \toprule
-Data & View & $k$ & Contrast & $n$ & Mean & 95\% CI & + & Reading \\
+Scenario & \tp{} minus & Difference (95\% interval) & Better, $P$ \\
 \midrule
 \endhead
-Siraj & profiled & 8 & TrackPilot $-$ CODA (single track) & 125 & +0.075 & +0.062 to +0.089 & 111 & first better \\
-Siraj & profiled & 8 & TrackPilot $-$ MODEL SELECTOR (single track) & 125 & +0.074 & +0.064 to +0.084 & 118 & first better \\
-Siraj & profiled & 8 & CODA: average $-$ single track & 125 & +0.016 & +0.012 to +0.021 & 99 & first better \\
-Siraj & profiled & 8 & TrackPilot $-$ CODA (average) & 125 & +0.059 & +0.045 to +0.072 & 105 & first better \\
-Siraj & profiled & 16 & TrackPilot $-$ CODA (single track) & 125 & +0.045 & +0.038 to +0.054 & 111 & first better \\
-Siraj & profiled & 16 & TrackPilot $-$ MODEL SELECTOR (single track) & 125 & +0.042 & +0.035 to +0.049 & 112 & first better \\
-Siraj & profiled & 16 & CODA: average $-$ single track & 125 & +0.009 & +0.005 to +0.012 & 92 & equivalent  \\
-Siraj & profiled & 16 & TrackPilot $-$ CODA (average) & 125 & +0.037 & +0.028 to +0.045 & 107 & first better \\
-Siraj & related-only & 8 & TrackPilot $-$ CODA (single track) & 125 & +0.029 & +0.019 to +0.039 & 88 & first better \\
-Siraj & related-only & 8 & TrackPilot $-$ MODEL SELECTOR (single track) & 125 & +0.036 & +0.029 to +0.045 & 99 & first better \\
-Siraj & related-only & 8 & CODA: average $-$ single track & 125 & +0.018 & +0.014 to +0.022 & 103 & first better \\
-Siraj & related-only & 8 & TrackPilot $-$ CODA (average) & 125 & +0.011 & +0.002 to +0.021 & 70 & first better \\
-Siraj & related-only & 16 & TrackPilot $-$ CODA (single track) & 125 & +0.017 & +0.010 to +0.023 & 88 & first better \\
-Siraj & related-only & 16 & TrackPilot $-$ MODEL SELECTOR (single track) & 125 & +0.018 & +0.013 to +0.023 & 90 & first better \\
-Siraj & related-only & 16 & CODA: average $-$ single track & 125 & +0.012 & +0.009 to +0.015 & 98 & equivalent  \\
-Siraj & related-only & 16 & TrackPilot $-$ CODA (average) & 125 & +0.005 & $-$0.001 to +0.011 & 70 & equivalent  \\
-Siraj & unprofiled & 8 & TrackPilot $-$ CODA (single track) & 125 & +0.034 & +0.027 to +0.042 & 106 & first better \\
-Siraj & unprofiled & 8 & TrackPilot $-$ MODEL SELECTOR (single track) & 125 & +0.044 & +0.039 to +0.049 & 121 & first better \\
-Siraj & unprofiled & 8 & CODA: average $-$ single track & 125 & +0.017 & +0.013 to +0.021 & 105 & first better \\
-Siraj & unprofiled & 8 & TrackPilot $-$ CODA (average) & 125 & +0.018 & +0.011 to +0.024 & 83 & first better \\
-Siraj & unprofiled & 16 & TrackPilot $-$ CODA (single track) & 125 & +0.028 & +0.023 to +0.034 & 114 & first better \\
-Siraj & unprofiled & 16 & TrackPilot $-$ MODEL SELECTOR (single track) & 125 & +0.030 & +0.026 to +0.034 & 115 & first better \\
-Siraj & unprofiled & 16 & CODA: average $-$ single track & 125 & +0.012 & +0.009 to +0.015 & 98 & equivalent  \\
-Siraj & unprofiled & 16 & TrackPilot $-$ CODA (average) & 125 & +0.016 & +0.012 to +0.021 & 93 & first better \\
-Kircher & profiled & 8 & TrackPilot $-$ CODA (single track) & 11 & +0.082 & +0.006 to +0.149 & 8 & first better \\
-Kircher & profiled & 8 & TrackPilot $-$ MODEL SELECTOR (single track) & 11 & +0.070 & $-$0.003 to +0.138 & 8 & undetermined \\
-Kircher & profiled & 8 & CODA: average $-$ single track & 11 & +0.026 & +0.015 to +0.037 & 9 & first better \\
-Kircher & profiled & 8 & TrackPilot $-$ CODA (average) & 11 & +0.056 & $-$0.019 to +0.120 & 8 & undetermined \\
-Kircher & profiled & 16 & TrackPilot $-$ CODA (single track) & 11 & +0.056 & +0.013 to +0.099 & 9 & first better \\
-Kircher & profiled & 16 & TrackPilot $-$ MODEL SELECTOR (single track) & 11 & +0.061 & +0.013 to +0.108 & 7 & first better \\
-Kircher & profiled & 16 & CODA: average $-$ single track & 11 & +0.017 & +0.005 to +0.029 & 7 & first better \\
-Kircher & profiled & 16 & TrackPilot $-$ CODA (average) & 11 & +0.039 & $-$0.007 to +0.081 & 8 & undetermined \\
-Kircher & unprofiled & 8 & TrackPilot $-$ CODA (single track) & 11 & +0.051 & +0.018 to +0.087 & 8 & first better \\
-Kircher & unprofiled & 8 & TrackPilot $-$ MODEL SELECTOR (single track) & 11 & +0.042 & +0.005 to +0.075 & 8 & first better \\
-Kircher & unprofiled & 8 & CODA: average $-$ single track & 11 & +0.025 & +0.015 to +0.034 & 9 & first better \\
-Kircher & unprofiled & 8 & TrackPilot $-$ CODA (average) & 11 & +0.026 & $-$0.005 to +0.059 & 7 & undetermined \\
-Kircher & unprofiled & 16 & TrackPilot $-$ CODA (single track) & 11 & +0.030 & +0.015 to +0.045 & 9 & first better \\
-Kircher & unprofiled & 16 & TrackPilot $-$ MODEL SELECTOR (single track) & 11 & +0.028 & +0.002 to +0.051 & 8 & first better \\
-Kircher & unprofiled & 16 & CODA: average $-$ single track & 11 & +0.019 & +0.007 to +0.032 & 8 & first better \\
-Kircher & unprofiled & 16 & TrackPilot $-$ CODA (average) & 11 & +0.011 & $-$0.008 to +0.028 & 6 & undetermined \\
+\multicolumn{4}{@{}l}{\textit{Siraj, 63 loci}} \\
+profiled & random panel & +0.022 (+0.014 to +0.031) & 52/63, $3\times10^{-9}$ \\
+ & largest predicted effects & +0.019 (+0.008 to +0.032) & 43/63, $4\times10^{-5}$ \\
+ & one-round panel & $-$0.001 ($-$0.003 to +0.002) & 27/63, 0.835 \\
+ & ridge, random panel & +0.169 (+0.151 to +0.188) & 63/63, $3\times10^{-12}$ \\
+ & LASSO, random panel & +0.241 (+0.222 to +0.259) & 63/63, $3\times10^{-12}$ \\
+ & ridge, TrackPilot panel & +0.093 (+0.079 to +0.106) & 61/63, $9\times10^{-12}$ \\
+ & LASSO, TrackPilot panel & +0.142 (+0.124 to +0.162) & 62/63, $3\times10^{-12}$ \\
+ & default re-fitted, random panel & +0.103 (+0.087 to +0.120) & 62/63, $3\times10^{-12}$ \\
+ & default re-fitted, TrackPilot panel & +0.061 (+0.043 to +0.081) & 59/63, $8\times10^{-12}$ \\
+ & base model & +0.018 (+0.010 to +0.028) & 50/63, $1\times10^{-6}$ \\
+ & without the slope prior & $-$0.001 ($-$0.004 to +0.002) & 28/63, 0.822 \\
+ & without the transform & +0.005 (0.000 to +0.009) & 38/63, 0.065 \\
+ & without the shared residual & +0.009 (+0.006 to +0.012) & 50/63, $6\times10^{-7}$ \\
+related-only & random panel & +0.031 (+0.023 to +0.039) & 57/63, $3\times10^{-11}$ \\
+ & largest predicted effects & +0.025 (+0.018 to +0.033) & 52/63, $7\times10^{-10}$ \\
+ & one-round panel & +0.005 (+0.002 to +0.008) & 38/63, 0.003 \\
+ & ridge, random panel & +0.126 (+0.111 to +0.142) & 63/63, $3\times10^{-12}$ \\
+ & LASSO, random panel & +0.204 (+0.188 to +0.220) & 63/63, $3\times10^{-12}$ \\
+ & ridge, TrackPilot panel & +0.052 (+0.042 to +0.063) & 55/63, $4\times10^{-11}$ \\
+ & LASSO, TrackPilot panel & +0.130 (+0.111 to +0.149) & 63/63, $3\times10^{-12}$ \\
+ & default re-fitted, random panel & +0.135 (+0.117 to +0.155) & 62/63, $3\times10^{-12}$ \\
+ & default re-fitted, TrackPilot panel & +0.086 (+0.065 to +0.109) & 62/63, $3\times10^{-12}$ \\
+ & base model & +0.026 (+0.019 to +0.034) & 53/63, $1\times10^{-9}$ \\
+ & without the slope prior & +0.003 (+0.001 to +0.005) & 36/63, 0.026 \\
+ & without the transform & +0.006 (+0.001 to +0.010) & 38/63, 0.019 \\
+ & without the shared residual & +0.011 (+0.008 to +0.015) & 50/63, $8\times10^{-8}$ \\
+unprofiled & random panel & +0.049 (+0.040 to +0.058) & 58/63, $1\times10^{-11}$ \\
+ & largest predicted effects & +0.037 (+0.026 to +0.048) & 48/63, $4\times10^{-8}$ \\
+ & one-round panel & +0.006 (+0.003 to +0.009) & 38/63, $5\times10^{-4}$ \\
+ & ridge, random panel & +0.127 (+0.112 to +0.143) & 63/63, $3\times10^{-12}$ \\
+ & LASSO, random panel & +0.206 (+0.192 to +0.221) & 63/63, $3\times10^{-12}$ \\
+ & ridge, TrackPilot panel & +0.049 (+0.036 to +0.064) & 54/63, $2\times10^{-9}$ \\
+ & LASSO, TrackPilot panel & +0.124 (+0.106 to +0.144) & 63/63, $3\times10^{-12}$ \\
+ & default re-fitted, random panel & +0.162 (+0.136 to +0.190) & 62/63, $3\times10^{-12}$ \\
+ & default re-fitted, TrackPilot panel & +0.115 (+0.086 to +0.146) & 56/63, $2\times10^{-10}$ \\
+ & base model & +0.016 (+0.008 to +0.026) & 43/63, $3\times10^{-4}$ \\
+ & without the slope prior & +0.007 (+0.001 to +0.014) & 39/63, 0.010 \\
+ & without the transform & +0.010 (+0.003 to +0.017) & 41/63, 0.003 \\
+ & without the shared residual & +0.005 (+0.003 to +0.008) & 48/63, $1\times10^{-5}$ \\
+\multicolumn{4}{@{}l}{\textit{Kircher, 11 regions}} \\
+profiled & random panel & +0.026 (+0.004 to +0.054) & 8/11, 0.021 \\
+ & largest predicted effects & +0.047 (+0.007 to +0.100) & 7/11, 0.074 \\
+ & one-round panel & 0.000 ($-$0.005 to +0.004) & 6/11, 0.618 \\
+ & ridge, random panel & +0.159 (+0.110 to +0.210) & 11/11, $5\times10^{-4}$ \\
+ & LASSO, random panel & +0.232 (+0.161 to +0.303) & 11/11, $5\times10^{-4}$ \\
+ & ridge, TrackPilot panel & +0.113 (+0.056 to +0.181) & 11/11, $5\times10^{-4}$ \\
+ & LASSO, TrackPilot panel & +0.155 (+0.103 to +0.218) & 11/11, $5\times10^{-4}$ \\
+ & default re-fitted, random panel & +0.109 (+0.063 to +0.171) & 11/11, $5\times10^{-4}$ \\
+ & default re-fitted, TrackPilot panel & +0.095 (+0.014 to +0.188) & 8/11, 0.042 \\
+ & base model & +0.035 (+0.002 to +0.079) & 7/11, 0.103 \\
+ & without the slope prior & +0.003 ($-$0.005 to +0.010) & 6/11, 0.260 \\
+ & without the transform & +0.014 (+0.001 to +0.028) & 6/11, 0.103 \\
+ & without the shared residual & +0.005 ($-$0.004 to +0.017) & 7/11, 0.319 \\
+unprofiled & random panel & +0.047 (+0.021 to +0.080) & 9/11, 0.002 \\
+ & largest predicted effects & +0.034 (+0.009 to +0.060) & 9/11, 0.021 \\
+ & one-round panel & +0.003 ($-$0.003 to +0.009) & 7/11, 0.120 \\
+ & ridge, random panel & +0.110 (+0.077 to +0.146) & 11/11, $5\times10^{-4}$ \\
+ & LASSO, random panel & +0.181 (+0.122 to +0.241) & 11/11, $5\times10^{-4}$ \\
+ & ridge, TrackPilot panel & +0.073 (+0.045 to +0.106) & 11/11, $5\times10^{-4}$ \\
+ & LASSO, TrackPilot panel & +0.119 (+0.073 to +0.169) & 11/11, $5\times10^{-4}$ \\
+ & default re-fitted, random panel & +0.181 (+0.096 to +0.289) & 11/11, $5\times10^{-4}$ \\
+ & default re-fitted, TrackPilot panel & +0.147 (+0.072 to +0.241) & 10/11, $1\times10^{-3}$ \\
+ & base model & +0.020 ($-$0.010 to +0.051) & 6/11, 0.160 \\
+ & without the slope prior & +0.021 (+0.001 to +0.045) & 5/11, 0.183 \\
+ & without the transform & +0.004 ($-$0.013 to +0.019) & 6/11, 0.232 \\
+ & without the shared residual & +0.011 ($-$0.001 to +0.022) & 6/11, 0.103 \\
+\multicolumn{4}{@{}l}{\textit{Neurons, 80 regions}} \\
+profiled & random panel & +0.007 (0.000 to +0.015) & 46/80, 0.036 \\
+ & largest predicted effects & +0.002 ($-$0.006 to +0.011) & 38/80, 0.416 \\
+ & one-round panel & +0.006 (0.000 to +0.013) & 47/80, 0.065 \\
+ & ridge, random panel & +0.053 (+0.035 to +0.071) & 61/80, $1\times10^{-7}$ \\
+ & LASSO, random panel & +0.053 (+0.031 to +0.076) & 57/80, $6\times10^{-6}$ \\
+ & ridge, TrackPilot panel & +0.034 (+0.020 to +0.048) & 56/80, $3\times10^{-6}$ \\
+ & LASSO, TrackPilot panel & +0.040 (+0.023 to +0.058) & 57/80, $1\times10^{-5}$ \\
+ & default re-fitted, random panel & +0.046 (+0.027 to +0.064) & 61/80, $1\times10^{-6}$ \\
+ & default re-fitted, TrackPilot panel & +0.024 (+0.007 to +0.041) & 54/80, $2\times10^{-4}$ \\
+ & base model & +0.008 (0.000 to +0.016) & 45/80, 0.101 \\
+ & without the slope prior & +0.005 ($-$0.001 to +0.011) & 48/80, 0.081 \\
+ & without the transform & +0.003 ($-$0.003 to +0.009) & 44/80, 0.242 \\
+ & without the shared residual & $-$0.001 ($-$0.007 to +0.005) & 32/80, 0.903 \\
+related-only & random panel & +0.003 ($-$0.005 to +0.012) & 42/80, 0.242 \\
+ & largest predicted effects & +0.001 ($-$0.007 to +0.008) & 39/80, 0.347 \\
+ & one-round panel & $-$0.004 ($-$0.010 to +0.002) & 39/80, 0.732 \\
+ & ridge, random panel & +0.038 (+0.020 to +0.056) & 54/80, $8\times10^{-5}$ \\
+ & LASSO, random panel & +0.038 (+0.017 to +0.061) & 50/80, 0.002 \\
+ & ridge, TrackPilot panel & +0.018 (+0.004 to +0.033) & 48/80, 0.012 \\
+ & LASSO, TrackPilot panel & +0.025 (+0.007 to +0.042) & 51/80, 0.005 \\
+ & default re-fitted, random panel & +0.032 (+0.014 to +0.051) & 57/80, $4\times10^{-4}$ \\
+ & default re-fitted, TrackPilot panel & +0.013 ($-$0.002 to +0.030) & 47/80, 0.036 \\
+ & base model & +0.004 ($-$0.003 to +0.011) & 42/80, 0.194 \\
+ & without the slope prior & +0.003 ($-$0.003 to +0.008) & 39/80, 0.323 \\
+ & without the transform & $-$0.004 ($-$0.009 to +0.001) & 27/80, 0.990 \\
+ & without the shared residual & $-$0.002 ($-$0.007 to +0.004) & 36/80, 0.662 \\
+unprofiled & random panel & +0.013 (+0.002 to +0.025) & 53/80, 0.007 \\
+ & largest predicted effects & +0.009 ($-$0.002 to +0.020) & 40/80, 0.148 \\
+ & one-round panel & $-$0.002 ($-$0.009 to +0.005) & 39/80, 0.801 \\
+ & ridge, random panel & +0.037 (+0.023 to +0.053) & 51/80, $3\times10^{-5}$ \\
+ & LASSO, random panel & +0.039 (+0.020 to +0.059) & 53/80, $2\times10^{-4}$ \\
+ & ridge, TrackPilot panel & +0.014 (+0.002 to +0.026) & 50/80, 0.013 \\
+ & LASSO, TrackPilot panel & +0.022 (+0.009 to +0.036) & 51/80, $9\times10^{-4}$ \\
+ & default re-fitted, random panel & +0.036 (+0.019 to +0.054) & 51/80, $2\times10^{-4}$ \\
+ & default re-fitted, TrackPilot panel & +0.020 (+0.003 to +0.037) & 49/80, 0.009 \\
+ & base model & +0.019 (+0.008 to +0.030) & 49/80, $8\times10^{-4}$ \\
+ & without the slope prior & +0.020 (+0.009 to +0.031) & 52/80, $5\times10^{-4}$ \\
+ & without the transform & +0.004 ($-$0.002 to +0.010) & 39/80, 0.246 \\
+ & without the shared residual & $-$0.001 ($-$0.005 to +0.003) & 41/80, 0.531 \\
 \bottomrule
-\end{longtable}}
-
-\renewcommand{\thetable}{S6a}
+\end{longtable}
 
 \begin{table}[H]
-\caption{EIG convergence check (post hoc), coverage: posterior mass held by the hypotheses kept, median over units (minimum), at the first step and the lowest over the eight steps of a $k=8$ panel. E0: the 100 most probable hypotheses, 96 quadrature points (the setting used for Table S4); E1: 300 hypotheses; E2 (not shown) keeps $\ge$99\% of the mass at every step with 192 points.}\label{tab:s6a}
-\centering\small
-\begin{tabular}{llrrrr}
+\centering
+\caption{Kircher experiments in mouse cell lines, which no human track profiles (five regions; the two ZRS experiments averaged), $k=8$, 20 repeats. Profiled: the human proxy tracks named from metadata form the anchor; unprofiled: they are hidden. Mean Spearman correlation of the default, \tp{} and a random panel with the same inference, and the best single track chosen with all labels.}\label{tab:s7}
+{\small
+\begin{tabular}{@{}lllrrrr@{}}
 \toprule
-Data & View & E0 first & E0 lowest & E1 first & E1 lowest \\
+Model & Region & Scenario & Default & \tp{} & Random & Best track \\
 \midrule
-Siraj & profiled & 0.98 (0.96) & 0.93 (0.79) & 0.99 (0.98) & 0.98 (0.91) \\
-Siraj & related-only & 0.98 (0.96) & 0.94 (0.76) & 0.99 (0.98) & 0.98 (0.91) \\
-Siraj & unprofiled & 0.61 (0.23) & 0.60 (0.23) & 0.87 (0.66) & 0.86 (0.66) \\
-Kircher & profiled & 0.97 (0.97) & 0.95 (0.79) & 0.99 (0.99) & 0.98 (0.92) \\
-Kircher & no anchor & 0.49 (0.32) & 0.49 (0.32) & 0.84 (0.76) & 0.84 (0.76) \\
+AlphaGenome & RET & profiled & 0.232 & 0.212 & 0.200 & 0.267 \\
+ &  & unprofiled & 0.109 & 0.152 & 0.090 & 0.266 \\
+ & TCF7L2 & profiled & 0.137 & 0.150 & 0.141 & 0.264 \\
+ &  & unprofiled & 0.146 & 0.158 & 0.148 & 0.264 \\
+ & UC88 & profiled & 0.328 & 0.335 & 0.336 & 0.356 \\
+ &  & unprofiled & 0.330 & 0.309 & 0.309 & 0.356 \\
+ & ZFAND3 & profiled & 0.245 & 0.450 & 0.337 & 0.515 \\
+ &  & unprofiled & 0.429 & 0.470 & 0.385 & 0.515 \\
+ & ZRSh & profiled & 0.218 & 0.251 & 0.232 & 0.298 \\
+ &  & unprofiled & 0.217 & 0.241 & 0.178 & 0.298 \\
+Enformer & RET & profiled & 0.222 & 0.203 & 0.190 & 0.262 \\
+ &  & unprofiled & 0.169 & 0.177 & 0.119 & 0.261 \\
+ & TCF7L2 & profiled & 0.117 & 0.122 & 0.111 & 0.214 \\
+ &  & unprofiled & 0.110 & 0.116 & 0.084 & 0.214 \\
+ & UC88 & profiled & 0.205 & 0.249 & 0.223 & 0.293 \\
+ &  & unprofiled & 0.183 & 0.232 & 0.223 & 0.293 \\
+ & ZFAND3 & profiled & 0.187 & 0.427 & 0.263 & 0.488 \\
+ &  & unprofiled & 0.305 & 0.449 & 0.333 & 0.488 \\
+ & ZRSh & profiled & 0.218 & 0.227 & 0.220 & 0.287 \\
+ &  & unprofiled & 0.196 & 0.205 & 0.147 & 0.285 \\
 \bottomrule
-\end{tabular}
-\end{table}
-
-\addtocounter{table}{-1}\renewcommand{\thetable}{S6b}
-
-{\small\begin{longtable}{llrlrrll}
-\caption{EIG convergence check, accuracy: differences in Spearman correlation of the posterior-average prediction (same pools and 50 repeats; 95\% bootstrap interval over units).}\label{tab:s6b}\\
-\toprule
-Data & View & $k$ & Contrast & $n$ & Mean & 95\% CI & Reading \\
-\midrule
-\endfirsthead
-\toprule
-Data & View & $k$ & Contrast & $n$ & Mean & 95\% CI & Reading \\
-\midrule
-\endhead
-Siraj & profiled & 8 & E2 $-$ E0 & 125 & $-$0.0002 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & related-only & 8 & E2 $-$ E0 & 125 & $-$0.0002 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & unprofiled & 8 & E2 $-$ E0 & 125 & +0.0004 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & profiled & 8 & E2 $-$ pilot panel & 125 & $-$0.0000 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & related-only & 8 & E2 $-$ pilot panel & 125 & +0.0006 & $-$0.001 to +0.002 & equivalent  \\
-Siraj & unprofiled & 8 & E2 $-$ pilot panel & 125 & +0.0007 & $-$0.001 to +0.002 & equivalent  \\
-Siraj & profiled & 8 & E0 $-$ pilot panel & 125 & +0.0002 & $-$0.001 to +0.002 & equivalent  \\
-Siraj & related-only & 8 & E0 $-$ pilot panel & 125 & +0.0008 & $-$0.000 to +0.002 & equivalent  \\
-Siraj & unprofiled & 8 & E0 $-$ pilot panel & 125 & +0.0003 & $-$0.001 to +0.002 & equivalent  \\
-Siraj & profiled & 8 & E1 $-$ E0 & 125 & $-$0.0001 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & related-only & 8 & E1 $-$ E0 & 125 & $-$0.0002 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & unprofiled & 8 & E1 $-$ E0 & 125 & +0.0003 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & profiled & 16 & E2 $-$ E0 & 125 & $-$0.0005 & $-$0.001 to +0.000 & equivalent  \\
-Siraj & related-only & 16 & E2 $-$ E0 & 125 & $-$0.0002 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & unprofiled & 16 & E2 $-$ E0 & 125 & $-$0.0001 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & profiled & 16 & E2 $-$ pilot panel & 125 & +0.0007 & +0.000 to +0.001 & equivalent  \\
-Siraj & related-only & 16 & E2 $-$ pilot panel & 125 & +0.0009 & +0.000 to +0.002 & equivalent  \\
-Siraj & unprofiled & 16 & E2 $-$ pilot panel & 125 & +0.0001 & $-$0.000 to +0.001 & equivalent  \\
-Siraj & profiled & 16 & E0 $-$ pilot panel & 125 & +0.0012 & +0.000 to +0.002 & equivalent  \\
-Siraj & related-only & 16 & E0 $-$ pilot panel & 125 & +0.0011 & +0.000 to +0.002 & equivalent  \\
-Siraj & unprofiled & 16 & E0 $-$ pilot panel & 125 & +0.0001 & $-$0.001 to +0.001 & equivalent  \\
-Siraj & profiled & 16 & E1 $-$ E0 & 125 & $-$0.0005 & $-$0.001 to +0.000 & equivalent  \\
-Siraj & related-only & 16 & E1 $-$ E0 & 125 & $-$0.0002 & $-$0.001 to +0.000 & equivalent  \\
-Siraj & unprofiled & 16 & E1 $-$ E0 & 125 & +0.0000 & $-$0.001 to +0.001 & equivalent  \\
-Kircher & profiled & 8 & E2 $-$ E0 & 11 & +0.0007 & $-$0.001 to +0.002 & equivalent  \\
-Kircher & no anchor & 8 & E2 $-$ E0 & 11 & $-$0.0001 & $-$0.002 to +0.002 & equivalent  \\
-Kircher & profiled & 8 & E2 $-$ pilot panel & 11 & +0.0038 & +0.002 to +0.006 & equivalent  \\
-Kircher & no anchor & 8 & E2 $-$ pilot panel & 11 & +0.0022 & $-$0.000 to +0.004 & equivalent  \\
-Kircher & profiled & 8 & E0 $-$ pilot panel & 11 & +0.0031 & +0.001 to +0.005 & equivalent  \\
-Kircher & no anchor & 8 & E0 $-$ pilot panel & 11 & +0.0023 & $-$0.001 to +0.005 & equivalent  \\
-Kircher & profiled & 8 & E1 $-$ E0 & 11 & +0.0012 & $-$0.000 to +0.003 & equivalent  \\
-Kircher & no anchor & 8 & E1 $-$ E0 & 11 & $-$0.0003 & $-$0.003 to +0.002 & equivalent  \\
-Kircher & profiled & 16 & E2 $-$ E0 & 11 & $-$0.0010 & $-$0.004 to +0.002 & equivalent  \\
-Kircher & no anchor & 16 & E2 $-$ E0 & 11 & $-$0.0001 & $-$0.004 to +0.003 & equivalent  \\
-Kircher & profiled & 16 & E2 $-$ pilot panel & 11 & +0.0029 & +0.000 to +0.006 & equivalent  \\
-Kircher & no anchor & 16 & E2 $-$ pilot panel & 11 & +0.0022 & +0.001 to +0.004 & equivalent  \\
-Kircher & profiled & 16 & E0 $-$ pilot panel & 11 & +0.0038 & +0.001 to +0.007 & equivalent  \\
-Kircher & no anchor & 16 & E0 $-$ pilot panel & 11 & +0.0023 & $-$0.001 to +0.006 & equivalent  \\
-Kircher & profiled & 16 & E1 $-$ E0 & 11 & +0.0000 & $-$0.003 to +0.004 & equivalent  \\
-Kircher & no anchor & 16 & E1 $-$ E0 & 11 & $-$0.0013 & $-$0.006 to +0.002 & equivalent  \\
-\bottomrule
-\end{longtable}}
-
-\renewcommand{\thetable}{S\arabic{table}}
-
-\section*{Gains by number of measurements and by default accuracy}
-
-\begin{table}[H]
-\caption{Label efficiency on Siraj (post hoc, descriptive; 125 loci, 200 repeats). Mean Spearman correlation of the posterior-average prediction after $k$ pilot or random measurements, the label-free default and the best single track chosen with all labels (oracle). Gap closed: share of the default-to-oracle gap recovered by the pilot panel.}\label{tab:s7}
-\centering\small
-\begin{tabular}{lrrrrrr}
-\toprule
-View & $k$ & Pilot & Random & Default & Oracle & Gap closed \\
-\midrule
-profiled & 2 & 0.451 & 0.469 & 0.474 & 0.535 & -37\% \\
-profiled & 4 & 0.469 & 0.466 & 0.474 & 0.535 & -8\% \\
-profiled & 8 & 0.483 & 0.467 & 0.474 & 0.535 & 15\% \\
-profiled & 12 & 0.489 & 0.470 & 0.474 & 0.535 & 25\% \\
-profiled & 16 & 0.493 & 0.474 & 0.474 & 0.535 & 31\% \\
-related-only & 2 & 0.395 & 0.406 & 0.412 & 0.520 & -16\% \\
-related-only & 4 & 0.415 & 0.403 & 0.412 & 0.520 & 3\% \\
-related-only & 8 & 0.433 & 0.406 & 0.412 & 0.520 & 19\% \\
-related-only & 12 & 0.444 & 0.413 & 0.412 & 0.520 & 30\% \\
-related-only & 16 & 0.452 & 0.420 & 0.412 & 0.520 & 37\% \\
-unprofiled & 2 & 0.347 & 0.180 & 0.391 & 0.518 & -35\% \\
-unprofiled & 4 & 0.402 & 0.260 & 0.391 & 0.518 & 8\% \\
-unprofiled & 8 & 0.438 & 0.342 & 0.391 & 0.518 & 37\% \\
-unprofiled & 12 & 0.453 & 0.382 & 0.391 & 0.518 & 49\% \\
-unprofiled & 16 & 0.461 & 0.404 & 0.391 & 0.518 & 55\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[H]
-\caption{Where the gain is (post hoc, descriptive): Siraj loci split into quartiles of the gap between the label-free default and the oracle track (which needs all labels), gain of the pilot panel over the default at $k=8$, and loci worse than the default by more than 0.05.}\label{tab:s8}
-\centering\small
-\begin{tabular}{lrrrrrr}
-\toprule
-View & Quartile & Loci & Gap & Gain & Share closed & Worse $>0.05$ \\
-\midrule
-profiled & 1 & 32 & 0.009 & +0.000 & 0\% & 0 \\
-profiled & 2 & 31 & 0.030 & $-$0.008 & -26\% & 3 \\
-profiled & 3 & 31 & 0.055 & +0.004 & 8\% & 0 \\
-profiled & 4 & 31 & 0.155 & +0.042 & 27\% & 0 \\
-related-only & 1 & 32 & 0.057 & +0.004 & 7\% & 1 \\
-related-only & 2 & 31 & 0.085 & +0.012 & 15\% & 0 \\
-related-only & 3 & 31 & 0.108 & +0.013 & 12\% & 0 \\
-related-only & 4 & 31 & 0.184 & +0.053 & 29\% & 1 \\
-unprofiled & 1 & 32 & 0.053 & +0.004 & 7\% & 2 \\
-unprofiled & 2 & 31 & 0.090 & +0.017 & 19\% & 1 \\
-unprofiled & 3 & 31 & 0.121 & +0.034 & 28\% & 1 \\
-unprofiled & 4 & 31 & 0.244 & +0.133 & 54\% & 2 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section*{Further pre-registered tests: cross-locus prior and neurons}
-
-\begin{table}[H]
-\caption{Cross-locus prior (pre-registered extension; 85 test loci, 20 repeats, $\lambda=0.75$ chosen on 40 development loci). The prior of a new locus mixes the frozen prior with the mean posterior of $m$ other loci in the same cell type after their own 8-variant pilot panels. X1 (unprofiled, $k=8$, cross-locus minus single locus at least 0.02): +0.0116, 65/85 loci positive, one-sided Wilcoxon $P=4\times10^{-8}$; not met. X2 (profiled, $k=8$, non-inferior to the matched mean): +0.0141, lower bound +0.0069, 3/85 loci worse by more than 0.05 (upper bound 0.089); met. }\label{tab:s9}
-\centering\small
-\begin{tabular}{lrrrrrr}
-\toprule
-View & $k$ & $m$ & Single locus & Cross-locus & Difference & Loci $>0$ \\
-\midrule
-unprofiled & 4 & 10 & 0.396 & 0.418 & +0.0217 & 66/85 \\
-unprofiled & 8 & 10 & 0.436 & 0.448 & +0.0116 & 65/85 \\
-unprofiled & 8 & 1 & -- & 0.442 & +0.0061 & -- \\
-unprofiled & 8 & 3 & -- & 0.446 & +0.0095 & -- \\
-unprofiled & 8 & 30 & -- & 0.449 & +0.0127 & -- \\
-related-only & 4 & 10 & 0.410 & 0.422 & +0.0122 & 62/85 \\
-related-only & 8 & 10 & 0.430 & 0.443 & +0.0121 & 70/85 \\
-related-only & 8 & 1 & -- & 0.436 & +0.0053 & -- \\
-related-only & 8 & 3 & -- & 0.439 & +0.0088 & -- \\
-related-only & 8 & 30 & -- & 0.445 & +0.0144 & -- \\
-profiled & 4 & 10 & 0.466 & 0.477 & +0.0106 & 59/85 \\
-profiled & 8 & 10 & 0.484 & 0.490 & +0.0056 & 62/85 \\
-profiled & 8 & 1 & -- & 0.486 & +0.0015 & -- \\
-profiled & 8 & 3 & -- & 0.488 & +0.0038 & -- \\
-profiled & 8 & 30 & -- & 0.491 & +0.0068 & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[H]
-\caption{Neuron MPRA (pre-registered third dataset; WTC11-NGN2 induced excitatory neurons, 159 regions, 200 repeats). Mean Spearman correlation of TrackPilot after $k$ pilot or random measurements and of the label-free default (matched, related or all-track mean). AlphaGenome: N1 $-$0.014 (not met), N2 +0.009 ($P=0.027$, held), N3 $-$0.019, lower bound $-$0.028, 47/159 regions worse by more than 0.05 (not met), N4 $-$0.015 (not met); Enformer: N1 $-$0.035 (not met), N2 +0.005 ($P=0.17$, not met), N3 $-$0.030, lower bound $-$0.038, 48/159 regions worse by more than 0.05 (not met), N4 $-$0.021 (not met). Decision (N1 and N3): not supported for either model. The best single track chosen with all labels reached 0.32 and 0.32 (AlphaGenome, Enformer), mostly selection among about 1,000 tracks on about 34 held-out variants per tile.}\label{tab:s10}
-\centering\small
-\begin{tabular}{lrrrrrrr}
-\toprule
-View & $k$ & AG pilot & AG random & AG default & Enf.\ pilot & Enf.\ random & Enf.\ default \\
-\midrule
-profiled & 2 & 0.052 & 0.069 & 0.073 & 0.042 & 0.066 & 0.070 \\
-profiled & 4 & 0.054 & 0.066 & 0.073 & 0.040 & 0.062 & 0.070 \\
-profiled & 8 & 0.053 & 0.059 & 0.073 & 0.040 & 0.054 & 0.070 \\
-profiled & 12 & 0.054 & 0.055 & 0.073 & 0.041 & 0.049 & 0.070 \\
-profiled & 16 & 0.053 & 0.053 & 0.073 & 0.041 & 0.046 & 0.070 \\
-related-only & 2 & 0.044 & 0.057 & 0.059 & 0.031 & 0.050 & 0.053 \\
-related-only & 4 & 0.044 & 0.053 & 0.059 & 0.031 & 0.047 & 0.053 \\
-related-only & 8 & 0.044 & 0.048 & 0.059 & 0.032 & 0.041 & 0.053 \\
-related-only & 12 & 0.045 & 0.045 & 0.059 & 0.033 & 0.038 & 0.053 \\
-related-only & 16 & 0.045 & 0.044 & 0.059 & 0.034 & 0.036 & 0.053 \\
-unprofiled & 2 & 0.024 & 0.010 & 0.044 & 0.010 & 0.006 & 0.054 \\
-unprofiled & 4 & 0.028 & 0.013 & 0.044 & 0.015 & 0.009 & 0.054 \\
-unprofiled & 8 & 0.030 & 0.021 & 0.044 & 0.019 & 0.014 & 0.054 \\
-unprofiled & 12 & 0.032 & 0.025 & 0.044 & 0.021 & 0.016 & 0.054 \\
-unprofiled & 16 & 0.033 & 0.027 & 0.044 & 0.023 & 0.018 & 0.054 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section*{Applicability check}
-
-\begin{table}[H]
-\caption{Applicability check (pre-registered extension; test units, $k=8$, 20 repeats, threshold $P>0.5$ chosen on development units; the check is described in the Methods of the main text). Mean Spearman correlation of TrackPilot without and with the check, of the default, and the share of runs in which the fallback was triggered. Evaluated with sequentially chosen panels. A1 (neurons: checked $-$ unchecked $>0$; checked non-inferior to the default, margin 0.02) and A2 (Siraj: gains over the defaults kept; checked non-inferior to unchecked, margin 0.01) both held; see the repository for the exact statistics. Secondary, neuron test regions with Enformer predictions: checked $-$ unchecked $+0.019$ ($P=2\times10^{-4}$), checked $-$ default $-0.015$ (lower bound $-0.020$).}\label{tab:s11}
-\centering\small
-\begin{tabular}{llrrrr}
-\toprule
-Data & View & Unchecked & Checked & Default & Fallback \\
-\midrule
-Kircher (11 regions) & profiled & 0.407 & 0.410 & 0.408 & 5\% \\
-Kircher (11 regions) & unprofiled & 0.370 & 0.371 & 0.302 & 8\% \\
-Neurons (109 regions) & profiled & 0.055 & 0.066 & 0.072 & 43\% \\
-Neurons (109 regions) & unprofiled & 0.026 & 0.035 & 0.037 & 46\% \\
-Siraj (85 loci) & profiled & 0.484 & 0.486 & 0.476 & 5\% \\
-Siraj (85 loci) & unprofiled & 0.436 & 0.438 & 0.382 & 8\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[H]
-\caption{Threshold of the applicability check (post hoc, descriptive; test units, $k=8$, 20 repeats). Mean difference in Spearman correlation between the checked prediction and the label-free default for each threshold (fall back to the default when the permutation $P$ exceeds it); ``none'': no check. The frozen threshold is 0.5; on the development units 0.2, 0.3 and 0.5 scored within 0.0005 of each other.}\label{tab:s12}
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrrrrr}
-\toprule
-$p^*$ & \shortstack[r]{Siraj\\profiled} & \shortstack[r]{Siraj\\unprofiled} & \shortstack[r]{Kircher\\profiled} & \shortstack[r]{Kircher\\unprofiled} & \shortstack[r]{Neurons\\profiled} & \shortstack[r]{Neurons\\unprofiled} & \shortstack[r]{Neurons\\profiled, Enf.} & \shortstack[r]{Neurons\\unprofiled, Enf.} \\
-\midrule
-0.05 & +0.003 & +0.035 & +0.003 & +0.031 & +0.000 & +0.003 & $-$0.000 & $-$0.002 \\
-0.1 & +0.006 & +0.044 & +0.005 & +0.052 & +0.000 & +0.003 & $-$0.000 & $-$0.004 \\
-0.2 & +0.009 & +0.052 & +0.005 & +0.071 & $-$0.000 & +0.002 & $-$0.001 & $-$0.007 \\
-0.3 & +0.010 & +0.055 & +0.004 & +0.073 & $-$0.001 & +0.003 & $-$0.003 & $-$0.012 \\
-0.5 & +0.011 & +0.056 & +0.002 & +0.070 & $-$0.006 & $-$0.002 & $-$0.009 & $-$0.021 \\
-none & +0.009 & +0.054 & $-$0.001 & +0.069 & $-$0.017 & $-$0.011 & $-$0.030 & $-$0.037 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section*{Cell types without tracks of their own}
-
-\begin{table}[H]
-\caption{Kircher test regions measured in human cell lines without tracks of their own (post hoc subgroup; the cell lines were flagged as unprofiled, and a related biosample chosen as their proxy, when the variant table was built, before any run). Frozen TrackPilot (TP), $k=8$, 200 repeats. With proxy: the proxy tracks are the matched tracks; proxy hidden: proxy tracks hidden. AlphaGenome, 5 regions, with proxy tracks: TrackPilot $-$ proxy mean = +0.002 (3/5 $>0$). AlphaGenome, 5 regions, proxy hidden: TrackPilot $-$ all-track mean = +0.124 (3/5 $>0$). AlphaGenome, 5 regions, proxy hidden: pilot $-$ random panel = +0.108 (5/5 $>0$). Enformer, 5 regions, with proxy tracks: TrackPilot $-$ proxy mean = +0.010 (4/5 $>0$). Enformer, 5 regions, proxy hidden: TrackPilot $-$ all-track mean = +0.160 (4/5 $>0$). Enformer, 5 regions, proxy hidden: pilot $-$ random panel = +0.101 (5/5 $>0$).}\label{tab:s13}
-\centering\small
-\begin{tabular}{lllrrrrr}
-\toprule
-Model & Region & Cell line & Proxy mean & TP, with proxy & All-track mean & TP, proxy hidden & Random panel \\
-\midrule
-AlphaGenome & GP1BA & HEL 92.1.7 & 0.498 & 0.498 & 0.374 & 0.481 & 0.329 \\
-AlphaGenome & HBB & HEL 92.1.7 & 0.645 & 0.645 & 0.480 & 0.450 & 0.378 \\
-AlphaGenome & HBG1 & HEL 92.1.7 & 0.519 & 0.529 & 0.182 & 0.545 & 0.399 \\
-AlphaGenome & IRF4 & SK-MEL-28 & 0.650 & 0.650 & 0.340 & 0.562 & 0.434 \\
-AlphaGenome & TERT (glioblastoma) & glioblastoma (alt.) & 0.641 & 0.642 & 0.666 & 0.623 & 0.584 \\
-Enformer & GP1BA & HEL 92.1.7 & 0.387 & 0.388 & 0.289 & 0.402 & 0.205 \\
-Enformer & HBB & HEL 92.1.7 & 0.492 & 0.496 & 0.383 & 0.474 & 0.364 \\
-Enformer & HBG1 & HEL 92.1.7 & 0.292 & 0.337 & $-$0.119 & 0.343 & 0.290 \\
-Enformer & IRF4 & SK-MEL-28 & 0.576 & 0.576 & 0.298 & 0.472 & 0.358 \\
-Enformer & TERT (glioblastoma) & glioblastoma (alt.) & 0.594 & 0.592 & 0.616 & 0.576 & 0.546 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[H]
-\caption{Pre-registered test: Kircher experiments measured in mouse cell lines, which no human track profiles (five regions; the two ZRS experiments averaged). A human proxy was named from metadata before any scoring (neuroblastoma lines for Neuro-2a, endocrine-pancreas precursors for MIN6, fibroblasts for NIH/3T3). Frozen TrackPilot (TP), $k=8$, 200 repeats. Hypotheses: M1, proxy hidden, TP $-$ all-track mean $\ge 0.03$ and $\ge 4/5$ regions $>0$; M2, proxy hidden, pilot $-$ random panel $\ge 4/5$ regions $>0$; M3, with proxy, TP $-$ proxy mean $\ge -0.02$ and no region below $-0.05$; supported if M1 and M3 hold. AlphaGenome: M1 fails, M2 holds, M3 fails; Enformer: M1 fails, M2 holds, M3 holds. Best track: best single track chosen with all labels (post hoc). Descriptive, as pre-registered (20 repeats), share of runs in which the applicability check fell back to the default: AlphaGenome 5\% with the proxy, 21\% without; Enformer 21\% with the proxy, 29\% without; the mean accuracy of the checked prediction was not below that of unchecked TrackPilot. These descriptive results do not alter the verdict on the unchecked method.}\label{tab:s14}
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lllrrrrrr}
-\toprule
-Model & Region & Cell line & Proxy mean & TP, with proxy & All-track mean & TP, proxy hidden & Random panel & Best track \\
-\midrule
-AlphaGenome & RET & Neuro-2a & 0.237 & 0.170 & 0.106 & 0.060 & 0.071 & 0.256 \\
-AlphaGenome & TCF7L2 & MIN6 & 0.136 & 0.143 & 0.139 & 0.168 & 0.085 & 0.255 \\
-AlphaGenome & UC88 & Neuro-2a & 0.327 & 0.332 & 0.334 & 0.318 & 0.189 & 0.356 \\
-AlphaGenome & ZFAND3 & MIN6 & 0.240 & 0.406 & 0.426 & 0.451 & 0.341 & 0.513 \\
-AlphaGenome & ZRS & NIH/3T3 & 0.223 & 0.235 & 0.228 & 0.216 & 0.097 & 0.305 \\
-Enformer & RET & Neuro-2a & 0.228 & 0.184 & 0.172 & 0.165 & 0.086 & 0.256 \\
-Enformer & TCF7L2 & MIN6 & 0.115 & 0.115 & 0.105 & 0.117 & 0.041 & 0.204 \\
-Enformer & UC88 & Neuro-2a & 0.213 & 0.213 & 0.185 & 0.202 & 0.095 & 0.283 \\
-Enformer & ZFAND3 & MIN6 & 0.186 & 0.321 & 0.302 & 0.423 & 0.273 & 0.483 \\
-Enformer & ZRS & NIH/3T3 & 0.219 & 0.214 & 0.203 & 0.169 & 0.068 & 0.281 \\
-\bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}

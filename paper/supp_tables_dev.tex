@@ -1,0 +1,48 @@
+\begin{longtable}{@{}llllllrrrrcr@{}}
+\caption{Every configuration compared on the development units (repeats 0--4), ordered by the objective. C1--C6: values of the candidates of Table~S2, blank where the base model's value is kept (C5 is shown whenever C3 is changed). Objective: gain over the base model at $k=8$, mean of the three scenarios (Siraj development loci). Constraints, each at least $-0.005$ to meet the rule: $k\le4$, the lowest of the six means at $k=2$ and 4 minus the default (Siraj); Profiled, $k=8$, minus the base model (Siraj); Neurons, unprofiled, $k=8$, minus the all-track mean (neuron development regions). Kircher: mean of the profiled and unprofiled scenarios at $k=8$ minus the base model on the five development experiments, recorded but not part of the rule (--: not run). First row: the frozen method; row with no candidate values: the base model. Source: \texttt{results/v3/dev\_selection.tsv}.}\label{tab:s3}\\
+\toprule
+C1 & C2 & C3 & C4 & C5 & C6 & Objective & $k\le4$ & Profiled & Neurons & Meets & Kircher \\
+\midrule
+\endfirsthead
+\toprule
+C1 & C2 & C3 & C4 & C5 & C6 & Objective & $k\le4$ & Profiled & Neurons & Meets & Kircher \\
+\midrule
+\endhead
+ & asinh & 1 &  & 0.5 & 0.05 & +0.014 & +0.009 & +0.013 & +0.008 & yes & $-$0.002 \\
+ & asinh & 1 &  & 0.5 & 0.025 & +0.014 & +0.008 & +0.014 & +0.007 & yes & $-$0.004 \\
+ & asinh & 1 &  & 0.5 & 0.1 & +0.014 & +0.008 & +0.013 & +0.010 & yes & $-$0.008 \\
+ & asinh & 0.75 &  & 0.35 &  & +0.011 & +0.003 & +0.006 & +0.014 & yes & $-$0.004 \\
+ & asinh & 1 & fam.+assay & 0.5 &  & +0.011 & +0.003 & +0.008 & +0.011 & yes & $-$0.002 \\
+ & asinh & 0.75 &  & 0.5 &  & +0.011 & +0.002 & +0.007 & +0.002 & yes & $-$0.002 \\
+ & asinh & 1 &  & 0.5 &  & +0.011 & +0.002 & +0.008 & +0.011 & yes & $-$0.003 \\
+ & asinh & 1 &  & 1 & 0.05 & +0.010 & +0.001 & +0.013 & $-$0.006 & no & +0.004 \\
+ & asinh & 1 &  & 0.35 &  & +0.010 & +0.003 & +0.006 & +0.012 & yes & $-$0.003 \\
+ & asinh & 1 & fam.+assay & 0.7 &  & +0.010 & +0.001 & +0.008 & $-$0.001 & yes & 0.000 \\
+ & asinh & 1.25 &  & 0.5 &  & +0.009 & 0.000 & +0.005 & +0.003 & yes & $-$0.008 \\
+0.2 & asinh & 1 &  & 0.5 &  & +0.009 & +0.002 & +0.008 & +0.008 & yes & $-$0.007 \\
+ & asinh & 1 &  & 0.7 &  & +0.009 & +0.001 & +0.008 & $-$0.002 & yes & 0.000 \\
+ & asinh & 1.25 &  & 0.35 &  & +0.008 & +0.001 & +0.006 & +0.007 & yes & $-$0.010 \\
+0.2 & asinh & 1 &  & 0.7 &  & +0.008 & +0.001 & +0.008 & $-$0.003 & yes & $-$0.003 \\
+ & asinh & 0.5 &  & 0.7 &  & +0.007 & $-$0.005 & +0.006 & $-$0.012 & no & $-$0.006 \\
+ & asinh & 1 &  & 1 &  & +0.006 & $-$0.005 & +0.006 & $-$0.012 & no & $-$0.007 \\
+0.2 & asinh & 1 &  & 1 &  & +0.005 & $-$0.005 & +0.006 & $-$0.007 & no & $-$0.002 \\
+ &  & 1 &  & 0.5 &  & +0.003 & $-$0.008 & 0.000 & +0.009 & no & $-$0.015 \\
+ &  & 1 &  & 0.7 &  & +0.003 & $-$0.009 & +0.001 & +0.004 & no & $-$0.011 \\
+ &  & 0.5 &  & 1 &  & +0.002 & $-$0.021 & 0.000 & $-$0.009 & no & -- \\
+ &  & 1 &  & 1 &  & +0.002 & $-$0.020 & +0.001 & $-$0.003 & no & $-$0.007 \\
+ & asinh &  &  &  &  & +0.002 & $-$0.027 & +0.001 & $-$0.017 & no & $-$0.005 \\
+ &  & 1.5 &  & 1 &  & +0.001 & $-$0.022 & $-$0.001 & $-$0.004 & no & $-$0.020 \\
+ &  &  & fam.+assay &  &  & 0.000 & $-$0.048 & +0.001 & $-$0.019 & no & $-$0.001 \\
+0.2 &  & 1 &  & 1 &  & 0.000 & $-$0.012 & +0.001 & $-$0.005 & no & $-$0.007 \\
+ &  &  &  &  &  & 0.000 & $-$0.047 & 0.000 & $-$0.017 & no & 0.000 \\
+ &  &  & fam. &  &  & $-$0.001 & $-$0.051 & 0.000 & $-$0.017 & no & -- \\
+ &  & 2 &  & 1 &  & $-$0.001 & $-$0.029 & $-$0.002 & 0.000 & no & $-$0.014 \\
+ &  & 1.5 &  & 0.5 &  & $-$0.001 & $-$0.024 & $-$0.002 & +0.008 & no & $-$0.011 \\
+ &  & 1 & fam.+assay & 1 &  & $-$0.001 & $-$0.017 & $-$0.001 & $-$0.006 & no & $-$0.003 \\
+0.5 &  & 1 &  & 1 &  & $-$0.002 & $-$0.011 & +0.001 & $-$0.001 & no & $-$0.009 \\
+0.5 &  &  &  &  &  & $-$0.003 & $-$0.036 & 0.000 & $-$0.013 & no & $-$0.008 \\
+ & ranks &  &  &  &  & $-$0.003 & $-$0.238 & $-$0.001 & $-$0.027 & no & -- \\
+0.8 &  &  &  &  &  & $-$0.004 & $-$0.036 & 0.000 & $-$0.014 & no & -- \\
+0.95 &  &  &  &  &  & $-$0.007 & $-$0.036 & 0.000 & $-$0.014 & no & -- \\
+\bottomrule
+\end{longtable}
