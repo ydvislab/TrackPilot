@@ -153,8 +153,15 @@ def select(a):
             row["kircher_k8_vs_v2"] = np.mean([kg[(s, 8)] for s in kg.index.get_level_values(0).unique()])
         rows.append(row)
     r = pd.DataFrame(rows).sort_values("objective", ascending=False)
+    opts = {}
+    for name in r.config:
+        p = os.path.join(base, "siraj_dev", f"{name}.opts.json")
+        opts[name] = json.load(open(p))["opts"] if os.path.exists(p) else {}
+    r.insert(1, "opts", r.config.map(lambda c: json.dumps(opts[c], sort_keys=True)))
+    os.makedirs("results/v3", exist_ok=True)
+    r.to_csv("results/v3/dev_selection.tsv", sep="\t", index=False, float_format="%.5f")
     pd.set_option("display.width", 250)
-    print(r.round(4).to_string(index=False))
+    print(r.drop(columns="opts").round(4).to_string(index=False))
 
 
 def test(a):

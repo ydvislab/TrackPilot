@@ -1,0 +1,37 @@
+config	opts	objective	small_k_vs_default	profiled_k8_vs_v2	neuron_k8_vs_default	ok	kircher_k8_vs_v2
+s5_sd05_r05	"{""residual_tau2"": 0.05, ""slope_center"": 1.0, ""slope_sd"": 0.5, ""transform"": ""asinh""}"	0.01428	0.00877	0.01254	0.00779	True	-0.00200
+s5_sd05_r025	"{""residual_tau2"": 0.025, ""slope_center"": 1.0, ""slope_sd"": 0.5, ""transform"": ""asinh""}"	0.01415	0.00768	0.01388	0.00664	True	-0.00405
+s5_sd05_r10	"{""residual_tau2"": 0.1, ""slope_center"": 1.0, ""slope_sd"": 0.5, ""transform"": ""asinh""}"	0.01406	0.00834	0.01255	0.01046	True	-0.00805
+s4_c075_sd035	"{""slope_center"": 0.75, ""slope_sd"": 0.35, ""transform"": ""asinh""}"	0.01145	0.00285	0.00580	0.01383	True	-0.00436
+s4_c10_sd05_fa	"{""mean_hypotheses"": ""family+assay"", ""slope_center"": 1.0, ""slope_sd"": 0.5, ""transform"": ""asinh""}"	0.01117	0.00317	0.00804	0.01061	True	-0.00198
+s4_c075_sd05	"{""slope_center"": 0.75, ""slope_sd"": 0.5, ""transform"": ""asinh""}"	0.01070	0.00238	0.00661	0.00197	True	-0.00179
+s3_c10_sd05_asinh	"{""slope_center"": 1.0, ""slope_sd"": 0.5, ""transform"": ""asinh""}"	0.01050	0.00219	0.00777	0.01075	True	-0.00315
+s5_sd10_r05	"{""residual_tau2"": 0.05, ""slope_center"": 1.0, ""transform"": ""asinh""}"	0.01040	0.00072	0.01288	-0.00586	False	0.00350
+s4_c10_sd035	"{""slope_center"": 1.0, ""slope_sd"": 0.35, ""transform"": ""asinh""}"	0.00974	0.00250	0.00561	0.01155	True	-0.00293
+s3_c10_sd07_asinh_fa	"{""mean_hypotheses"": ""family+assay"", ""slope_center"": 1.0, ""slope_sd"": 0.7, ""transform"": ""asinh""}"	0.00960	0.00123	0.00788	-0.00098	True	0.00045
+s4_c125_sd05	"{""slope_center"": 1.25, ""slope_sd"": 0.5, ""transform"": ""asinh""}"	0.00944	0.00042	0.00486	0.00314	True	-0.00803
+s4_c10_sd05_p20	"{""default_prior"": 0.2, ""slope_center"": 1.0, ""slope_sd"": 0.5, ""transform"": ""asinh""}"	0.00937	0.00219	0.00777	0.00788	True	-0.00712
+s3_c10_sd07_asinh	"{""slope_center"": 1.0, ""slope_sd"": 0.7, ""transform"": ""asinh""}"	0.00925	0.00094	0.00754	-0.00190	True	-0.00036
+s4_c125_sd035	"{""slope_center"": 1.25, ""slope_sd"": 0.35, ""transform"": ""asinh""}"	0.00831	0.00101	0.00594	0.00732	True	-0.00999
+s3_c10_sd07_asinh_p20	"{""default_prior"": 0.2, ""slope_center"": 1.0, ""slope_sd"": 0.7, ""transform"": ""asinh""}"	0.00797	0.00094	0.00754	-0.00327	True	-0.00257
+s3_c05_sd07_asinh	"{""slope_center"": 0.5, ""slope_sd"": 0.7, ""transform"": ""asinh""}"	0.00684	-0.00467	0.00567	-0.01216	False	-0.00621
+s2_c10_asinh	"{""slope_center"": 1.0, ""transform"": ""asinh""}"	0.00634	-0.00474	0.00586	-0.01173	False	-0.00724
+s3_c10_asinh_p20	"{""default_prior"": 0.2, ""slope_center"": 1.0, ""transform"": ""asinh""}"	0.00501	-0.00474	0.00586	-0.00655	False	-0.00182
+s2_c10_sd05	"{""slope_center"": 1.0, ""slope_sd"": 0.5}"	0.00310	-0.00752	0.00019	0.00896	False	-0.01508
+s2_c10_sd07	"{""slope_center"": 1.0, ""slope_sd"": 0.7}"	0.00295	-0.00887	0.00120	0.00434	False	-0.01110
+c3_c05	"{""slope_center"": 0.5}"	0.00191	-0.02103	0.00012	-0.00934	False	
+c3_c10	"{""slope_center"": 1.0}"	0.00186	-0.01958	0.00056	-0.00325	False	-0.00725
+c2_asinh	"{""transform"": ""asinh""}"	0.00171	-0.02674	0.00062	-0.01742	False	-0.00514
+s2_c15	"{""slope_center"": 1.5}"	0.00148	-0.02189	-0.00122	-0.00395	False	-0.01972
+c4_famassay	"{""mean_hypotheses"": ""family+assay""}"	0.00019	-0.04812	0.00139	-0.01853	False	-0.00053
+s2_c10_p20	"{""default_prior"": 0.2, ""slope_center"": 1.0}"	0.00018	-0.01153	0.00056	-0.00465	False	-0.00711
+v2	{}	0.00000	-0.04651	0.00000	-0.01720	False	0.00000
+c4_fam	"{""mean_hypotheses"": ""family""}"	-0.00069	-0.05100	-0.00027	-0.01748	False	
+s2_c20	"{""slope_center"": 2.0}"	-0.00082	-0.02898	-0.00189	0.00031	False	-0.01416
+s2_c15_sd05	"{""slope_center"": 1.5, ""slope_sd"": 0.5}"	-0.00095	-0.02407	-0.00184	0.00761	False	-0.01067
+s2_c10_fa	"{""mean_hypotheses"": ""family+assay"", ""slope_center"": 1.0}"	-0.00098	-0.01654	-0.00147	-0.00570	False	-0.00309
+s2_c10_p50	"{""default_prior"": 0.5, ""slope_center"": 1.0}"	-0.00179	-0.01106	0.00056	-0.00063	False	-0.00942
+c1_p50	"{""default_prior"": 0.5}"	-0.00295	-0.03643	0.00000	-0.01316	False	-0.00804
+c2_rank	"{""transform"": ""rank""}"	-0.00305	-0.23783	-0.00147	-0.02681	False	
+c1_p80	"{""default_prior"": 0.8}"	-0.00446	-0.03643	0.00000	-0.01431	False	
+c1_p95	"{""default_prior"": 0.95}"	-0.00731	-0.03643	0.00000	-0.01427	False	

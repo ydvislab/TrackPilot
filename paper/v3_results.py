@@ -9,6 +9,7 @@ Outputs (tracked; Siraj-derived rows under CC-BY-NC 4.0):
 """
 import glob
 import os
+import zlib
 
 import numpy as np
 import pandas as pd
@@ -19,7 +20,10 @@ OUT = "results/v3"
 B = 10000
 
 
-def boot_ci(x, rng):
+def boot_ci(x, key):
+    """95% bootstrap interval and one-sided 95% lower bound of the mean; the seed depends only on the row, so a row's
+    interval does not change when other datasets are added."""
+    rng = np.random.default_rng([0, zlib.crc32(key.encode())])
     x = np.asarray(x, float)
     m = rng.choice(x, (B, len(x))).mean(1)
     return np.quantile(m, 0.025), np.quantile(m, 0.975), np.quantile(m, 0.05)
@@ -33,7 +37,6 @@ def wil(x):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    rng = np.random.default_rng(0)
     units, rows = [], []
     for f in sorted(glob.glob(os.path.join(IN, "*.tsv.gz"))):
         d = pd.read_csv(f, sep="\t")
@@ -53,7 +56,7 @@ def main():
                 diff = (g.rho - g[ref]) if ref == "default" else (g.trackpilot - g.rho)
                 if method == "default" or (diff == 0).all():
                     continue
-                lo, hi, lb = boot_ci(diff, rng)
+                lo, hi, lb = boot_ci(diff, f"{ds}|{scen}|{method}|{k}|{ref}")
                 key = "vs_default" if ref == "default" else "tp_minus"
                 r.update({key: diff.mean(), f"{key}_lo": lo, f"{key}_hi": hi, f"{key}_lb": lb,
                           f"{key}_better": int((diff > 0).sum()), f"{key}_p": wil(diff)})
