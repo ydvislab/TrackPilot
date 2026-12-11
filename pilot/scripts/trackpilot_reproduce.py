@@ -14,6 +14,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tests"))
 from paper_data import ROOT, SIRAJ, load, rank_corr, scenarios  # noqa: E402
+from trackpilot.core import BASE  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("dataset", choices=["siraj", "kircher"])
@@ -36,7 +37,7 @@ for element, runs_path in jobs:
     runs = runs[runs.element == element]
     X, y, matched, related = load(element, vpath, pdir)
     n = len(y)
-    for scen, tp in scenarios(X, matched, related).items():
+    for scen, tp in scenarios(X, matched, related, **BASE).items():
         if scen not in set(runs.scenario):
             continue
         for rep in reps:

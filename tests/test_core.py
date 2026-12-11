@@ -120,3 +120,12 @@ def test_cli(tmp_path):
     more = tmp_path / "more.tsv"
     main(["suggest", PRED, "-k", "4", "--measured", str(lab), "-o", str(more)])
     assert not set(pd.read_csv(more, sep="\t").variant_id) & set(ids)
+
+
+def test_defaults_are_the_frozen_method():
+    """TrackPilot's defaults are the frozen method (V3); BASE switches its three components off."""
+    import inspect
+    from trackpilot.core import BASE, V3
+    params = inspect.signature(TrackPilot.__init__).parameters
+    assert {k: params[k].default for k in V3} == V3
+    assert set(BASE) == set(V3)

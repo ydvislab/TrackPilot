@@ -5,19 +5,23 @@ variant effect divided by its standard deviation over all variants of the region
 alt-vs-ref direction). With Gaussian priors on the intercept a and slope b, both integrate out and the measured panel
 y_S under track t is distributed as
 
-    y_S ~ N(s * m_t z_tS, s^2 [(1 - beta) I + alpha 11' + v_t z_tS z_tS'])        s^2 = mean of y_S^2
+    y_S ~ N(s * m_t z_tS, s^2 [(1 - beta) I + alpha 11' + tau2 K_SS + v_t z_tS z_tS'])        s^2 = mean of y_S^2
 
-with slope prior N(m_t s, v_t s^2): N(0, beta s^2) for single tracks and N(sqrt(beta) s, (0.5 sqrt(beta) s)^2) for
-the metadata anchor (the mean of the tracks whose metadata name the cell type). The posterior over hypotheses is that
-marginal likelihood times the prior; predictions are the posterior average of every hypothesis' calibrated line.
+with slope prior N(m_t s, v_t s^2) = N(sqrt(beta) s, (0.5 sqrt(beta) s)^2) for every hypothesis (each track is assumed
+to predict the direction of the effects), labels and predictions taken through asinh(v / median|v|), and a residual
+shared by all hypotheses, g ~ N(0, tau2 s^2 K), K from the top 20 principal components of the track predictions after
+removing the common direction (tau2 = 0.05). The metadata anchor is the mean of the tracks whose metadata name the
+cell type. The posterior over hypotheses is that marginal likelihood times the prior; predictions are the posterior
+average of every hypothesis' predictive mean.
 
 The pilot panel is chosen by Box-Hill model discrimination: each next variant maximises the posterior-weighted
 variance of the hypotheses' predictive means. The one-round panel replaces each chosen variant's label by the current
 posterior-average prediction, so the whole panel is fixed before any measurement.
 
-This is the frozen method of the paper (alpha = 0.1, beta = 0.5, anchor prior 0.95, family prior at r = 0.9),
-ported from pilot/scripts/proxy_select.py without changing any computation; tests/test_reproduce.py checks it
-against the pre-registered runs.
+The defaults are the frozen method of the paper (alpha = 0.1, beta = 0.5, anchor prior 0.95, family prior at
+r = 0.9, and the three components above, chosen on development data: docs/internal/method_v3_zh.md). BASE gives the
+base model without the three components, the earlier pre-registered version ported from pilot/scripts/proxy_select.py
+without changing any computation; tests/test_reproduce.py checks it against the pre-registered runs.
 """
 from __future__ import annotations
 
@@ -31,8 +35,10 @@ from scipy.stats import norm, rankdata
 
 ANCHOR = "anchor"
 DEFAULT = "default"       # v3: the all-track mean as an anchor hypothesis when no track matches the cell type
-# v3 as frozen after development (docs/internal/method_v3_zh.md, docs/internal/v3_dev_selection.txt)
+# the frozen method (the defaults of TrackPilot), as chosen on development data (docs/internal/method_v3_zh.md,
+# docs/internal/v3_dev_selection.txt), and the base model without its three components (the pre-registered version)
 V3 = dict(slope_center=1.0, slope_sd=0.5, transform="asinh", residual_tau2=0.05)
+BASE = dict(slope_center=0.0, slope_sd=1.0, transform=None, residual_tau2=0.0)
 SIGNAL_P = 0.5   # applicability check threshold, chosen on development units (docs/internal/applicability_check_zh.md)
 
 
@@ -116,17 +122,18 @@ class TrackPilot:
 
     def __init__(self, predictions: pd.DataFrame, anchor=None, exclude=None, *, anchor_prior=0.95, family_r=0.9,
                  family_prior=True, alpha=0.1, beta=0.5, anchor_slope_sd=0.5, families_after_exclude=False,
-                 default_prior=0.0, transform=None, slope_center=0.0, slope_sd=1.0, mean_hypotheses=None,
-                 assay_share=0.1, residual_tau2=0.0, residual_pcs=20):
-        """Method v3 options (docs/internal/method_v3_zh.md); their defaults give the frozen v2.
+                 default_prior=0.0, transform="asinh", slope_center=1.0, slope_sd=0.5, mean_hypotheses=None,
+                 assay_share=0.1, residual_tau2=0.05, residual_pcs=20):
+        """Model options; the defaults are the frozen method (V3), and **BASE gives the base model. The options
+        default_prior, mean_hypotheses and transform="rank" are development candidates that were not selected.
 
         default_prior    without matched tracks, the all-track mean becomes an anchor hypothesis with this prior mass
         transform        None, "rank" (normal scores) or "asinh": applied to labels and predictions before the fit
-        slope_center     single-track slope prior mean, in units of sqrt(beta) (v2: 0)
-        slope_sd         single-track slope prior SD, in units of sqrt(beta) (v2: 1)
+        slope_center     single-track slope prior mean, in units of sqrt(beta) (base model: 0)
+        slope_sd         single-track slope prior SD, in units of sqrt(beta) (base model: 1)
         residual_tau2    every hypothesis gets a shared structured residual g ~ N(0, residual_tau2 s^2 K), K from the
                          top residual_pcs principal components of the track predictions after removing the common
-                         direction (the anchor, else the all-track mean); 0 = none (v2)
+                         direction (the anchor, else the all-track mean); 0 = none (base model)
         mean_hypotheses  None, "family" (the mean of each family of two or more tracks holds half the family's mass)
                          or "family+assay" (also the mean of each assay type, holding assay_share of the mass)
         """
