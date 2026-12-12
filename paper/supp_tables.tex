@@ -1,7 +1,7 @@
 \section*{Siraj test: label definition, direction of effects and held-out checkpoints}
 
 \begin{table}[H]
-\caption{Siraj test (125 loci): effects relative to the measured reference oligo (primary) and centred on all oligos of the element as published (original analysis). P1--P4 are the pre-registered hypotheses; all held under both definitions. Secondary rows give the mean difference over loci and its 95\% bootstrap interval. S3b was added with the reference-relative labels.}\label{tab:s1}
+\caption{Siraj test (125 loci): effects relative to the measured reference oligo (primary) and centred on all oligos of the element as published (original analysis). P1--P4 are the pre-registered hypotheses; all held under both definitions. Secondary rows give the mean difference over loci and its 95\% bootstrap interval.}\label{tab:s1}
 \centering\small
 \begin{tabular}{llll}
 \toprule
@@ -17,7 +17,7 @@ S1 profiled k=8 & pilot panel $-$ random panel & +0.016 [+0.012 to +0.021] & +0.
 S1 unprofiled k=8 & pilot panel $-$ random panel & +0.096 [+0.087 to +0.104] & +0.093 [+0.085 to +0.101] \\
 S2 profiled k=8 & TrackPilot $-$ meta\_ridge on the same pilot panel & +0.007 [+0.003 to +0.011] & +0.008 [+0.004 to +0.012] \\
 S3 profiled k=8 & matched\_cal (random panel) $-$ matched mean & $-$0.082 [$-$0.090 to $-$0.075] & $-$0.079 [$-$0.086 to $-$0.072] \\
-S3b profiled k=8 & matched\_cal (pilot panel) $-$ matched mean & $-$0.010 [$-$0.015 to $-$0.006] & -- \\
+S3b profiled k=8 & matched\_cal (pilot panel) $-$ matched mean & $-$0.010 [$-$0.015 to $-$0.006] & $-$0.010 [$-$0.015 to $-$0.006] \\
 S5 profiled k=8 & family prior $-$ uniform prior & $-$0.002 [$-$0.004 to $-$0.000] & $-$0.002 [$-$0.003 to +0.000] \\
 S7 HEPG2 profiled k=8 & TrackPilot $-$ matched mean & +0.016 [+0.007 to +0.026] & +0.017 [+0.007 to +0.026] \\
 S7 HEPG2 unprofiled k=8 & TrackPilot $-$ all-track mean & +0.050 [+0.029 to +0.074] & +0.052 [+0.031 to +0.076] \\
@@ -30,7 +30,7 @@ S7 K562 unprofiled k=8 & TrackPilot $-$ all-track mean & +0.043 [+0.029 to +0.05
 \begin{table}[H]
 \caption{Directional accuracy (post hoc): fraction of significant held-out variants ($P<10^{-5}$, $|\text{effect}|\ge0.1$) whose predicted sign is correct. Labelled methods use the posterior-average prediction; \emph{no offset} drops the fitted offsets (diagnostic). Interval: 95\% bootstrap over units; last column, units better/worse.}\label{tab:s2}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llllrrrrll}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.1cm}rrrrll}
 \toprule
 Set & Contrast & First & Second & $n$ & Acc.\,1 & Acc.\,2 & Diff. & 95\% CI & +/$-$ \\
 \midrule
@@ -75,7 +75,7 @@ P2 $k=16$ & 1/125 harmed & 1/125 harmed & -- & holds \\
 \section*{Choosing the pilot panel and the baselines}
 
 {\small\begin{longtable}{llrlrrll}
-\caption{Acquisition comparators (post hoc; frozen TrackPilot posterior, 50 repeats). Siraj loci in the three scenarios; Kircher test regions with matched tracks, profiled or with no anchor (unprofiled, or all tracks where a region has no matched tracks). Prior-weighted disagreement: the variants on which the prior-weighted tracks unweighted disagreement most, chosen without updating; unweighted disagreement: the largest variance across all tracks. Reading: 95\% interval within $\pm0.02$ = equivalent; above or below 0 = first or second better.}\label{tab:s4}\\
+\caption{Acquisition comparators (post hoc; frozen TrackPilot posterior, 50 repeats). Siraj loci in the three scenarios; Kircher test regions with matched tracks, profiled or with no anchor (unprofiled, or all tracks where a region has no matched tracks). Prior-weighted disagreement: the variants on which the prior-weighted tracks disagree most, chosen without updating; unweighted disagreement: the largest variance across all tracks. Reading: 95\% interval within $\pm0.02$ = equivalent; above or below 0 = first or second better.}\label{tab:s4}\\
 \toprule
 Data & View & $k$ & Contrast & $n$ & Mean & 95\% CI & Reading \\
 \midrule
