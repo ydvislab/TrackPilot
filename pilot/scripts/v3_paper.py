@@ -66,6 +66,10 @@ DATASETS = {
     "kircher_enf": ("data/variants_grch38.tsv", "predictions/enformer_kircher", "ENFORMER", "kircher", False),
     "neuron_enf": ("data/kosicki/proxy_variants_enformer.tsv", "predictions/kosicki_enformer", "ENFORMER", "neuron", False),
     "mouse_enf": ("data/kircher_mouse/proxy_variants_enformer.tsv", "predictions/enformer_kircher_mouse", "ENFORMER", "mouse", False),
+    # AlphaGenome 2 (docs/internal/ag2_generalisation_zh.md): observed tracks of the condition panel (primary) and
+    # all its tracks, imputed ones included (secondary)
+    "siraj_ag2": ("data/ag2/siraj_ref_proxy_variants.tsv", "predictions/siraj_ag2", "AG2", "siraj", False),
+    "siraj_ag2_all": ("data/ag2/siraj_ref_proxy_variants.tsv", "predictions/siraj_ag2", "AG2_ALL", "siraj", False),
 }
 MOUSE = ["RET", "UC88", "TCF7L2", "ZFAND3", "ZRSh-13", "ZRSh-13h2"]
 
