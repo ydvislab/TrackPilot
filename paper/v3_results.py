@@ -1,6 +1,8 @@
-"""Derived result tables of the paper (run from the repository root after pilot/scripts/v3_paper.py).
+"""Derived result tables of the paper (run from the repository root after pilot/scripts/v3_paper.py and
+pilot/scripts/run_v3_extra.sh).
 
-Inputs (local only, they hold measured effects): pilot/results/v3_paper/<dataset>.tsv.gz
+Inputs (local only, they hold measured effects): pilot/results/v3_paper/<dataset>.tsv.gz and, where present, the
+further methods of the same runs in pilot/results/v3_extra/<dataset>.tsv.gz (same units, pools and held-out variants)
 Outputs (tracked; Siraj-derived rows under CC-BY-NC 4.0):
   results/v3/by_unit.tsv   mean Spearman correlation per unit (locus or region), scenario, method and k, averaged over
                            repeats and over the cell types or experiments of the unit, with the unit's label-free default
@@ -16,6 +18,7 @@ import pandas as pd
 from scipy.stats import wilcoxon
 
 IN = "pilot/results/v3_paper"
+EXTRA = "pilot/results/v3_extra"
 OUT = "results/v3"
 B = 10000
 
@@ -41,6 +44,9 @@ def main():
     for f in sorted(glob.glob(os.path.join(IN, "*.tsv.gz"))):
         d = pd.read_csv(f, sep="\t")
         ds = d.dataset.iloc[0]
+        x = os.path.join(EXTRA, os.path.basename(f))
+        if os.path.exists(x):
+            d = pd.concat([d, pd.read_csv(x, sep="\t")], ignore_index=True)
         u = d.groupby(["unit", "scenario", "method", "k"]).rho.mean().reset_index()
         dflt = u[u.method == "default"].set_index(["unit", "scenario"]).rho.rename("default")
         tp = u[u.method == "pilot"].set_index(["unit", "scenario", "k"]).rho.rename("trackpilot")

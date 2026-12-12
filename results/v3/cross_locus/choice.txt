@@ -1,0 +1,5 @@
+lam 0.25: unprofiled k=8 mean rho 0.4606 (single-locus 0.4573)
+lam 0.5: unprofiled k=8 mean rho 0.4624 (single-locus 0.4573)
+lam 0.75: unprofiled k=8 mean rho 0.4636 (single-locus 0.4573)
+lam 0.9: unprofiled k=8 mean rho 0.4635 (single-locus 0.4573)
+chosen lam = 0.5
