@@ -6,8 +6,8 @@ Outputs: paper/figures/fig_curves.pdf (Fig. 3), paper/figures/fig_s1_siraj_by_lo
 
 Fig. 3: accuracy minus the label-free default against the number of measured variants k, on the held-out units; one
 panel per scenario of the Siraj test loci and one for the neuron test regions. Fig. S1: the per-locus differences at
-k = 8, loci ranked. Laid out like Figs 1 and 2: a title row and a one-row legend above the plots, nothing written
-inside them, all text at 8 pt.
+k = 8, loci ranked. A title row above each plot and nothing written inside them, all text at 8 pt; in Fig. 3 the
+legend, shared by the four panels, is one row below them, in Fig. S1 above.
 """
 import os
 import sys
@@ -51,15 +51,17 @@ def curves(S):
     lines = [("random", "random panel", st.RANDOM, 1.0, "-"), ("base", "base model", st.DEFAULT, 1.0, DASH),
              ("pilot", "TrackPilot", st.TP, 1.6, "-")]
     W, H = st.TEXT_W, 2.0
-    YB, TOP = 0.40, 0.50                       # plot bottom; title and legend rows above the plots
+    YB, TOP = 0.58, 0.30                       # plot bottom (axis labels and the legend row below); title row above
     HP = H - YB - TOP
     LEFT, GAP, RIGHT = 0.52, 0.22, 0.10
     PW = (W - LEFT - RIGHT - 3 * GAP) / 4
-    ks = sorted(S[(S.method == "pilot")].k.unique())
-    sel = S[S.method.isin([m for m, *_ in lines]) & (S.k > 0)]
-    vals = [sel[(sel.dataset == d) & (sel.scenario == s)] for d, s, _ in panels]
-    lo = np.floor(min(min(v.vs_default.min(), v.vs_default_lo.min()) for v in vals) / 0.05) * 0.05
-    hi = np.ceil(max(max(v.vs_default.max(), v.vs_default_hi.max()) for v in vals) / 0.05) * 0.05
+    # the y range covers what is drawn: every line, and the interval of TrackPilot only
+    drawn = []
+    for d, s, _ in panels:
+        g = S[(S.dataset == d) & (S.scenario == s) & (S.k > 0)]
+        drawn += list(g[g.method.isin([m for m, *_ in lines])].vs_default)
+        drawn += list(g[g.method == "pilot"][["vs_default_lo", "vs_default_hi"]].to_numpy().ravel())
+    lo, hi = min(drawn) - 0.012, max(drawn) + 0.008
     fig = plt.figure(figsize=(W, H))
     for i, (ds, scen, title) in enumerate(panels):
         x0 = LEFT + i * (PW + GAP)
@@ -79,12 +81,12 @@ def curves(S):
         ax.set_xticklabels(["1", "2", "4", "8", "16"])
         ax.minorticks_off()
         ax.set_ylim(lo, hi)
-        yt = np.round(np.arange(lo, hi + 1e-9, 0.05), 2)
+        yt = np.round(np.arange(np.ceil(lo / 0.05), np.floor(hi / 0.05) + 1) * 0.05, 2)
         ax.set_yticks(yt)
         ax.tick_params(labelsize=FS)
         if i == 0:
-            ax.set_yticklabels([tick(t) for t in yt])
-            ax.set_ylabel("Spearman $\\rho$ " + MINUS + " default", fontsize=FS)
+            ax.set_yticklabels(["0" if abs(t) < 1e-9 else (MINUS if t < 0 else "") + f"{abs(t):.2f}" for t in yt])
+            ax.set_ylabel("Difference in Spearman $\\rho$", fontsize=FS)
         else:
             ax.tick_params(axis="y", labelleft=False)
         ax.set_xlabel("Measured variants $k$", fontsize=FS)
@@ -93,7 +95,9 @@ def curves(S):
                Patch(fc=st.TP, alpha=0.18, lw=0), Line2D([], [], color=st.DEFAULT, lw=1.0, ls=DASH),
                Line2D([], [], color=st.RANDOM, lw=1.0), Line2D([], [], color=st.INK, lw=0.8)]
     labels = ["TrackPilot", "95% interval", "base model", "random panel, same inference", "label-free default"]
-    legend_row(fig, 0.06, YB + HP + 0.17, W, H, handles, labels)
+    fig.legend(handles, labels, loc="center", bbox_to_anchor=((LEFT + (W - RIGHT)) / 2 / W, 0.10 / H),
+               ncol=len(handles), frameon=False, fontsize=FS, handlelength=1.6, handleheight=0.7, handletextpad=0.4,
+               columnspacing=1.6, borderaxespad=0, borderpad=0)   # one row below the panels
     st.save(fig, "paper/figures/fig_curves.pdf")
 
 
@@ -125,7 +129,7 @@ def by_locus(U):
         if scen == "all":
             ax.axhline(-0.05, color=st.INK2, lw=0.8, ls=(0, (1, 1.5)), zorder=4)
             xb = int(np.searchsorted(v, 0)) // 2 + 2          # left part of the plot, where the bars are short
-            st.badge(ax, max(xb, 4), -0.05, 1)
+            st.badge(ax, max(xb, 4), -0.05, 1, open=True)
         ax.set_xlim(0, n + 1)
         ax.set_ylim(lo, hi)
         ax.set_xticks([1, 20, 40, 60])

@@ -1,7 +1,8 @@
 """Tables of the manuscript and the supplement from the tracked result tables (run from the repository root):
     python paper/make_supplement.py
 Inputs: results/v3/summary.tsv, results/v3/by_unit.tsv (paper/v3_results.py), results/v3/dev_selection.tsv
-(pilot/scripts/v3_eval.py select). Writes paper/table1.tex and paper/table2.tex (main text), paper/supp_tables_dev.tex
+(pilot/scripts/v3_eval.py select), the further analyses in results/v3 (paper/v3_extra_results.py) and
+results/v3/cross_locus (pilot/scripts/cross_locus_v3.py). Writes paper/table1.tex and paper/table2.tex (main text), paper/supp_tables_dev.tex
 (Table S3) and paper/supp_tables.tex (Section S2). No number is typed by hand.
 """
 import json
@@ -25,9 +26,18 @@ METHOD = {"random": "random panel", "topeffect": "largest predicted effects", "o
           "no_asinh": "without the transform", "no_resid": "without the shared residual",
           "ridge_random": "ridge, random panel", "lasso_random": "LASSO, random panel",
           "ridge_pilot": "ridge, TrackPilot panel", "lasso_pilot": "LASSO, TrackPilot panel",
-          "refit_random": "default re-fitted, random panel", "refit_pilot": "default re-fitted, TrackPilot panel"}
+          "refit_random": "default re-fitted, random panel", "refit_pilot": "default re-fitted, TrackPilot panel",
+          "eig": "expected information gain", "eig300": "expected information gain, 300 hypotheses",
+          "static": "largest prior disagreement, one round", "disagree": "largest unweighted disagreement, one round",
+          "metaridge_random": "ridge on residuals of the default, random panel",
+          "metaridge_pilot": "ridge on residuals of the default, TrackPilot panel",
+          "uniform": "uniform prior over tracks", "fam_after": "families from the retained tracks"}
+KAP = int(open(f"{R}/coda_choice.txt").read().split("chosen kap = ")[1])
+METHOD.update({f"coda_map@{KAP}": "CODA style, single track", f"coda_avg@{KAP}": "CODA style, posterior average",
+               "coda_map@0": "MODEL SELECTOR style, single track", "coda_avg@0": "MODEL SELECTOR style, posterior average"})
 SHORT = {"ridge_pilot": "ridge over all tracks", "lasso_pilot": "LASSO over all tracks",
-         "refit_pilot": "default re-fitted"}
+         "refit_pilot": "default re-fitted", "metaridge_pilot": "ridge on residuals of the default",
+         "eig": "expected information gain"}
 
 
 def f(x, d=3, sign=True):
@@ -80,9 +90,10 @@ def table1():
 
 def table2():
     """Siraj test loci: TrackPilot minus other panels, regression and ablations."""
-    groups = [("Other panels, same inference", ["random", "topeffect", "oneround"]),
-              ("Few-label regression, same panel", ["ridge_pilot", "lasso_pilot", "refit_pilot"]),
-              ("Ablations, own panel", ["base", "no_slope", "no_asinh", "no_resid"])]
+    groups = [("Other panels, same inference", ["random", "topeffect", "eig", "oneround"]),
+              ("Active model selection, own panel", [f"coda_map@{KAP}", f"coda_avg@{KAP}"]),
+              ("Few-label regression, same panel", ["ridge_pilot", "lasso_pilot", "metaridge_pilot", "refit_pilot"]),
+              ("Ablations, own panel", ["base", "no_slope", "no_asinh", "no_resid", "uniform"])]
     cols = [("all", 8), ("hide_exact", 8), ("hide_matched", 8), ("hide_matched", 2)]
     lines = [r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l" + "r" * len(cols) + "@{}}", r"\toprule",
              r"\tp{} minus & " + " & ".join(f"{SCEN[s]}, $k={k}$" for s, k in cols) + r" \\", r"\midrule"]
@@ -177,14 +188,23 @@ def table_s5():
 
 def table_s6():
     """Comparisons at k = 8 on every AlphaGenome held-out dataset."""
-    methods = ["random", "topeffect", "oneround", "ridge_random", "lasso_random", "ridge_pilot", "lasso_pilot",
-               "refit_random", "refit_pilot", "base", "no_slope", "no_asinh", "no_resid"]
+    methods = ["random", "topeffect", "oneround", "eig", "eig300", "static", "disagree",
+               f"coda_map@{KAP}", f"coda_avg@{KAP}", "coda_map@0", "coda_avg@0",
+               "ridge_random", "lasso_random", "ridge_pilot", "lasso_pilot", "metaridge_random", "metaridge_pilot",
+               "refit_random", "refit_pilot", "base", "no_slope", "no_asinh", "no_resid", "uniform", "fam_after"]
     out = [r"\begin{longtable}{@{}lllr@{}}",
            r"\caption{\tp{} minus each comparison at $k=8$ on the AlphaGenome held-out datasets: mean difference in"
            r" Spearman correlation, 95\% bootstrap interval over units, units where \tp{} is better and one-sided"
            r" Wilcoxon $P$. Ridge and LASSO over all tracks with leave-one-out penalties; an all-zero LASSO fit ranks"
            r" nothing ($\rho=0$). The re-fitted default changes the ranking only through the sign of the fitted"
-           r" slope.}\label{tab:s6}\\",
+           r" slope. Expected information gain: about which hypothesis holds, over the 100 (or 300) hypotheses of"
+           r" largest weight. CODA and MODEL SELECTOR style: the frozen likelihood without metadata or families, prior"
+           r" weight proportional to $\exp(\kappa r_t)$ with $r_t$ the correlation of track $t$ with the all-track mean"
+           r" ($\kappa = " + str(KAP) + r"$, chosen on the development units; MODEL SELECTOR style: $\kappa=0$), panel"
+           r" by expected information gain. Ridge on residuals of the default: the default calibrated on the panel"
+           r" with the anchor's slope prior, plus ridge over all tracks on its residuals. Uniform prior: no metadata"
+           r" anchor and no families. Families from the retained tracks: clustering after the tracks are hidden"
+           r" instead of before.}\label{tab:s6}\\",
            r"\toprule", r"Scenario & \tp{} minus & Difference (95\% interval) & Better, $P$ \\", r"\midrule",
            r"\endfirsthead", r"\toprule", r"Scenario & \tp{} minus & Difference (95\% interval) & Better, $P$ \\",
            r"\midrule", r"\endhead"]
@@ -231,12 +251,163 @@ def table_s7():
     return "\n".join(out)
 
 
+def small_table(label, caption, spec, head, body):
+    return "\n".join([r"\begin{table}[H]", r"\centering", r"\caption{" + caption + r"}\label{" + label + "}",
+                      r"{\small", r"\begin{tabular}{" + spec + "}", r"\toprule", head + r" \\", r"\midrule"]
+                     + body + [r"\bottomrule", r"\end{tabular}}", r"\end{table}"])
+
+
+def ci(m, lo, hi):
+    return f"{f(m)} ({f(lo)} to {f(hi)})"
+
+
+DS_NAME = {"siraj": "Siraj", "kircher": "Kircher", "neuron": "Neurons", "mouse": "Mouse cells",
+           "siraj_fold": "Siraj, held-out folds", "kircher_fold": "Kircher, held-out folds",
+           "siraj_enf": "Siraj, Enformer", "kircher_enf": "Kircher, Enformer", "neuron_enf": "Neurons, Enformer",
+           "mouse_enf": "Mouse cells, Enformer"}
+
+
+def table_direction():
+    d = pd.read_csv(f"{R}/direction.tsv", sep="\t")
+    body = []
+    for _, r in d.iterrows():
+        body.append(f"{DS_NAME[r.dataset]} & {SCEN[r.scenario]} & {int(r.units)} & {f(r.default, sign=False)} & "
+                    f"{f(r.pilot_8, sign=False)} & {ci(r.pilot_8_minus_default, r.pilot_8_lo, r.pilot_8_hi)} & "
+                    f"{f(r.pilot_no_offset_8, sign=False)} & "
+                    f"{ci(r.pilot_no_offset_8_minus_default, r.pilot_no_offset_8_lo, r.pilot_no_offset_8_hi)} \\\\")
+    return small_table("tab:s8", r"Direction of effects: share of the significant held-out variants whose sign is"
+                       r" predicted correctly, $k=8$ (20 repeats; mean over units, repeats without a significant held-out"
+                       r" variant skipped). Default: the sign of the label-free default; \tp{}: its posterior-average"
+                       r" prediction; without offsets: the same average without the fitted intercepts, which"
+                       r" \texttt{trackpilot predict} also reports. Differences from the default with 95\% bootstrap"
+                       r" intervals over units. The neuron data have no significance calls.",
+                       "@{}llrrrrrr@{}",
+                       r"Data & Scenario & Units & Default & \tp{} & $-$ default & Without offsets & $-$ default", body)
+
+
+def table_applicability():
+    d = pd.read_csv(f"{R}/applicability.tsv", sep="\t")
+    body = []
+    for ds in DS_NAME:
+        g = d[d.dataset == ds]
+        first = True
+        for scen in ["all", "hide_exact", "hide_matched"]:
+            r = {thr: g[(g.scenario == scen) & (g.threshold == thr)] for thr in (0.5, 0.2)}
+            if r[0.5].empty:
+                continue
+            a, b = r[0.5].iloc[0], r[0.2].iloc[0]
+            body.append(f"{DS_NAME[ds] if first else ''} & {SCEN[scen]} & {f(a.unchecked_minus_default)} & "
+                        f"{100 * a.fallback:.0f}\\% & {ci(a.checked_minus_unchecked, a.cu_lo, a.cu_hi)} & "
+                        f"{ci(a.checked_minus_default, a.cd_lo, a.cd_hi)} & {100 * b.fallback:.0f}\\% & "
+                        f"{f(b.checked_minus_default)} \\\\")
+            first = False
+    return small_table("tab:s9", r"Applicability check after $k=8$ measurements (20 repeats; mean over units). The"
+                       r" check compares the log evidence of the measured labels with that of 200 random permutations;"
+                       r" if the permutation $P$ exceeds the threshold, the label-free default is returned instead of"
+                       r" the posterior average. Threshold 0.5: the package default, chosen for the base model on"
+                       r" development units; 0.2: the stricter option. Unchecked: \tp{} without the check. Differences"
+                       r" with 95\% bootstrap intervals over units.",
+                       "@{}llrrrrrr@{}",
+                       r" & & Unchecked & \multicolumn{3}{c}{Threshold 0.5} & \multicolumn{2}{c}{Threshold 0.2} \\"
+                       "\n" r"\cmidrule(lr){4-6}\cmidrule(l){7-8}" "\n"
+                       r"Data & Scenario & $-$ default & Fallback & Checked $-$ unchecked & Checked $-$ default &"
+                       r" Fallback & Checked $-$ default", body)
+
+
+def table_quartiles():
+    d = pd.read_csv(f"{R}/quartiles.tsv", sep="\t")
+    body = []
+    for scen in ["all", "hide_exact", "hide_matched"]:
+        for _, r in d[d.scenario == scen].iterrows():
+            body.append(f"{SCEN[scen] if r.quartile == 1 else ''} & {int(r.quartile)} & {int(r.units)} & "
+                        f"{f(r.gap, sign=False)} & {f(r.default, sign=False)} & {f(r.trackpilot, sign=False)} & "
+                        f"{ci(r.gain, r.gain_lo, r.gain_hi)} & {int(r.better)} \\\\")
+    return small_table("tab:s10", r"Where the gain is: the 63 Siraj test loci in quartiles of the gap between the"
+                       r" label-free default and the best single track chosen with all held-out labels (1: smallest"
+                       r" gap), $k=8$, 20 repeats. Gain: \tp{} minus the default, with its 95\% bootstrap interval over"
+                       r" loci; better: loci in which \tp{} is better.", "@{}llrrrrrr@{}",
+                       r"Scenario & Quartile & Loci & Gap & Default & \tp{} & Gain & Better", body)
+
+
+def table_lines():
+    d = pd.read_csv(f"{R}/lines_without_tracks.tsv", sep="\t")
+    body = []
+    for model, g in d.groupby("model", sort=False):
+        first = True
+        for _, r in g.iterrows():
+            body.append(f"{model if first else ''} & {r.region} & {r.cell} & {f(r.proxy_mean, sign=False)} & "
+                        f"{f(r.tp_profiled, sign=False)} & {f(r.all_track_mean, sign=False)} & "
+                        f"{f(r.tp_unprofiled, sign=False)} & {f(r.random_unprofiled, sign=False)} \\\\")
+            first = False
+        m = g.mean(numeric_only=True)
+        body.append(f" & Mean & & {f(m.proxy_mean, sign=False)} & {f(m.tp_profiled, sign=False)} & "
+                    f"{f(m.all_track_mean, sign=False)} & {f(m.tp_unprofiled, sign=False)} & "
+                    f"{f(m.random_unprofiled, sign=False)} \\\\")
+    return small_table("tab:s11", r"Kircher test regions measured in human cell lines without tracks of their own"
+                       r" (flagged before any run; the proxy biosample was named from metadata: K562 for HEL 92.1.7,"
+                       r" melanocytes for SK-MEL-28, SK-N-SH and astrocytes for the glioblastoma lines), $k=8$, 20"
+                       r" repeats; Spearman $\rho$. Profiled: the proxy tracks form the anchor; unprofiled: they are"
+                       r" hidden; random: a random panel with \tp{}'s inference.", "@{}lllrrrrr@{}",
+                       r" & & & \multicolumn{2}{c}{Profiled} & \multicolumn{3}{c}{Unprofiled} \\"
+                       "\n" r"\cmidrule(lr){4-5}\cmidrule(l){6-8}" "\n"
+                       r"Model & Region & Cell line & Proxy mean & \tp{} & All-track mean & \tp{} & Random", body)
+
+
+def table_cover():
+    d = pd.read_csv(f"{R}/eig_cover.tsv", sep="\t")
+    body = []
+    for ds in ["siraj", "kircher", "neuron"]:
+        g = d[d.dataset == ds]
+        first = True
+        for scen in ["all", "hide_exact", "hide_matched"]:
+            for m in ["eig", "eig300"]:
+                r = g[(g.scenario == scen) & (g.method == m)]
+                if r.empty:
+                    continue
+                r = r.iloc[0]
+                d8 = row(ds, scen, "eig300", 8) if m == "eig300" else None
+                diff = f(row(ds, scen, "eig", 8).rho - d8.rho) if d8 is not None else ""
+                body.append(f"{DS_NAME[ds] if first else ''} & {SCEN[scen] if m == 'eig' else ''} & "
+                            f"{100 if m == 'eig' else 300} & {r.first_median:.2f} ({r.first_min:.2f}) & "
+                            f"{r.lowest_median:.2f} ({r.lowest_min:.2f}) & {diff} \\\\")
+                first = False
+    return small_table("tab:s12", r"Convergence of the information-gain panel: posterior mass held by the 100 or 300"
+                       r" hypotheses of largest weight over which the gain is computed, at the first choice and the"
+                       r" lowest over the 16 choices (median over runs, minimum in brackets), and the difference in"
+                       r" mean Spearman $\rho$ at $k=8$ between the panels with 100 and 300 hypotheses.",
+                       "@{}llrrrr@{}", r"Data & Scenario & Hypotheses & First choice & Lowest & 100 $-$ 300, $k=8$",
+                       body)
+
+
+def table_cross_locus():
+    d = pd.read_csv(f"{R}/cross_locus/secondary.tsv", sep="\t")
+    lam = open(f"{R}/cross_locus/choice.txt").read().split("chosen lam = ")[1].strip()
+    body = []
+    for scen in ["all", "hide_exact", "hide_matched"]:
+        g = d[(d.scenario == scen)]
+        first = True
+        for _, r in g.iterrows():
+            single = f(r.single, sign=False) if not pd.isna(r.single) else ""
+            dflt = f(r.default, sign=False) if not pd.isna(r.default) else ""
+            pos = f"{int(r.positive)}/{int(r.loci)}" if not pd.isna(r.positive) else ""
+            body.append(f"{SCEN[scen] if first else ''} & {int(r.k)} & {int(r.m)} & {dflt} & {single} & "
+                        f"{f(r.cross, sign=False)} & {f(r.cross_minus_single)} & {pos} \\\\")
+            first = False
+    return small_table("tab:s13", r"Cross-locus prior with the frozen method on the 63 Siraj test loci (20 repeats):"
+                       r" the target's prior is mixed with the average posterior of $m$ other loci of the same cell"
+                       r" type after eight measurements, with weight $\lambda = " + lam + r"$ chosen on the"
+                       r" development loci; the target still uses only its own $k$ labels. Single: \tp{} without the"
+                       r" mixture; positive: loci in which the mixture is better.", "@{}lrrrrrrr@{}",
+                       r"Scenario & $k$ & $m$ & Default & Single & Cross-locus & $-$ single & Positive", body)
+
+
 def supp_tables():
     parts = [r"\begin{figure}[H]", r"\centering", r"\includegraphics{figures/fig_s1_siraj_by_locus.pdf}",
              r"\caption{Per-locus differences on the 63 Siraj test loci at $k=8$ (averaged over repeats and both cell"
              r" types): \tp{} minus the label-free default of each scenario. \cnum{1}~Harm threshold of V2 ($-0.05$)."
              r" Source: \texttt{paper/make\_figures.py}.}", r"\label{fig:s1}", r"\end{figure}",
-             table_s5(), table_s6(), table_s7()]
+             table_s5(), table_s6(), table_s7(), table_direction(), table_applicability(),
+             table_quartiles(), table_lines(), table_cover(), table_cross_locus()]
     open("paper/supp_tables.tex", "w", encoding="utf8").write("\n\n".join(parts) + "\n")
 
 

@@ -222,7 +222,7 @@ def plot(fig_dir=FIGDATA, out="paper/figures/fig_worked_example.pdf"):
     xb = max(np.arange(0.5, cur.index[-1], 0.25),
              key=lambda x: min(np.hypot(*(line - T((x, r))).T).min() for r in refs))
     for n, r in enumerate(refs, 1):
-        st.badge(c, xb, r, n)
+        st.badge(c, xb, r, n, open=True)
     # the values compared in the text, right of the plot at the height of the curve's end and of each reference
     # (in the colour of its line; the curve's in ink), moved apart only as far as needed to stay legible
     unit = (T((0, 1)) - T((0, 0)))[1] * 72 / fig.dpi                      # points per unit of rho

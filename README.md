@@ -97,7 +97,7 @@ docs/internal/       pre-registrations and analysis specifications (Chinese), ea
 | Data: Siraj et al. | `siraj_prepare.py` (`--ref-norm`: effects relative to the reference oligo) | |
 | Data: Kosicki et al. (neurons) | `kosicki_prepare.py` | |
 | Predictions | `alphagenome_score.py`, `enformer_score.py`; held-out folds `fold_map.py`, `run_siraj_folds.sh` | |
-| Development of the model (Methods; Supplementary S1) | `v3_split.py`; `v3_eval.py run`, `summary`, `select`; protocol `docs/internal/method_v3_zh.md` | `results/v3/dev_selection.tsv`, `docs/internal/v3_split.tsv` |
+| Model development (Methods; Supplementary S1) | `v3_split.py`; `v3_eval.py run`, `summary`, `select`; protocol `docs/internal/method_v3_zh.md` | `results/v3/dev_selection.tsv`, `docs/internal/v3_split.tsv` |
 | Held-out tests V1–V4 | `v3_eval.py test` | `docs/internal/v3_test_results.txt` |
 | All held-out results (Tables 1–2, Figs 2–3, Supplementary S2) | `v3_paper.py run <dataset>` → `paper/v3_results.py` | `results/v3/by_unit.tsv`, `results/v3/summary.tsv` |
 | Base model's pre-registered tests (Table S1) | earlier scripts listed in `docs/internal/`; `run_siraj.sh`, `proxy_select.py`, `prereg_test.py`, `kosicki_report.py`, `kircher_mouse_report.py`, `applicability_check.py`, `cross_locus.py`, `c1_report.py` | `results/a1/` |

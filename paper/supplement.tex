@@ -52,14 +52,14 @@ governs (in Chinese). Siraj-derived tables are released under CC-BY-NC 4.0.
 
 \section*{S1 Development of the method}
 
-\subsection*{S1.1 The base model and its pre-registered tests}
+\subsection*{S1.1 The base model and its tests}
 
-The first version of \tp{} (the base model of the main text) differs from the final method in three places: it
+The base model differs from \tp{} in three places: it
 applies no transform to labels or predictions, its single-track hypotheses have the slope prior $N(0, \beta s^2)$
 (the anchor already had $N(\sqrt\beta\, s, \beta s^2/4)$), and it has no shared residual. Its parameters
 ($\alpha = 0.1$, $\beta = 0.5$, anchor prior $\pi = 0.95$, family threshold $r = 0.9$) were fixed on the five
-Kircher development experiments and are kept unchanged in the final method. The base model was evaluated in
-pre-registered tests, each committed with frozen code before it was run; Table~S1 lists every test, its units
+Kircher development experiments and are shared by \tp{}. The base model was evaluated in
+tests, each specified with frozen code before it was run; Table~S1 lists every test, its units
 and its verdict. The tests that failed (neurons, mouse cells, the cross-locus prior, the held-out-fold
 checkpoints on Kircher), and the observation that with two measurements the base model's mean accuracy on the
 125 Siraj loci was below the label-free default in all three scenarios, and with four still below the matched
@@ -71,7 +71,7 @@ mean (\texttt{results/a1/reframe/label\_efficiency.tsv}), motivated the developm
 % enformer_kircher/kircher_decision.txt, kosicki_{alphagenome,enformer}/decision.txt,
 % kircher_mouse_{alphagenome,enformer}/decision.txt, applicability/decision.txt, cross_locus/decision.txt,
 % c1_decision.txt, siraj_ref/c1/siraj_decision.txt
-\caption{Pre-registered tests of the base model (all units; numbers copied from the decision files named in the
+\caption{Tests of the base model, each specified with frozen code before it was run (all units; numbers copied from the decision files named in the
 source). $D$: difference in Spearman correlation on held-out variants, averaged over units; LB: one-sided 95\%
 bootstrap lower bound; UB: one-sided 95\% Clopper--Pearson upper bound; $P$: one-sided Wilcoxon signed-rank test over
 units. Kircher H1--H3 used a uniform prior (no anchor); all other tests the frozen base model.}
@@ -163,7 +163,7 @@ The four tests of the main text were run once, on repeats 0--19 of the test unit
 \begin{table}[H]
 \centering
 % docs/internal/v3_test_results.txt (pilot/scripts/v3_eval.py test)
-\caption{Held-out tests of the frozen method, committed before the run (test units, 20 repeats). Mean: \tp{} minus the
+\caption{Held-out tests of the frozen method, specified before the run (test units, 20 repeats). Mean: \tp{} minus the
 comparator; LB: one-sided 95\% bootstrap lower bound over units; UB: one-sided 95\% Clopper--Pearson upper bound;
 $P$: one-sided Wilcoxon signed-rank test over units.}
 \label{tab:s4}

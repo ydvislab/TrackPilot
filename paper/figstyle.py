@@ -81,8 +81,12 @@ def panel_title(fig, x, y, letter, text):
     fig.text((x + 0.22) / w, y / h, text, ha="left", va="baseline", fontsize=8, color=INK)
 
 
-def badge(ax, x, y, n, r=5.6):
-    """A numbered callout: white number in a black circle of radius r points, at data coordinates (x, y)."""
-    ax.scatter([x], [y], s=(2 * r) ** 2, c=INK, lw=0, zorder=10, clip_on=False)
-    ax.text(x, y, str(n), ha="center", va="center_baseline", fontsize=8, fontweight="bold", color=SURFACE,
-            zorder=11, clip_on=False)
+def badge(ax, x, y, n, r=5.6, open=False):
+    """A numbered callout of radius r points at data coordinates (x, y): white number in a black circle (the steps of
+    the method, Fig. 1b), or with open=True black number in a white circle with a black outline (callouts on data)."""
+    if open:
+        ax.scatter([x], [y], s=(2 * r - 0.8) ** 2, c=SURFACE, edgecolors=INK, linewidths=0.8, zorder=10, clip_on=False)
+    else:
+        ax.scatter([x], [y], s=(2 * r) ** 2, c=INK, lw=0, zorder=10, clip_on=False)
+    ax.text(x, y, str(n), ha="center", va="center_baseline", fontsize=8, fontweight="bold",
+            color=INK if open else SURFACE, zorder=11, clip_on=False)
