@@ -114,8 +114,8 @@ for _, r in s_ref.iterrows():
 parts.append(table("tab:s1", "Siraj test (125 loci): effects relative to the measured reference oligo (primary) and "
                    "centred on all oligos of the element as published (original analysis). P1--P4 are the "
                    "pre-registered hypotheses; all held under both definitions. Secondary rows give the mean "
-                   "difference over loci and its 95\\% bootstrap interval. S3b was added with the reference-relative "
-                   "labels.", ["", "Quantity", "Reference-relative", "Published centring"], rows, "llll"))
+                   "difference over loci and its 95\\% bootstrap interval.",
+                   ["", "Quantity", "Reference-relative", "Published centring"], rows, "llll"))
 
 # S2: directional accuracy
 d = tsv("direction/direction_contrasts.tsv")
