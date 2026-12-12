@@ -99,9 +99,9 @@ def problem(fig, table):
     for n, name, color in [(2, "all-track mean", st.DEFAULT), (3, "proxy mean", st.MATCHED)]:
         x = mn[name]
         ax.plot([x, x], [bot, -0.55], color=color, lw=1.0, ls=(0, (3, 1.8)), zorder=1)
-        st.badge(ax, x, yb, n)
+        st.badge(ax, x, yb, n, open=True)
     ax.plot([-0.45, -0.45, -0.02, -0.02], [-0.44, -0.52, -0.52, -0.44], color=st.INK, lw=0.6)
-    st.badge(ax, -0.235, yb, 1)
+    st.badge(ax, -0.235, yb, 1, open=True)
     ax.set_xlim(-0.52, 0.85)
     ax.set_xticks([-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8])
     ax.set_xticklabels(["−0.4", "−0.2", "0", "0.2", "0.4", "0.6", "0.8"], fontsize=8)
