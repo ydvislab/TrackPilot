@@ -1,0 +1,3 @@
+10_81164146_C_T_wC EFO:0002067: 66s, 600 variants, 8 tracks ({('ATAC', 'imputed_supported'): 1, ('ATAC', 'observed'): 1, ('CAGE', 'imputed_exploratory'): 2, ('CAGE', 'observed'): 2, ('DNASE', 'observed'): 2})
+10_81164146_C_T_wC UBERON:0000178_CL:0000913: 66s, 600 variants, 8 tracks ({('ATAC', 'imputed_supported'): 1, ('ATAC', 'observed'): 1, ('CAGE', 'imputed_exploratory'): 4, ('DNASE', 'imputed_supported'): 1, ('DNASE', 'observed'): 1})
+mean 66s per locus and condition (workers 5); 63 test loci one call at a time -> 1.16 h per condition; panel size by the rule of the spec: N = 20 (budget 24 h, bounds 16-48)
