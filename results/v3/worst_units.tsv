@@ -1,0 +1,9 @@
+dataset	scenario	units	worst_unit	worst_unit_name	below_005	elements	worst_element	worst_element_name	elements_below_005
+siraj	all	63	-0.02383	1_209824707_A_T_wC	0	126	-0.03659	1_209824707_A_T_wC.HEPG2	0
+siraj	hide_exact	63	-0.00588	15_83479349_T_C_wC	0	126	-0.04648	1_230849886_T_G_wC.K562	0
+siraj	hide_matched	63	-0.05879	2_47630213_T_C_wC	1	126	-0.11084	2_47630213_T_C_wC.K562	3
+kircher	all	11	-0.03112	FOXE1	0	17	-0.03112	FOXE1	0
+kircher	hide_matched	11	-0.03462	TERT	0	17	-0.04343	TERT-GBM	0
+neuron	all	80	-0.09999	KOSR144	17	177	-0.18923	KOS_rdhs_681375	47
+neuron	hide_exact	80	-0.10402	KOSR089	18	177	-0.19589	KOS_rdhs_18213	46
+neuron	hide_matched	80	-0.19580	KOSR024	20	177	-0.24637	KOS_tile_45784	56

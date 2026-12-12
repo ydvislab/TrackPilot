@@ -1,0 +1,5 @@
+kap 0: 0.3787 (Siraj development 0.4199, Kircher development 0.3376)
+kap 3: 0.3890 (Siraj development 0.4284, Kircher development 0.3497)
+kap 10: 0.3968 (Siraj development 0.4268, Kircher development 0.3668)
+kap 30: 0.3923 (Siraj development 0.4197, Kircher development 0.3649)
+chosen kap = 10
