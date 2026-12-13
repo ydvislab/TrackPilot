@@ -212,4 +212,4 @@ python paper/ag2_results.py                             # -> results/ag2/
 - 讨论加了一段“更新的模型并不能省去这一步”；
 - Data availability 提到条件面板。
 
-补充材料新增第 S3 节（Table S8–S11），包括条件面板、A1–A4、与 AlphaGenome 的对比、各 k 的准确度。这些表由 `paper/make_supplement.py` 从 `results/ag2/` 生成，CI 检查它们与已提交的结果一致。
+补充材料新增第 S3 节（当时为 Table S8–S11；2026-12-13 第 S2 节加入补跑的 Table S8–S13 后，为 Table S14–S17），包括条件面板、A1–A4、与 AlphaGenome 的对比、各 k 的准确度。这些表由 `paper/make_supplement.py` 从 `results/ag2/` 生成，CI 检查它们与已提交的结果一致。

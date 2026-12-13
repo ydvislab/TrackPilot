@@ -216,7 +216,9 @@ suggested the candidates.
 \tp{} is a Python package with a command-line interface. Its input is a table of predicted effects (variants
 $\times$ tracks) with track metadata, from any model; an optional module scores a region with AlphaGenome using the
 user's own API key. \texttt{trackpilot suggest} returns a panel of $k$ variants in one round, and \texttt{trackpilot predict} returns the posterior over tracks,
-predictions for all variants and a report. For a 1,353-variant element with 1,018 tracks, each command takes about 5 s on a
+predictions for all variants and a report. An applicability check compares the evidence of the measured labels with
+that of 200 permutations of them; if the permutation $P$ exceeds 0.5, the checked prediction is the label-free
+default. For a 1,353-variant element with 1,018 tracks, each command takes about 5 s on a
 single CPU core, most of it to read the 34-MB prediction table.
 
 \subsection{Datasets}
@@ -253,7 +255,8 @@ overlapping it).
 mean); \emph{related-only}, the tracks of the element's own cell line hidden (default: the related-cell mean); and
 \emph{unprofiled}, the tracks of the own and related cell types hidden (default: the all-track mean; for Kircher, which
 has no list of related cell types, the matched tracks are hidden). Related cell types were listed from metadata before
-any result was seen.
+any result was seen. Track families were formed before tracks were hidden; forming them after changed accuracy at
+$k=8$ by at most 0.001 (Supplementary Table~S6).
 \textbf{Protocol.} In each of 20 repeats, a random half of an element's variants forms the pool from which the panel is
 chosen, and every method is scored by Spearman correlation on the same remaining variants. Units are Siraj loci (two
 cell types averaged) and regions (Kircher, mouse cells, neurons), averaged over repeats. Intervals are 95\% bootstrap
@@ -272,10 +275,16 @@ Everything else is descriptive.
 regions. We therefore repeated the evaluation with, for each unit, the checkpoint whose held-out folds contain every
 training window overlapping it. The folds keep orthologous human and mouse regions together but not homologous human
 sequences \citep{linder2025borzoi}, so this reduces, rather than removes, training exposure.
-\textbf{Comparisons.} Other panels with the same inference: random variants, and those with the largest predicted
-effects. Few-label regression over all tracks: ridge \citep{hoerl1970ridge} and LASSO \citep{tibshirani1996lasso} with
-leave-one-out penalties, and the default re-fitted to the panel by least squares. Ablations: the base model, and \tp{}
-without each of its three components, each choosing its own panel. Reference: the best single track chosen with all
+\textbf{Comparisons.} Other panels with the same inference: random variants, those with the largest predicted
+effects, and those chosen by the expected information gain about which hypothesis holds, which the disagreement
+criterion approximates. Active model selection: CODA and MODEL SELECTOR \citep{kay2025coda,okanovic2025modelselector}
+adapted to calibrated tracks, with \tp{}'s likelihood but no metadata, a prior favouring tracks that agree with the
+all-track mean (its weight chosen on the development units; uniform for MODEL SELECTOR) and panels chosen by expected
+information gain, returning the most probable track or the posterior average. Few-label
+regression over all tracks: ridge \citep{hoerl1970ridge} and LASSO \citep{tibshirani1996lasso} with leave-one-out
+penalties, ridge on the residuals of the default calibrated on the panel, and the default re-fitted to the panel by
+least squares. Ablations: the base model, and \tp{} without each of its three components or with a uniform prior over
+tracks (no anchor, no families), each choosing its own panel. Reference: the best single track chosen with all
 held-out labels, which no method can use.
 
 %===============================================================================
@@ -345,7 +354,9 @@ measurements, and none with more. In iPSC-derived neurons, the defaults barely p
 identify a better track. \tp{} stayed within 0.011 of the default at every $k$ in all scenarios, and every interval
 included zero (Fig.~\ref{fig:curves}d). Without matched tracks, it was 0.004 above the all-track mean at $k=8$ (lower
 bound $-0.011$; V4), whereas the base model was up to 0.034 below it. Single regions moved in both directions: at
-$k=8$, 35 of 80 were better and 20 were worse by more than 0.05.
+$k=8$, 35 of 80 were better and 20 were worse by more than 0.05. The applicability check returned the default in
+38--40\% of neuron runs and 5--8\% of Siraj and Kircher runs, and changed mean accuracy at $k=8$ by at most 0.004
+(Supplementary Table~S9).
 
 \subsection{Gains with more measurements}
 
@@ -355,21 +366,28 @@ On the Siraj and Kircher units, the gains grew with $k$ and were largest where t
 tracks and 0.089 over the all-track mean. Without matched tracks, it was better than the base model by 0.016 at $k=8$
 ($P=3\times10^{-4}$; V1) and by 0.063 at $k=2$. At $k=8$ it reached $\rho = 0.495$, 0.451 and 0.450 on the Siraj
 loci, against 0.540, 0.527 and 0.524 for the best single track chosen with all held-out labels. Eight measurements
-thus closed 39--50\% of the gap between the default and this reference.
+thus closed 39--50\% of the gap between the default and this reference. Across loci, the gain grew with this gap: it
+was 0.092--0.200 in the quarter of loci with the largest gap and $-0.002$ to 0.014 in the quarter with the smallest
+(Supplementary Table~S10). The share of significant variants with the correct predicted sign rose by 0.032--0.078
+on the Siraj loci but not on the Kircher regions ($-0.041$ and $-0.009$, intervals including zero;
+Supplementary Table~S8).
 
 \subsection{Choice of variants}
 
 The choice of variants mattered at least as much as the changes to the model (Table~\ref{tab:comp}). With the same
 inference, random panels were 0.022--0.049 below \tp{}'s panels at $k=8$, and panels of the variants with the largest
-predicted effects were 0.019--0.037 below. Random panels needed 12--16 measurements to match two chosen ones. The panel
+predicted effects were 0.019--0.037 below. Random panels needed 12--16 measurements to match two chosen ones. Panels
+chosen by expected information gain were within 0.002 of \tp{}'s, with 100 or 300 hypotheses (Supplementary
+Tables~S6 and S12). The panel
 that \tp{} returns in one round, before any measurement, was within 0.008 of the sequentially chosen panel at every
 $k$ (Supplementary Table~S5), so a laboratory loses little by ordering the whole panel at once.
 \begin{table*}[t]
-\caption{Siraj test loci: \tp{} minus other panels, few-label regression and ablations (mean difference in Spearman
-correlation; in brackets, the number of the 63 loci in which \tp{} is better). Other panels use \tp{}'s inference;
-regression is fitted to \tp{}'s panel (ridge and LASSO with penalties chosen by leave-one-out; --: with two measurements every penalty
-gives the same leave-one-out error, so none can be chosen; the default re-fitted by least squares); each ablation chooses its own panel. All datasets, with intervals:
-Supplementary Table~S6.}
+\caption{Siraj test loci: \tp{} minus other panels, active model selection, few-label regression and ablations (mean
+difference in Spearman correlation; in brackets, the number of the 63 loci in which \tp{} is better). Other panels use
+\tp{}'s inference; active model selection (Methods) chooses its own panel; regression is fitted to \tp{}'s panel (ridge
+and LASSO with penalties chosen by leave-one-out, --: with two measurements every penalty gives the same leave-one-out
+error; ridge on residuals, --: no anchor, or not run; the default re-fitted by least squares); each ablation chooses
+its own panel. All datasets, with intervals: Supplementary Table~S6.}
 \label{tab:comp}
 % paper/table2.tex, written by paper/make_supplement.py from results/v3/summary.tsv
 {\footnotesize\input{table2}}
@@ -381,8 +399,14 @@ Each of the three changes to the base model contributed (Table~\ref{tab:comp}). 
 measurements and no matched tracks. Without it, accuracy with one measurement was 0.157 below the all-track mean,
 close to that of the base model (0.151), and at $k=2$ it was 0.043 below \tp{}. At $k=8$ the difference was at most
 0.007. The transform added 0.005--0.010 at $k=8$ and up to 0.030 at $k=2$, and the shared residual added
-0.005--0.011 at $k=8$. Simpler uses of the same eight measurements did worse. Ridge regression over all tracks was 0.049--0.093 below \tp{},
-and LASSO was 0.124--0.142 below it, which put LASSO below the default. Re-fitting the default to the panel by least
+0.005--0.011 at $k=8$. The prior from metadata mattered through the matched tracks: with a uniform prior over the
+tracks, accuracy at $k=8$ was 0.036 lower in the profiled scenario, within 0.001 of \tp{}'s in the other two, and
+0.008 higher at $k=2$ without matched tracks. Active model selection in the style of CODA was 0.036--0.076 below \tp{}
+at $k=8$ when it returned its most probable track and 0.008--0.048 below with its posterior average, most with
+matched tracks, which it does not use; the MODEL SELECTOR style was similar (Supplementary Table~S6). Simpler uses of
+the same eight measurements did worse. Ridge regression over all tracks was 0.049--0.093 below \tp{}, ridge on the
+residuals of the calibrated default 0.026 and 0.039 below it, and LASSO 0.124--0.142 below it, which put LASSO below
+the default. Re-fitting the default to the panel by least
 squares can only keep or reverse its ranking, and it was 0.031--0.041 below the default.
 
 \subsection{Other models and species}
@@ -405,7 +429,9 @@ checkpoints that had not been trained on the tested regions (Methods). The defau
 gained 0.044--0.073 on the Siraj loci and 0.011 and 0.061 on the Kircher regions. Second, we replaced AlphaGenome with
 Enformer. The gains at $k=8$ were 0.046--0.069 on 20 Siraj loci and 0.031 and 0.121 on the Kircher regions. Third, we
 tested five regions in mouse cell lines, which no human track profiles. \tp{} gained 0.020--0.048 with AlphaGenome and
-0.043--0.056 with Enformer. In these settings, one or two measurements could lower the mean below the default by up
+0.043--0.056 with Enformer. In the five Kircher test regions from human lines without tracks of their own, \tp{}
+raised accuracy at $k=8$ from 0.416 to 0.552 when the proxy tracks were hidden and from 0.595 to 0.606 with them
+(Supplementary Table~S11). In the three settings, one or two measurements could lower the mean below the default by up
 to 0.025, but from three measurements on the mean was at most 0.002 below it. In neurons, Enformer's defaults were as
 weak as AlphaGenome's ($\rho = 0.050$--0.070), and \tp{} was up to 0.018 below the default.
 
@@ -432,6 +458,9 @@ fits.
 
 The gains were largest where the default was weak. Where some tracks followed the assay, eight measurements added
 0.03 to the matched tracks and 0.05--0.07 when there were none. This is the situation of cell types without tracks, such as patient-derived lines.
+A laboratory studying several elements in one cell type can pool them: a prior mixed with the posteriors of ten
+other Siraj loci raised accuracy at $k=8$ by 0.011 without matched tracks and by at most 0.007 otherwise
+(Supplementary Table~S13).
 
 A newer model does not make this step unnecessary. On the same loci, the matched tracks of AlphaGenome 2 were no more
 accurate than those of AlphaGenome (0.460 against 0.464), and \tp{} still gained 0.04 over them. The gains depend on

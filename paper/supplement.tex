@@ -188,8 +188,18 @@ V4 & Neurons, 80 regions & unprofiled, $k=8$: \tp{} $-$ all-track mean & $+0.004
 All results in this section are on units held out from development (Methods of the main text), with the frozen
 method. Fig.~S1 shows the per-locus differences on the Siraj test loci; Table~S5, accuracy against the number of
 measurements on every held-out dataset, including Enformer and the held-out-fold checkpoints; Table~S6, \tp{}
-minus every comparison at $k=8$; Table~S7, the experiments in mouse cell lines. The tables are written by
-\texttt{paper/make\_supplement.py} from \texttt{results/v3/summary.tsv} and \texttt{by\_unit.tsv}.
+minus every comparison at $k=8$; Table~S7, the experiments in mouse cell lines; Table~S8, the direction of effects;
+Table~S9, the applicability check; Table~S10, the gain on the Siraj loci in quartiles of the gap between the default
+and the best single track; Table~S11, the Kircher test regions measured in human cell lines without tracks of their
+own; Table~S12, the convergence of the information-gain panel; and Table~S13, the cross-locus prior. The tables are
+written by \texttt{paper/make\_supplement.py} from \texttt{results/v3/summary.tsv} and \texttt{by\_unit.tsv}
+(\texttt{paper/v3\_results.py}) and from the further analyses in \texttt{results/v3}
+(\texttt{pilot/scripts/v3\_extra.py}, \texttt{cross\_locus\_v3.py} and \texttt{paper/v3\_extra\_results.py}).
+These further analyses (information gain, the one-round criteria, active model selection, ridge on residuals, the
+uniform prior, families from the retained tracks and Tables~S8--S13) were run after the held-out tests, on the same
+pools and held-out variants, and are descriptive. The two values they needed, $\kappa$ of the CODA-style comparison
+and $\lambda$ of the cross-locus prior, were chosen on the development units by rules written into the code before
+the runs.
 
 \input{supp_tables}
 
@@ -245,7 +255,9 @@ The package reproduces every frozen result of the base model (\texttt{pilot/scri
 \texttt{tests/test\_reproduce.py}, with \texttt{trackpilot.core.BASE}). Development: \texttt{pilot/scripts/v3\_split.py},
 \texttt{v3\_eval.py run/summary/select}; held-out tests: \texttt{v3\_eval.py test}; all held-out results of the main
 text and of Section~S2: \texttt{pilot/scripts/v3\_paper.py} (runs) and \texttt{paper/v3\_results.py} (the tracked
-tables \texttt{results/v3/by\_unit.tsv} and \texttt{summary.tsv}); AlphaGenome 2 (Section~S3):
+tables \texttt{results/v3/by\_unit.tsv} and \texttt{summary.tsv}); the further analyses of Section~S2:
+\texttt{pilot/scripts/run\_v3\_extra.sh} (\texttt{v3\_extra.py} and \texttt{cross\_locus\_v3.py}) and
+\texttt{paper/v3\_extra\_results.py}; AlphaGenome 2 (Section~S3):
 \texttt{pilot/scripts/alphagenome2\_score.py} (with the user's own API key), \texttt{v3\_paper.py run siraj\_ag2} and
 \texttt{siraj\_ag2\_all}, and \texttt{paper/ag2\_results.py} (the tracked tables in \texttt{results/ag2}); tables and
 figures: \texttt{paper/make\_supplement.py} and \texttt{paper/make\_all\_figures.sh}.\par}
