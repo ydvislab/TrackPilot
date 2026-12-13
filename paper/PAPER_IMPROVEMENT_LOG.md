@@ -12,6 +12,7 @@ a fresh thread for every review. A first attempt with gpt-6-astra crashed inside
 | Round 0 (original, commit e2457a9) | 5/10 | No | Baseline |
 | Round 1 (GPT rewrite, audited) | 6/10 | No | Restructured around benefit and losses → panel choice → components → transfer; sequential vs one-round named; "safe" removed; scenario table; method text checked against code |
 | Round 2 (GPT revision + Claude edits) | not re-scored | - | One-round results promoted (abstract, §3.2, conclusion); masking and family assignment defined; budget per experiment; provenance separated; decision thresholds separated; imputed-track recital condensed; 7 pages |
+| Final (after merge, moved to supplement S2.1, 7 pages) | 6/10 | Almost | Reviewed in a fresh thread; no critical issues |
 
 ## Round 1 Review
 
@@ -311,3 +312,114 @@ Its main-text sentences were carried into the rewritten structure:
 - the cross-locus prior.
 
 This addresses Round 2 Major 1. The main text again ends on page 7, but the references run onto page 8 (8 pages in total).
+
+## Moving descriptive results to the supplement (2026-12-13)
+
+At the user's request, passages not needed to follow the main text were moved to the supplement, and repeated
+wording was cut, bringing the PDF to 7 pages including references.
+
+Moved to the new supplement Section S2.1 "Further results":
+- the applicability-check definition and statistics;
+- the CODA/MODEL SELECTOR implementation details;
+- the gap quartiles;
+- the direction of effects;
+- the Kircher lines without tracks of their own;
+- the *ZFAND3* note;
+- the cross-locus prior.
+
+Moved to Section S1.2: the selection-rule counts (35 alternatives, 14 passing, +0.014).
+
+The main text keeps all the core results, one-round vs sequential, the EIG/CODA/uniform-prior comparisons and the
+AlphaGenome 2 tests.
+
+## Final Review (fresh thread 01a26f20-4bea-7202-9f11-a5c5dcfc32ff)
+
+<details>
+<summary>GPT review of the final version, verbatim</summary>
+
+## Overall score and verdict
+
+**6/10 — weak accept. Ready for submission? Almost.** TrackPilot has a publishable result on the Siraj benchmark. The retrospective one-round gains are large enough to lead the paper, and the sequential experiments help explain where those gains come from. Before submission, make the evidence for the one-round workflow visible in the main text, fix the scenario and comparator definitions, and revise the discussion of when the method helps.
+
+## Summary
+
+TrackPilot selects a small panel of variants whose predictions disagree across genomic tracks, then uses measured reporter effects to calibrate and weight those tracks. On 63 Siraj loci, one round of eight measurements per cell type increased mean held-out Spearman correlation by 0.031, 0.044, and 0.068 across the three availability scenarios. Sequential gains were positive on Kircher, with clearer evidence when matched or proxy tracks were masked, and the AlphaGenome neuronal benchmark showed little mean change alongside substantial losses in some regions.
+
+## Ranked strengths
+
+1. **A useful result at a practical measurement budget.** Eight variants in one batch recovered most of the sequential gain on Siraj. The paper reports the resulting absolute correlations, the paired differences from sequential selection, and the loci with large losses. That combination lets a reader judge the tradeoff between additional assay rounds and ranking accuracy.
+2. **The evaluation distinguishes panel selection from fitting.** Random and largest-effect panels share TrackPilot’s inference, and the regressions reuse its sequential panels. These controls answer more specific questions than a comparison of complete pipelines alone.
+3. **The benchmark shows meaningful boundaries.** The neuronal results, fold-exclusion analyses, and five Kircher regions with no exact track match are informative alongside the main Siraj result. The paper reports negative findings and discloses the earlier base-model diagnostics. The AlphaGenome 2 analysis tests a frozen configuration on a substantially different candidate set.
+
+## Ranked weaknesses and fixes
+
+Locations below refer to the submitted [main.tex](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/paper/main.tex) unless otherwise indicated.
+
+### Critical
+
+None found. The issues below affect interpretation, reproducibility, and presentation. The tracked results support the central Siraj gains.
+
+### Major
+
+1. **The lead result and the main evidence display use different selection modes.** Lines 48–58, 91–95, 313–329, 374–385, and 452–471. The abstract and conclusion lead with the one-round CLI workflow. Table 1, Figure 2, the frozen V1–V4 decisions, and the AlphaGenome 2 tests use sequential selection. Supplement §S2 discloses that the one-round comparisons were added after the frozen tests and reused their test splits.  
+   **Fix.** Put a compact one-round \(k=8\) block in Table 1 or at the start of Results, labeled as a retrospective analysis added after the frozen sequential tests. Report the existing one-round gains with their two-sided intervals, **+0.031 [0.019, 0.047], +0.044 [0.030, 0.061], and +0.068 [0.044, 0.093]**, and the corresponding loss counts of **0, 0, and 3 of 63**. Preserve the three signed sequential-minus-one-round differences. The tracked locus results also permit a direct comparison with the simple one-round panel that takes the largest prior disagreements. That comparison gives mean gains of approximately **+0.009, +0.008, and +0.012** for TrackPilot’s one-round rule and would give the batch heuristic its own experimental justification. [One-round result rows](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/results/v3/summary.tsv:1405) · [Supplement provenance](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/paper/supplement.tex:190)
+
+2. **The evaluation has three distinct holdouts, and the statistical decisions need clearer interpretation.** Lines 91–95, 114–118, 251–261, 278–309, and 343–360. “Evaluated it once on held-out loci and regions” obscures the distinction between holding out variants within a split, excluding loci from final configuration selection, and excluding windows from predictor training. Earlier diagnostics included later test outcomes. The loss counts are computed after averaging over repeats and, for Siraj, over both cell types. They cannot be read as the risk from a single panel in a single cell type. V4 constrains the neuronal *mean*, alongside 20 of 80 unprofiled regions with a loss larger than 0.05. A3 combines a sample-mean threshold with a signed-rank test against zero.  
+   **Fix.** Define the three holdouts together and say that the *frozen sequential decision run* used loci excluded from final configuration selection. Define a large loss as a drop greater than 0.05 in the **unit-averaged** difference at first mention, including in the abstract. Give a brief rationale for the −0.02 mean margin and the 15% loss tolerance. Write the AlphaGenome 2 rule as \(A1\land A2\land(A3\lor A4)\). Describe A3’s +0.043 estimate and signed-rank result as satisfying the prespecified rule. Its two-sided interval of +0.027 to +0.062 leaves population gains below +0.030 compatible with the data.
+
+3. **The acquisition objective and comparator descriptions do not support clean attribution.** Lines 194–203, 263–273, and 382–420. Weighted variance of conditional means measures disagreement among hypotheses. EIG uses their predictive distributions. With different conditional variances, the relationship needs qualification, and the benchmark truncates EIG to the 100 or 300 highest-weight hypotheses. In unprofiled Siraj, those subsets retained as little as 23% and 62% of posterior mass, respectively. The CODA- and MODEL SELECTOR-style comparisons also change the prior, family structure, anchor availability, and selection rule. Likewise, the uniform-prior ablation cannot isolate the matched tracks’ contribution.  
+   **Fix.** Give the acquisition score in one equation and describe it as a predictive-mean disagreement heuristic for hypothesis discrimination. Identify the EIG comparisons as truncated and report the observed difference of at most 0.002 at \(k=8\). In Table 2 and the prose, state what each active model-selection adaptation changes. Interpret the smaller gaps for posterior averaging, especially in the masked scenarios, as evidence about the compared pipelines. Rename “without the slope prior” to “base single-track slope prior.” Explain the least-squares result in terms of rank reversal when an estimated slope is negative, and retain the reported losses. [EIG coverage](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/results/v3/eig_cover.tsv:6) · [Comparator definitions](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/paper/supp_tables.tex:162)
+
+4. **The Discussion turns an outcome-based association into an explanation of applicability.** Lines 335–341, 430–454, and 467–471. Table S10 stratifies **Siraj** by the gap to a track chosen using evaluation labels. The gap and the gain both subtract the same default, and the oracle maximum depends on the number and redundancy of eligible tracks. That association cannot establish a prospective rule for choosing when to use a pilot. The smaller masked AlphaGenome 2 gains likewise coexist with changes in track count and composition. On profiled Kircher, the +0.034 estimate has an interval of −0.005 to +0.086 and 6 of 11 regions improved.  
+   **Fix.** Keep the 39–50% figure and label it as the fraction of the *observed Siraj gap* closed relative to an evaluation-label single-track reference. Restrict the quartile statement to Siraj and describe the AlphaGenome 2 result as transfer across prediction sources on the same assay outcomes. Give each auxiliary experiment a clear purpose in the narrative. Fold exclusion probes training-window exposure, mouse assays probe transfer using human proxies, and neurons show that weak defaults can coexist with little average benefit and appreciable regional losses. In the conclusion, retain positive Kircher point estimates and identify the masked scenario as the stronger evidence. [Siraj gap analysis](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/paper/supp_tables.tex:465)
+
+5. **The availability scenarios are central to the result, but some definitions are hard to reproduce.** Lines 53–56, 120–142, 215–220, and 233–246. “Only related tracks” can imply that unrelated tracks were removed, though the related-only scenario retains them. The Methods point to Supplement §S4 for metadata rules, but §S4 lists scripts. Table S11 gives some proxy assignments and §S3 lists the AlphaGenome 2 conditions. The complete original-model and Enformer definitions are still hard to recover from the submitted text.  
+   **Fix.** In the abstract, say “matched tracks available, matched tracks masked with related tracks available, or both masked.” Specify the matching fields and keywords, exact related biosample lists, proxy assignments, and post-filter track counts in one supplementary table keyed by assay and prediction source. State explicitly that preprocessing can use predictions for all variants, while pilot selection accesses labels only in the measurement pool. Separate the AlphaGenome scoring convention from Enformer’s overlapping-bin aggregation. [Supplement §S4](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/paper/supplement.tex:281)
+
+### Minor
+
+- **The opening briefly reads like background and the Results occasionally read like a development report.** Lines 49–52, 70–95, and 404–443. Begin with the laboratory’s decision under a small measurement budget. State the contribution as adapting existing tracks and selecting a usable batch, then give the strongest result. Replace the evaluation chronology in the Introduction with the scientific questions the experiments answer. Keep the unfavorable values and explain the behavior they reveal.
+- **A few model and software terms imply more than the implementation provides.** Lines 172–190 and 205–211. The residual calculation in the paper matches the code. Since \(d\) is scaled without centering, \(d^\top d\) need not equal \(n\). Describe the implemented rank-one subtraction without calling it removal of the common direction. Call `prediction_checked` a permutation-based fallback at \(P>0.5\), and identify `prediction` as the benchmarked score. The fallback threshold does not establish absence of signal. [Core implementation](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/src/trackpilot/core.py:218)
+- **The paper’s tone is generally direct.** Lines 272–273, 452–454, and 465–471. I found no material stacked hedging or defensive conclusion. Replace the generic instruction to check a new assay with the observed neuronal result and place the prospective validation question in Limitations. In the supplement, “evaluation-label single-track reference” conveys the reason for optimism more cleanly than “a reference that no method can use.”
+
+## Logical-flow check
+
+The argument as written is **uncertain track relevance → discriminate among tracks with a small pilot → calibrate and average tracks → improve within-element rankings → evaluate whether a single batch retains the gains → examine transfer and failure cases**. The main text is readable on its own for the basic method and the Siraj result. The breaks are concentrated at the following transitions.
+
+| Transition | Where the logic or terminology needs repair |
+|---|---|
+| Motivation → evidence of track heterogeneity | Lines 75–78 cite Figure 1a next to the five-development-element rank range. The figure shows a single IRF4 proxy example. Give the range its own source and introduce IRF4 as an illustration. The claim that labs “would usually average” matched tracks also needs a citation or can be stated as the paper’s chosen default. |
+| Availability → baseline | Lines 120–157. “Profiled” can include proxies in Kircher, “related-only” retains unrelated candidates, and the “all-track mean” depends on the mask. Use “all retained tracks” consistently. Distinguish actual absence of exact tracks from simulated removal of matches. |
+| Calibration → acquisition | Lines 178–203. Make explicit that the initial disagreement uses standardized hypothesis scores, sequential updates use measured labels, and one-round updates use provisional transformed-scale labels before fitting on the real panel. The back-transformed score supports signed rank comparisons. Calibration of raw effect magnitudes would require a separate evaluation. |
+| Results → recommendation | Lines 333–420. The recommendation is for one batch, yet the main controls and curves tell the sequential story first. Lead with the batch result, use same-budget panel controls to establish the value of selection, and use sequential results to quantify the benefit of additional rounds. |
+| Worked example → biological interpretation | Lines 390–402. Figure 3 explains how weights and accuracy can move across sequential measurements. The leading families’ biosample labels identify source predictions. State that role explicitly so posterior weight is read as predictive evidence in this split. |
+| Transfer → applicability | Lines 425–454. AlphaGenome 2 changes the candidate source on the same outcomes, while the neuronal benchmark changes the assay and candidate-track signal together. Present the observed transfer and loss patterns at their respective scopes. |
+
+## Numerical consistency
+
+I checked both main tables against the tracked result TSVs, along with the supplementary budget, comparator, and AlphaGenome 2 tables. The headline means, comparison directions, counts, and displayed intervals agree at the reported precision, with the exceptions and qualifications below.
+
+- **Wrong figure cited for the loss trajectory.** Lines 347–349 cite Figure S1 for 9 losses at \(k=1\), 1 at \(k=8\), and none from \(k=12\). The counts agree with `summary.tsv`. Figure S1 displays \(k=8\) only. Cite it for that budget and supply a budget-indexed source for the other counts. [Siraj unprofiled result rows](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/results/v3/summary.tsv:1816)
+- **The V3 unprofiled lower bound differs across outputs.** Line 345 and Table S4 give **+0.013** for the frozen decision run. The descriptive `summary.tsv` gives **+0.012474**, which rounds to **+0.012**. The text already names the frozen run, and either value passes the rule. Document why the two runs yield different bounds or identify the frozen decision output as the authoritative source. [Summary row](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/results/v3/summary.tsv:1817) · [Table S4](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/paper/supplement.tex:178)
+- **Table S8 describes a different score from the named CLI output.** Its caption says the “without offsets” prediction removes fitted intercepts. In the submitted code, `prediction_no_offset` drops both intercepts and the fitted structured residual. Verify the table’s generation path and label the reported contrast accordingly. The numbers alone cannot identify an intercept-only effect. [Table S8](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/paper/supp_tables.tex:399) · [Prediction code](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/src/trackpilot/core.py:101)
+- **Two apparent discrepancies are rounding or display choices.** The profiled batch and sequential correlations both display as 0.495, while their unrounded paired difference is −0.000595 and correctly displays as −0.001. Table S17 prints the observed AlphaGenome 2 unprofiled \(k=2\) lower endpoint as 0.000, although the TSV value is +0.00016651. If discussing its relation to zero, use another decimal or the unrounded value. [Batch result](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/results/v3/summary.tsv:1405) · [AlphaGenome 2 result](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/results/ag2/summary.tsv:57)
+
+The figure values agree with their captions and surrounding prose at the precision shown. The allowed result files verify the 20-repeat IRF4 mean of 0.530. I could check the single-split Figure 3 trajectory and weight ratios against the plotted values, but those aggregates did not let me independently reconstruct that split or Figure 1a’s per-track distribution. I did not rerun the benchmarks or independently reproduce the historical Table S1 decisions.
+
+## Missing references
+
+- **For active learning in MPRA, Introduction lines 83–89.** Friedman, R. Z., Ramu, A., Lichtarge, S., Wu, Y., Tripp, L., Lyon, D., Myers, C. A., Granas, D. M., Gause, M., Corbo, J. C., Cohen, B. A., and White, M. A. (2025). “Active learning of enhancers and silencers in the developing neural retina.” *Cell Systems*, 16(1), 101163. This gives a direct precedent for using informative MPRA measurements to train regulatory sequence models and helps position TrackPilot’s frozen-track adaptation. [Paper](https://doi.org/10.1016/j.cels.2024.12.004)
+- **For provisional labels in one-round selection, Methods lines 199–203.** Ginsbourger, D., Le Riche, R., and Carraro, L. (2010). “Kriging Is Well-Suited to Parallelize Optimization.” In Y. Tenne and C.-K. Goh (eds.), *Computational Intelligence in Expensive Optimization Problems*, pp. 131–162. Springer. The Kriging Believer heuristic is a relevant precedent for updating a batch acquisition rule with provisional predictive means under a different objective. [Book chapter](https://link.springer.com/chapter/10.1007/978-3-642-10701-6_6)
+
+## Visual review
+
+- **Figure 1, page 2.** The assay rows and proxy tracks are legible at page width. In panel b, the “repeat \(k\) times” loop passes through “Measure,” while the CLI brackets suggest that `suggest` stops at “Choose.” Give the one-round path its own label or remove the CLI brackets from the sequential schematic. Map the open-circle callouts explicitly to the caption.
+- **Figure 2, page 5.** The common vertical scale makes the Siraj–neuron comparison easy to read. The gray random-panel line is faint near the black zero line, especially in panel d. Add a distinct line style. Label \(k\) as measurements per assay or cell type so the axis stands on its own.
+- **Figure 3, page 6.** The three panels are readable, and the plotted 0.39, 0.69, and 0.54 agree with the prose after rounding. Replace “masked proxy mean” with “reference mean of the seven excluded proxy tracks” in the caption and text. Use a consistent dashed-reference convention with Figure 2 or label both lines directly.
+- **Tables and page breaks.** The two main tables fit the page width and are readable. In Table 2, distinguish dashes for tied tuning errors from unavailable comparisons, and change “all labels” to “evaluation labels” in the single-track reference row. Figure 3 lands a page after its first discussion. The supplement’s long tables repeat column headers, but some continuation pages begin mid-scenario without its name. The title-page gray square and empty Volume/Issue fields look like template placeholders. [Main PDF](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/paper/main.pdf) · [Supplement PDF](C:/Users/ASUS/Documents/ChatGPT/Bioinformatics/AuraGenome-V/paper/supplement.pdf)
+
+## Length
+
+**Yes.** The compiled main paper is **7 pages including figures, tables, and references**, exactly at the *Bioinformatics* Original Paper limit. The supplementary PDF is **16 pages**. The main paper has no spare page, so the batch result can take space currently used for detailed development history or repeated sequential statistics. [Bioinformatics author guidelines](https://academic.oup.com/bioinformatics/pages/author-guidelines)
+
+</details>
