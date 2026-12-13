@@ -3,6 +3,8 @@
   trackpilot suggest  PREDICTIONS -k 8 --anchor K562 [--pool pool.txt] [-o panel.tsv]
   trackpilot predict  PREDICTIONS LABELS --anchor K562 [-o predictions.tsv] [--posterior tracks.tsv] [--report r.html]
   trackpilot score-alphagenome --region chr11:5227000-5228000 -o predictions.tsv.gz    (needs ALPHAGENOME_API_KEY)
+  trackpilot score-alphagenome --model 2 --condition EFO:0002067 --region chr11:5227000-5228000 -o predictions.tsv.gz
+  trackpilot score-alphagenome --model 2 --list-conditions -o conditions.tsv
 """
 from __future__ import annotations
 
@@ -107,8 +109,27 @@ def summary(tp, fit, post):
 
 
 def score_alphagenome(a):
-    from .alphagenome import score_region
-    df = score_region(a.region, split_list(a.outputs), a.chunk_bp)
+    if a.model == 1:
+        only_2 = [f for f, v in [("--condition", a.condition), ("--list-conditions", a.list_conditions),
+                                 ("--all-tracks", a.all_tracks), ("--workers", a.workers)] if v]
+        if only_2:
+            a.parser.error(f"{', '.join(only_2)}: AlphaGenome 2 only (add --model 2)")
+    if a.model == 2 and a.list_conditions:
+        from .alphagenome import supported_conditions
+        conds = supported_conditions()
+        conds.to_csv(a.out, sep="\t", index=False)
+        print(f"wrote {len(conds)} AlphaGenome 2 conditions to {a.out}", file=sys.stderr)
+        return
+    if not a.region:
+        a.parser.error("the following arguments are required: --region")
+    if a.model == 1:
+        from .alphagenome import score_region
+        df = score_region(a.region, split_list(a.outputs), a.chunk_bp)
+    else:
+        from .alphagenome import score_region_ag2
+        conditions = [c for arg in a.condition or [] for c in split_list(arg)]
+        df = score_region_ag2(a.region, conditions, split_list(a.outputs), observed_only=not a.all_tracks,
+                              chunk_bp=a.chunk_bp, workers=a.workers or 5)
     df.to_csv(a.out, sep="\t", index=False)
     print(f"wrote {len(df)} rows to {a.out}", file=sys.stderr)
 
@@ -137,11 +158,20 @@ def main(argv=None):
                    "weak)")
     p.set_defaults(func=predict)
     g = sub.add_parser("score-alphagenome", help="score every substitution of a region with AlphaGenome (ISM)")
-    g.add_argument("--region", required=True, help="chrom:start-end, 1-based inclusive, GRCh38")
+    g.add_argument("--region", help="chrom:start-end, 1-based inclusive, GRCh38 (required unless --list-conditions)")
     g.add_argument("--outputs", default=",".join(OUTPUTS))
     g.add_argument("--chunk-bp", type=int, default=100)
     g.add_argument("-o", "--out", required=True)
-    g.set_defaults(func=score_alphagenome)
+    g.add_argument("--model", type=int, choices=[1, 2], default=1, help="AlphaGenome 1 (default: every human "
+                   "biosample at once) or AlphaGenome 2 (one condition per request; needs trackpilot[alphagenome2])")
+    g.add_argument("--condition", action="extend", nargs="+", metavar="CURIE", help="--model 2: condition(s) to "
+                   "score, as ontology CURIEs (e.g. EFO:0002067 for K562); the region is scored once per condition")
+    g.add_argument("--list-conditions", action="store_true", help="--model 2: write the supported conditions and "
+                   "the imputation mode of each output type to -o, and stop")
+    g.add_argument("--all-tracks", action="store_true", help="--model 2: keep imputed tracks too (imputed_supported, "
+                   "imputed_exploratory); default: observed tracks only, as in the paper's primary analysis")
+    g.add_argument("--workers", type=int, default=None, help="--model 2: parallel 10-bp ISM requests (default 5)")
+    g.set_defaults(func=score_alphagenome, parser=g)
     a = ap.parse_args(argv)
     a.func(a)
 
