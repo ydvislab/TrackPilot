@@ -10,3 +10,4 @@ oup-authoring-template.cls
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+*.xdv
