@@ -108,7 +108,7 @@ together with the split \texttt{docs/internal/v3\_split.tsv}, drawn by \texttt{p
 fixed seed 20261210: 62 of the 125 Siraj loci and 79 of the 159 neuron regions for development, the rest for testing;
 the five Kircher development experiments for development and the 17 Kircher test experiments for testing. Development
 runs used only AlphaGenome, repeats 0--4 and the evaluation protocol of the main text, with panels chosen one variant
-at a time; the Kircher development experiments were run for every configuration but are not part of the rule.
+at a time; the Kircher development experiments were run for most configurations (Table~S3) but are not part of the rule.
 The protocol fixed the candidates C1--C4 (Table~S2) and the selection rule: among configurations that
 satisfy three constraints, choose the one with the largest objective; within 0.002 of it, prefer fewer changes.
 \begin{itemize}
@@ -205,7 +205,7 @@ that.
 
 \textbf{Scoring.} Client 2.1.0 of \texttt{alphagenome} (\texttt{alphagenome.models.v2}), default checkpoint, human,
 1-Mb context centred on each 200-bp element, all 600 substitutions, and the recommended CAGE, DNase and ATAC scorers
-(raw scores of the change in $\log_2$ summed signal over 501~bp), as for AlphaGenome. Each request returns the tracks
+(raw scores of the change in $\log_2(1+\text{summed signal})$ over 501~bp), as for AlphaGenome. Each request returns the tracks
 of one condition (a tissue or cell type, named by a compound ontology term), and each track is marked as observed or
 as imputed (supported or exploratory).
 
