@@ -414,6 +414,11 @@ def table_cross_locus():
     body = []
     for scen in ["all", "hide_exact", "hide_matched"]:
         g = d[(d.scenario == scen)]
+        # secondary.tsv repeats the primary k = 8, m = 10 row inside the sweep over m: keep the primary row (the one
+        # with default, single and positive) once, and order the rows by k, then m
+        assert (g.groupby(["k", "m"]).cross.nunique() == 1).all(), "rows with the same k and m disagree"
+        g = (g.sort_values("positive", na_position="last", kind="stable").drop_duplicates(["k", "m"])
+             .sort_values(["k", "m"], kind="stable"))
         first = True
         for _, r in g.iterrows():
             single = f(r.single, sign=False) if not pd.isna(r.single) else ""
