@@ -25,7 +25,8 @@ Python ≥ 3.10.
 git clone https://github.com/ydvislab/TrackPilot
 cd TrackPilot
 pip install -e .                    # package and command-line tool
-pip install -e ".[alphagenome]"     # optional: score regions with AlphaGenome (needs your own API key)
+pip install -e ".[alphagenome]"     # optional: score regions with AlphaGenome 1 (needs your own API key)
+pip install -e ".[alphagenome2]"    # or with AlphaGenome 2 (Python >= 3.11; needs your own API key)
 pytest                              # unit tests
 ```
 
@@ -55,8 +56,8 @@ trackpilot predict example_predictions.tsv.gz measured.tsv -o predictions.tsv --
 - *Predictions*: a TSV with one row per variant and track, columns `variant_id`, `track_name`, `raw_score` and
   optionally `output_type`, `track_strand`, `biosample_name` (the tidy format of AlphaGenome's `tidy_scores`). A wide
   table (variants × tracks) works too, so any model can be used; the paper also uses Enformer.
-  `trackpilot score-alphagenome --region chr:start-end -o predictions.tsv.gz` scores every substitution of a region
-  with AlphaGenome (key in `ALPHAGENOME_API_KEY`).
+  `trackpilot score-alphagenome` writes this table for a region with AlphaGenome 1 or 2 (see
+  [Scoring a region with AlphaGenome](#scoring-a-region-with-alphagenome)).
 - *`--anchor`*: keywords naming your cell type in the track metadata (e.g. `K562`, or `liver;hepatocyte`). The mean
   of the matching tracks becomes the anchor hypothesis with prior mass 0.95. Without a match, the prior is spread
   equally over families of near-identical tracks.
@@ -73,6 +74,37 @@ labels and predictions, and a shared residual with τ² = 0.05 on 20 principal c
 gives the earlier base model (`TrackPilot(X, anchor, **BASE)`), which reproduces the paper's earlier frozen runs.
 On one CPU core, `suggest` and `predict` each take about 5 s for a 1,353-variant element with 1,018 tracks, most of it
 to read the 34-MB prediction table.
+
+### Scoring a region with AlphaGenome
+
+`trackpilot score-alphagenome` scores every substitution of a region (1-based, inclusive, GRCh38) by in-silico
+mutagenesis, with the calls that produced the paper's predictions: 1-Mb context centred on the region, the
+recommended CAGE, DNase and ATAC scorers, default checkpoint, raw scores. It needs your own API key in the
+environment variable `ALPHAGENOME_API_KEY` (read from the environment only, never printed or written; AlphaGenome's
+terms of use apply).
+
+```bash
+export ALPHAGENOME_API_KEY=...
+# AlphaGenome 1 (pip install -e ".[alphagenome]"): the tracks of every human biosample at once
+trackpilot score-alphagenome --region chr11:5227001-5228000 -o predictions.tsv.gz
+# AlphaGenome 2 (pip install -e ".[alphagenome2]", Python >= 3.11): one condition per request
+trackpilot score-alphagenome --model 2 --list-conditions -o conditions.tsv
+trackpilot score-alphagenome --model 2 --region chr11:5227001-5228000 -o predictions.tsv.gz \
+    --condition EFO:0002067 EFO:0001187 UBERON:0002107        # K562, HepG2, liver
+```
+
+AlphaGenome 2 predicts for one condition (a tissue or cell type, named by an ontology CURIE such as `EFO:0002067`
+for K562) per request, so the region is scored once per `--condition`, in 10-bp requests sent 5 at a time
+(`--workers`). The candidate tracks are those of the conditions you name: name your cell type's condition (for
+`--anchor`) and others to choose from. In the paper, a rule fixed before scoring took 22 conditions: those of the two
+cell types, six related conditions for each and eight others at random. `--list-conditions` writes the supported
+conditions with the imputation mode of each output type (`observed`, `imputed_supported` or `imputed_exploratory`).
+The output keeps the columns `condition` and `imputation_mode`, and each `track_name` starts with its condition
+(`EFO:0002067|...`), so that equally named tracks of different conditions stay apart. Only observed tracks are kept
+by default, as in the paper's primary analysis; `--all-tracks` keeps the imputed tracks too. A condition with no
+observed CAGE, DNase or ATAC output is refused before any scoring unless `--all-tracks` is given. The two extras pin
+different versions of the `alphagenome` client (0.10.0 for AlphaGenome 1, as in the paper; ≥ 2.1 for AlphaGenome 2),
+so install the one for the model you use.
 
 ## Repository layout
 
