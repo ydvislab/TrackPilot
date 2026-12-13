@@ -36,6 +36,6 @@ jobs:
       - name: Supplementary tables regenerate from the tracked results
         run: |
           python paper/make_supplement.py
-          git diff --exit-code paper/supp_tables.tex
+          git diff --exit-code paper/supp_tables.tex paper/supp_ag2.tex paper/table1.tex
       - name: Syntax check (analysis scripts)
         run: python -m py_compile pilot/scripts/*.py paper/*.py
