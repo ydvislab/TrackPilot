@@ -1,0 +1,10 @@
+model	scenario	loci	default	trackpilot_k8	best_track	gain_k8
+AlphaGenome 1	all	63	0.4638	0.4946	0.5401	0.0308
+AlphaGenome 1	hide_exact	63	0.4019	0.4509	0.5266	0.0490
+AlphaGenome 1	hide_matched	63	0.3762	0.4503	0.5241	0.0741
+AlphaGenome 2 (observed)	all	63	0.4597	0.4988	0.5328	0.0391
+AlphaGenome 2 (observed)	hide_exact	63	0.4050	0.4448	0.4927	0.0397
+AlphaGenome 2 (observed)	hide_matched	63	0.3740	0.4171	0.4680	0.0432
+AlphaGenome 2 (all)	all	63	0.4572	0.4975	0.5405	0.0403
+AlphaGenome 2 (all)	hide_exact	63	0.4164	0.4502	0.5081	0.0338
+AlphaGenome 2 (all)	hide_matched	63	0.3805	0.4243	0.4841	0.0438

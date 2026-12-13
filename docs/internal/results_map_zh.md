@@ -9,7 +9,7 @@
 - **基础模型（base model）**：去掉三个组件的 TrackPilot（`trackpilot.core.BASE`，即原来的 v2）。三个组件是 asinh 变换、
   以正值为中心的斜率先验和共享残差。
 - **测试单元**：开发时没有用到的单元。Siraj 63 个位点（每个两种细胞类型）、Kircher 11 个区域（17 个实验）、
-  神经元 80 个区域。另有从未进入开发的数据：全部 Enformer 预测和 5 个小鼠细胞区域。
+  神经元 80 个区域。另有从未进入开发的数据：全部 Enformer 和 AlphaGenome 2 预测，以及 5 个小鼠细胞区域。
 - **开发单元**：Siraj 62 个位点、神经元 79 个区域、Kircher 5 个开发实验。只用来做选择（v3 的组件、CODA 风格基线的
   κ、交叉位点先验的 λ），不用来报告精度结论。
 
@@ -43,6 +43,7 @@
 | 9 | 逐位点差异 | v3 | Siraj 测试单元 | ✔ | — | Fig. S1 |
 | 10 | 开发记录：35 种配置 | 候选配置 | 开发单元 | ✔ | Methods “Model development” | Table S2、S3 |
 | 11 | 基础模型早先的检验 | 基础模型（早先的运行） | 全部单元 | ✔ | Methods “Model development” 一句 | Table S1 |
+| 24 | AlphaGenome 2：事先规定的检验 A1–A4，全部成立；描述性对比 AlphaGenome 1 | v3（冻结，不改参数） | Siraj 63 个测试位点，22 个条件，47 条实测轨道 | ✔（2026-12-13） | 摘要、引言、Methods “Predictions”和“Held-out data and tests”、3.6 末段、讨论、局限 | 暂无（`results/ag2/`；规格和结果见 `ag2_generalisation_zh.md`） |
 
 ### 正在补跑或刚算出的结果（均为 v3）
 
