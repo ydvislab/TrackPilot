@@ -318,12 +318,12 @@ variant at a time; AlphaGenome; 20 repeats; mean over units.}
 \end{figure*}
 
 \begin{table*}[t]
-\caption{Held-out accuracy of \tp{} against the label-free default (AlphaGenome; 20 repeats; mean over units):
-Spearman $\rho$ of the default on held-out variants; \tp{} minus the default after $k$ measurements; at $k=8$, the
-95\% bootstrap interval over units and the number of units in which \tp{} is better. Kircher has no list of related
-cell types.}
+\caption{Held-out accuracy of \tp{} against the label-free default (AlphaGenome; in the last three rows, AlphaGenome 2
+with the 47 observed tracks of 22 conditions; 20 repeats; mean over units): Spearman $\rho$ of the default on held-out
+variants; \tp{} minus the default after $k$ measurements; at $k=8$, the 95\% bootstrap interval over units and the
+number of units in which \tp{} is better. Kircher has no list of related cell types.}
 \label{tab:main}
-% paper/table1.tex, written by paper/make_supplement.py from results/v3/summary.tsv
+% paper/table1.tex, written by paper/make_supplement.py from results/v3/summary.tsv and results/ag2/summary.tsv
 {\footnotesize\input{table1}}
 \end{table*}
 
@@ -388,7 +388,19 @@ squares can only keep or reverse its ranking, and it was 0.031--0.041 below the 
 \subsection{Other models and species}
 \label{sec:second}
 
-We repeated the evaluation in three further settings (Supplementary Tables~S5 and S7). First, we used AlphaGenome
+With AlphaGenome 2, the frozen method held on the 63 Siraj loci in a test whose condition panel, four tests and
+decision rule were fixed before any prediction was made (Methods; Supplementary Section~S3). \tp{} was to be
+non-inferior to the default at $k=8$ with matched tracks, as in V2, and at $k=2$ in every scenario, as in V3, and
+better than the default at $k=8$ without matched tracks or at $k=16$ with only related tracks. All four tests held.
+The 47 observed tracks of 22 conditions gave defaults close to those of the 1,018 AlphaGenome tracks
+(Table~\ref{tab:main}; $\rho = 0.460$, 0.405 and 0.374, against 0.464, 0.402 and 0.376). The mean accuracy of \tp{} was
+above the default at every $k$ in all three scenarios, and at $k=8$ it gained 0.039--0.043 ($P<10^{-6}$), with no
+locus more than 0.05 below the default. Without matched tracks the gains were smaller than with AlphaGenome (0.040 and
+0.043, against 0.049 and 0.074), and so was the room for them: the best single track reached 0.493 and 0.468, against
+0.527 and 0.524. Adding the 129 imputed tracks changed the gains at $k=8$ by at most 0.006; with one measurement and
+no matched tracks, the mean was then 0.006 below the default.
+
+We also repeated the evaluation in three earlier settings (Supplementary Tables~S5 and S7). First, we used AlphaGenome
 checkpoints that had not been trained on the tested regions (Methods). The defaults were weaker, and at $k=8$ \tp{}
 gained 0.044--0.073 on the Siraj loci and 0.011 and 0.061 on the Kircher regions. Second, we replaced AlphaGenome with
 Enformer. The gains at $k=8$ were 0.046--0.069 on 20 Siraj loci and 0.031 and 0.121 on the Kircher regions. Third, we
@@ -396,18 +408,6 @@ tested five regions in mouse cell lines, which no human track profiles. \tp{} ga
 0.043--0.056 with Enformer. In these settings, one or two measurements could lower the mean below the default by up
 to 0.025, but from three measurements on the mean was at most 0.002 below it. In neurons, Enformer's defaults were as
 weak as AlphaGenome's ($\rho = 0.050$--0.070), and \tp{} was up to 0.018 below the default.
-
-Finally, we replaced AlphaGenome with AlphaGenome 2 on the 63 Siraj loci. The condition panel, four tests and a
-decision rule were fixed before any prediction was made (Methods): \tp{} should be non-inferior to the default at $k=8$
-with matched tracks, as in V2, and at $k=2$ in every scenario, as in V3, and better than the default at $k=8$ without
-matched tracks or at $k=16$ with only related tracks. All four tests held. With 47 tracks instead of 1,018, the
-defaults were close to those of AlphaGenome ($\rho = 0.460$, 0.405 and 0.374, against 0.464, 0.402 and 0.376). At
-$k=8$, \tp{} gained 0.039 (interval 0.025--0.055) over the matched mean, 0.040 (0.029--0.053) over the related-cell
-mean and 0.043 (0.027--0.062; $P=3\times10^{-7}$) over the all-track mean, and no locus fell more than 0.05 below the
-default. The mean was above the default at every $k$ in all three scenarios, by at least 0.005. Without matched tracks
-the gains were smaller than with AlphaGenome, and so was the room for them: the best single track reached 0.493 and
-0.468, against 0.527 and 0.524. Adding the 129 imputed tracks changed the gains at $k=8$ by at most 0.006; one
-measurement without matched tracks then left the mean 0.006 below the default.
 
 %===============================================================================
 \section{Discussion}
@@ -432,6 +432,11 @@ fits.
 
 The gains were largest where the default was weak. Where some tracks followed the assay, eight measurements added
 0.03 to the matched tracks and 0.05--0.07 when there were none. This is the situation of cell types without tracks, such as patient-derived lines.
+
+A newer model does not make this step unnecessary. On the same loci, the matched tracks of AlphaGenome 2 were no more
+accurate than those of AlphaGenome (0.460 against 0.464), and \tp{} still gained 0.04 over them. The gains depend on
+the candidates, however: with 47 instead of 1,018 tracks, the best single track was weaker when matched tracks were
+hidden, and so were the gains. Scoring more conditions would give the method more to choose from.
 
 This study has limitations. The evaluation is retrospective: panels were drawn from saturation mutagenesis data, with
 their noise, and the main scenarios hide the tracks of profiled cell types instead of studying unprofiled ones. The test
@@ -474,8 +479,9 @@ Kircher et al. deposited their data in GEO (GSE126550) \citep{kircher2019saturat
 from the \href{https://github.com/kircherlab/MPRA_SaturationMutagenesis}{Kircher lab repository}. The Siraj et al.
 saturation mutagenesis data are available from Zenodo under CC-BY-NC \citep{siraj2025data} and are not redistributed
 with TrackPilot. The neuron MPRA data are available from ENCODE (ENCSR548AQS, files ENCFF958ZLG and ENCFF752NFF, CC
-BY 4.0) \citep{kosicki2025mpra}. The development/test split, selection rule, test specifications, code for regenerating
-predictions, and derived tables are available on \href{https://github.com/ydvislab/TrackPilot}{GitHub}.
+BY 4.0) \citep{kosicki2025mpra}. The development/test split, selection rule, test specifications, the AlphaGenome 2
+condition panel, code for regenerating predictions (AlphaGenome and AlphaGenome 2 need the user's own API key), and
+derived tables are available on \href{https://github.com/ydvislab/TrackPilot}{GitHub}.
 
 \bibliographystyle{abbrvnat}
 \bibliography{refs}

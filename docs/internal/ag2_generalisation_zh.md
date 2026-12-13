@@ -206,4 +206,10 @@ python paper/ag2_results.py                             # -> results/ag2/
 - 结果 §3.6 末段；
 - 讨论和局限。
 
-AlphaGenome 2 的结果没有放进补充材料。
+同日又改写为：
+- Table 1 加入 AlphaGenome 2 的三行；
+- 结果 §3.6 以 AlphaGenome 2 开头；
+- 讨论加了一段“更新的模型并不能省去这一步”；
+- Data availability 提到条件面板。
+
+补充材料新增第 S3 节（Table S8–S11），包括条件面板、A1–A4、与 AlphaGenome 的对比、各 k 的准确度。这些表由 `paper/make_supplement.py` 从 `results/ag2/` 生成，CI 检查它们与已提交的结果一致。

@@ -1,6 +1,7 @@
 % Supplementary Data, in the journal's template (one column for the wide tables).
-% Tables S3 and S5-S8 come from supp_tables.tex, written by paper/make_supplement.py from results/v3; do not edit
-% them here. Tables S1, S2 and S4 cite their source files.
+% Table S3 and the tables of Section S2 come from supp_tables_dev.tex and supp_tables.tex, and those of Section S3
+% from supp_ag2.tex, all written by paper/make_supplement.py from results/v3 and results/ag2; do not edit them here.
+% Tables S1, S2 and S4 cite their source files.
 \documentclass[webpdf,modern,large]{oup-authoring-template}
 
 \usepackage{booktabs}
@@ -192,14 +193,61 @@ minus every comparison at $k=8$; Table~S7, the experiments in mouse cell lines. 
 
 \input{supp_tables}
 
-\section*{S3 Reproducing the analyses}
+\section*{S3 AlphaGenome 2}
+
+AlphaGenome 2 appeared after the AlphaGenome predictions of the main text were made. We asked whether the frozen
+method, with no parameter changed, still held on the 63 Siraj test loci with it. The specification
+(\texttt{docs/internal/ag2\_generalisation\_zh.md}), the scoring script (\texttt{pilot/scripts/alphagenome2\_score.py}),
+the analysis code (\texttt{paper/ag2\_results.py}) and an offline test with a simulated client
+(\texttt{tests/test\_ag2\_pipeline.py}) were committed before any AlphaGenome 2 prediction was requested; the condition
+panel and the timing that set its size were committed before the test loci were scored. Nothing was changed after
+that.
+
+\textbf{Scoring.} Client 2.1.0 of \texttt{alphagenome} (\texttt{alphagenome.models.v2}), default checkpoint, human,
+1-Mb context centred on each 200-bp element, all 600 substitutions, and the recommended CAGE, DNase and ATAC scorers
+(raw scores of the change in $\log_2$ summed signal over 501~bp), as for AlphaGenome. Each request returns the tracks
+of one condition (a tissue or cell type, named by a compound ontology term), and each track is marked as observed or
+as imputed (supported or exploratory).
+
+\textbf{Condition panel.} From metadata only (\texttt{alphagenome2\_score.py conditions} and \texttt{select}).
+Eligible conditions are human conditions with at least one observed CAGE, DNase or ATAC track (635 of 2,799).
+Matched conditions are all eligible conditions whose biosample name contains K562 or HepG2 (one each). Related
+conditions match the keywords of the Enformer test in their biosample name (HepG2: liver, hepatocyte, HuH-7; K562:
+CD34, common myeloid progenitor, hematopoietic multipotent progenitor, HL-60, myelocyte, bone marrow), at most six per
+cell line drawn at random. The other conditions are drawn at random from the rest, $\max(8, N-{}$matched${}-{}$related$)$
+of them, where $N=\min(48,\max(16,\lfloor 24\,\mathrm{h}/(63\,t)\rfloor))$ and $t$ is the time per locus and condition
+measured on one development locus. With $t = 66$~s, $N=20$, and the minimum of eight other conditions gave 22
+(Table~\ref{tab:ag2panel}). Matched and related tracks are then defined as for AlphaGenome.
+
+\textbf{Track sets, tests and decision.} The primary analysis uses the observed tracks of the panel; the secondary
+analysis adds the imputed tracks and is reported without entering the decision. Scenarios, protocol and repeats are
+those of the main text, with the comparisons used for Enformer (random and largest-effect panels; the best single
+track as a reference). Four tests were specified (Table~\ref{tab:ag2tests}). A1 and A2 repeat V2 and V3 of the main
+text. A3 asks for a mean gain of at least 0.03 over the all-track mean in the unprofiled scenario at $k=8$, with
+$P<0.05$. A4 asks for a positive mean gain over the related-cell mean in the related-only scenario at $k=16$, with
+$P<0.05$. The method was to be declared to hold on AlphaGenome 2 if A1 and A2 held, and A3 or A4.
+
+\textbf{Results.} All 1,386 requests (63 loci $\times$ 22 conditions) succeeded. All four tests held, with both track
+sets (Table~\ref{tab:ag2tests}). Table~\ref{tab:ag2models} sets the results beside those of AlphaGenome on the same
+loci, and Table~\ref{tab:ag2k} gives accuracy against $k$.
+
+\textbf{Limitations.} The panel holds 47 observed tracks, against 1,018 tracks with AlphaGenome, and its size was set
+by the time the API took; the two models' absolute accuracies are therefore not directly comparable. K562 and HepG2
+data were used to train both models. AlphaGenome 2 offers a single cross-validation checkpoint, so the
+training-exposure analysis of the main text was not repeated. Only the Siraj test loci were scored.
+
+\input{supp_ag2}
+
+\section*{S4 Reproducing the analyses}
 
 {\sloppy
 The package reproduces every frozen result of the base model (\texttt{pilot/scripts/trackpilot\_reproduce.py},
 \texttt{tests/test\_reproduce.py}, with \texttt{trackpilot.core.BASE}). Development: \texttt{pilot/scripts/v3\_split.py},
 \texttt{v3\_eval.py run/summary/select}; held-out tests: \texttt{v3\_eval.py test}; all held-out results of the main
 text and of Section~S2: \texttt{pilot/scripts/v3\_paper.py} (runs) and \texttt{paper/v3\_results.py} (the tracked
-tables \texttt{results/v3/by\_unit.tsv} and \texttt{summary.tsv}); tables and figures:
-\texttt{paper/make\_supplement.py} and \texttt{paper/make\_all\_figures.sh}.\par}
+tables \texttt{results/v3/by\_unit.tsv} and \texttt{summary.tsv}); AlphaGenome 2 (Section~S3):
+\texttt{pilot/scripts/alphagenome2\_score.py} (with the user's own API key), \texttt{v3\_paper.py run siraj\_ag2} and
+\texttt{siraj\_ag2\_all}, and \texttt{paper/ag2\_results.py} (the tracked tables in \texttt{results/ag2}); tables and
+figures: \texttt{paper/make\_supplement.py} and \texttt{paper/make\_all\_figures.sh}.\par}
 
 \end{document}

@@ -43,7 +43,7 @@
 | 9 | 逐位点差异 | v3 | Siraj 测试单元 | ✔ | — | Fig. S1 |
 | 10 | 开发记录：35 种配置 | 候选配置 | 开发单元 | ✔ | Methods “Model development” | Table S2、S3 |
 | 11 | 基础模型早先的检验 | 基础模型（早先的运行） | 全部单元 | ✔ | Methods “Model development” 一句 | Table S1 |
-| 24 | AlphaGenome 2：事先规定的检验 A1–A4，全部成立；描述性对比 AlphaGenome 1 | v3（冻结，不改参数） | Siraj 63 个测试位点，22 个条件，47 条实测轨道 | ✔（2026-12-13） | 摘要、引言、Methods “Predictions”和“Held-out data and tests”、3.6 末段、讨论、局限 | 暂无（`results/ag2/`；规格和结果见 `ag2_generalisation_zh.md`） |
+| 24 | AlphaGenome 2：事先规定的检验 A1–A4，全部成立；描述性对比 AlphaGenome 1 | v3（冻结，不改参数） | Siraj 63 个测试位点，22 个条件，47 条实测轨道 | ✔（2026-12-13） | 摘要、引言、Methods “Predictions”和“Held-out data and tests”、Table 1 最后三行、3.6 第一段、讨论（新模型一段）、局限、Data availability | 第 S3 节，Table S8–S11（`paper/supp_ag2.tex`，由 `make_supplement.py` 从 `results/ag2/` 生成；S2 的补跑表加入后编号会后移） |
 
 ### 正在补跑或刚算出的结果（均为 v3）
 

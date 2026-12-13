@@ -2,10 +2,13 @@
     python paper/make_supplement.py
 Inputs: results/v3/summary.tsv, results/v3/by_unit.tsv (paper/v3_results.py), results/v3/dev_selection.tsv
 (pilot/scripts/v3_eval.py select), the further analyses in results/v3 (paper/v3_extra_results.py) and
-results/v3/cross_locus (pilot/scripts/cross_locus_v3.py). Writes paper/table1.tex and paper/table2.tex (main text), paper/supp_tables_dev.tex
-(Table S3) and paper/supp_tables.tex (Section S2). No number is typed by hand.
+results/v3/cross_locus (pilot/scripts/cross_locus_v3.py); for AlphaGenome 2, results/ag2 (paper/ag2_results.py) and
+docs/internal/ag2_conditions.tsv. Writes paper/table1.tex and paper/table2.tex (main text), paper/supp_tables_dev.tex
+(Table S3), paper/supp_tables.tex (Section S2) and paper/supp_ag2.tex (Section S3). No number is typed by hand.
 """
 import json
+import os
+import re
 
 import numpy as np
 import pandas as pd
@@ -66,8 +69,23 @@ def row(ds, scen, method, k):
     return None if r.empty else r.iloc[0]
 
 
+A2R = "results/ag2"
+A2_TRACKS = {"observed": "observed tracks", "all": "all tracks, imputed ones included"}
+
+
+def ag2_summary():
+    """results/ag2/summary.tsv (paper/ag2_results.py), or None before the AlphaGenome 2 run."""
+    p = f"{A2R}/summary.tsv"
+    return pd.read_csv(p, sep="\t") if os.path.exists(p) else None
+
+
+def ag2_row(a2, tracks, scen, method, k):
+    r = a2[(a2.tracks == tracks) & (a2.scenario == scen) & (a2.method == method) & (a2.k == k)]
+    return None if r.empty else r.iloc[0]
+
+
 def table1():
-    """Held-out accuracy against the label-free default, AlphaGenome."""
+    """Held-out accuracy against the label-free default: AlphaGenome, then AlphaGenome 2 (observed tracks)."""
     ks = [1, 2, 4, 8, 16]
     lines = [r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llr" + "r" * len(ks) + "rr@{}}", r"\toprule",
              r" & & Default & \multicolumn{" + str(len(ks)) + r"}{c}{\tp{} $-$ default, $k$ measured} & \multicolumn{2}{c}{$k=8$} \\",
@@ -83,6 +101,17 @@ def table1():
             lines.append(f"{DATA[ds][0] if first else ''} & {SCEN[scen]} & {f(r8.default, sign=False)} & "
                          + " & ".join(vals) + f" & {f(r8.vs_default_lo)} to {f(r8.vs_default_hi)} & "
                          f"{int(r8.vs_default_better)}/{int(r8.units)} \\\\")
+            first = False
+    a2 = ag2_summary()
+    if a2 is not None:
+        lines.append(r"\midrule")
+        first = True
+        for scen in ["all", "hide_exact", "hide_matched"]:
+            r8 = ag2_row(a2, "observed", scen, "pilot", 8)
+            vals = [f(ag2_row(a2, "observed", scen, "pilot", k).vs_default) for k in ks]
+            lines.append(f"{'AlphaGenome 2: Siraj, ' + str(int(r8.units)) + ' loci' if first else ''} & {SCEN[scen]} & "
+                         f"{f(r8.default, sign=False)} & " + " & ".join(vals) + f" & {f(r8.lo)} to {f(r8.hi)} & "
+                         f"{int(r8.better)}/{int(r8.units)} \\\\")
             first = False
     lines += [r"\bottomrule", r"\end{tabular*}"]
     open("paper/table1.tex", "w", encoding="utf8").write("\n".join(lines) + "\n")
@@ -401,6 +430,154 @@ def table_cross_locus():
                        r"Scenario & $k$ & $m$ & Default & Single & Cross-locus & $-$ single & Positive", body)
 
 
+def tex(s):
+    return re.sub(r"([&%#_$])", r"\\\1", str(s))
+
+
+A2_ROLES = [("matched_HEPG2", "Matched, HepG2"), ("matched_K562", "Matched, K562"),
+            ("related_HEPG2", "Related to HepG2"), ("related_K562", "Related to K562"),
+            ("other", "Other, drawn at random")]
+A2_OUT = ["CAGE", "DNASE", "ATAC"]
+
+
+def ag2_tracks():
+    return pd.read_csv(f"{A2R}/tracks.tsv", sep="\t")
+
+
+def table_ag2_panel():
+    panel = pd.read_csv("docs/internal/ag2_conditions.tsv", sep="\t")
+    t = ag2_tracks()
+    body = []
+    for role, label in A2_ROLES:
+        g = t[t.role == role]
+        obs = g[g.imputation_mode == "observed"].groupby("output_type").tracks.sum()
+        body.append(f"{label} & " + "; ".join(tex(n) for n in panel[panel.role == role].biosample_name) + " & "
+                    + " & ".join(str(int(obs.get(o, 0))) for o in A2_OUT)
+                    + f" & {int(g[g.imputation_mode != 'observed'].tracks.sum())} \\\\")
+    obs = t[t.imputation_mode == "observed"].groupby("output_type").tracks.sum()
+    body += [r"\midrule", f"All & {len(panel)} conditions & " + " & ".join(str(int(obs.get(o, 0))) for o in A2_OUT)
+             + f" & {int(t[t.imputation_mode != 'observed'].tracks.sum())} \\\\"]
+    head = (r" & & \multicolumn{3}{c}{Observed tracks} & \\ \cmidrule(lr){3-5}"
+            r" Role & Conditions (biosample) & CAGE & DNase & ATAC & Imputed")
+    return small_table(
+        "tab:ag2panel",
+        r"AlphaGenome 2 condition panel, chosen from metadata by the rule fixed before scoring (Section~S3), and its"
+        r" candidate tracks (the same for every locus). Observed tracks are the candidates of the primary analysis;"
+        r" imputed tracks (supported or exploratory) were added only in the secondary analysis. Sources:"
+        r" \texttt{docs/internal/ag2\_conditions.tsv}, \texttt{results/ag2/tracks.tsv}.",
+        r"@{}lp{7.4cm}rrrr@{}", head, body)
+
+
+def table_ag2_tests():
+    """A1-A4 as written by paper/ag2_results.py (results/ag2/decision.txt), primary and secondary track sets."""
+    scen = {"profiled": "all", "all": "all", "hide_exact": "hide_exact", "hide_matched": "hide_matched",
+            "unprofiled": "hide_matched", "related only": "hide_exact"}
+    pat = re.compile(r"^(A\d) (.+?), k=(\d+): TrackPilot - default = ([+-]\d\.\d+)(.*?)-> (HOLDS|FAILS)")
+    blocks = re.split(r"^== ", open(f"{A2R}/decision.txt").read(), flags=re.M)[1:]
+    body = []
+    for blk in blocks:
+        primary = blk.startswith("PRIMARY")
+        body.append(r"\multicolumn{4}{@{}l}{\textit{" + ("Observed tracks (primary; the decision)" if primary else
+                    "All tracks, imputed ones included (secondary; not part of the decision)") + r"}} \\")
+        last = None
+        for line in blk.splitlines():
+            m = pat.match(line)
+            if m:
+                test, sc, k, mean, rest, res = m.groups()
+                sc = scen[sc]
+                lb = re.search(r"lower bound ([+-]\d\.\d+)", rest)
+                harm = re.search(r"harmed \(D < -0\.05\) (\d+)/(\d+), upper bound (\d\.\d+)", rest)
+                p = re.search(r"P = ([0-9.e+-]+)", rest)
+                crit = []
+                if lb:
+                    crit.append(f"LB {f(float(lb.group(1)))} $>-0.02$")
+                if harm:
+                    crit.append(f"{harm.group(1)}/{harm.group(2)} loci $<-0.05$, UB {float(harm.group(3)):.3f} $\\le0.15$")
+                if p:
+                    crit.append((r"mean $\ge0.03$, " if test == "A3" else r"mean $>0$, ")
+                                + f"$P={pval(float(p.group(1))).strip('$')}<0.05$")
+                comp = (f"$k={k}$: \\tp{{}} $-$ default, {SCEN[sc]}" if test == "A2" else
+                        f"{SCEN[sc]}, $k={k}$: \\tp{{}} $-$ {DEFAULT_NAME[sc]}")
+                if test == last:
+                    comp = r"\phantom{$k=" + k + r"$: }" + SCEN[sc]
+                body.append(f"{test if test != last else ''} & {comp} & {f(float(mean))} & "
+                            + "; ".join(crit) + f"; {res.lower()} \\\\")
+                last = test
+            elif line.startswith("DECISION"):
+                body.append(r"\multicolumn{4}{@{}l}{Decision: " + ("holds (A1 and A2, and A3 or A4)" if "HOLDS ON" in line
+                            else "not supported") + r"} \\")
+    return small_table(
+        "tab:ag2tests",
+        r"Tests of the frozen method with AlphaGenome 2 on the 63 Siraj test loci, specified before any prediction"
+        r" (20 repeats). Mean: \tp{} minus the default; LB: one-sided 95\% bootstrap lower bound over loci; UB:"
+        r" one-sided 95\% Clopper--Pearson upper bound; $P$: one-sided Wilcoxon signed-rank test over loci. A1 and A2"
+        r" repeat V2 and V3 of the main text. Source: \texttt{results/ag2/decision.txt}.",
+        r"@{}lp{5.4cm}rp{6.4cm}@{}", r"Test & Comparison & Mean & Criterion, result", body)
+
+
+def table_ag2_models():
+    """AlphaGenome (results/v3/summary.tsv, Siraj) and AlphaGenome 2 (results/ag2/summary.tsv) on the same 63 loci;
+    results/ag2/vs_ag1.tsv holds the same numbers to four decimals."""
+    a2 = ag2_summary()
+    t = ag2_tracks()
+    n = {"observed": int(t[t.imputation_mode == "observed"].tracks.sum()), "all": int(t.tracks.sum())}
+    models = [("AlphaGenome", lambda sc, m, k: row("siraj", sc, m, k))] + [
+        (f"AlphaGenome 2, {n['observed']} observed tracks" if tr == "observed" else f"AlphaGenome 2, all {n[tr]} tracks",
+         lambda sc, m, k, tr=tr: ag2_row(a2, tr, sc, m, k)) for tr in ["observed", "all"]]
+    body = []
+    for label, get in models:
+        for i, sc in enumerate(["all", "hide_exact", "hide_matched"]):
+            p, best = get(sc, "pilot", 8), get(sc, "best_track", 0)
+            body.append(f"{label if i == 0 else ''} & {SCEN[sc]} & {f(p.default, sign=False)} & "
+                        f"{f(p.rho, sign=False)} & {f(p.rho - p.default)} & {f(best.rho, sign=False)} \\\\")
+    return small_table(
+        "tab:ag2models",
+        r"The same 63 Siraj test loci with AlphaGenome (all CAGE, DNase and ATAC tracks of human biosamples) and"
+        r" AlphaGenome 2 (the panel of Table~\ref{tab:ag2panel}); mean Spearman $\rho$ over loci, 20 repeats. Best"
+        r" track: the single track chosen with all held-out labels, a reference that no method can use. Descriptive:"
+        r" the candidate tracks differ in number and kind. Sources: \texttt{results/v3/summary.tsv},"
+        r" \texttt{results/ag2/summary.tsv}.",
+        r"@{}llrrrr@{}", r"Model & Scenario & Default & \tp{}, $k=8$ & Gain & Best track", body)
+
+
+def table_ag2_k():
+    """Accuracy against k with AlphaGenome 2, both track sets (results/ag2/summary.tsv)."""
+    a2 = ag2_summary()
+    t = ag2_tracks()
+    n = {"observed": int(t[t.imputation_mode == "observed"].tracks.sum()), "all": int(t.tracks.sum())}
+    ks = [1, 2, 4, 8, 16]
+    hdr = r"Scenario & $k$ & Default & \tp{} & Random & Largest effects & $\Delta$ (95\% interval) & Best track \\"
+    out = [r"\begin{longtable}{@{}llrrrrrr@{}}",
+           r"\caption{Accuracy against the number of measured variants $k$ with AlphaGenome 2 on the 63 Siraj test"
+           r" loci (20 repeats; mean over loci). Default: the label-free default of the scenario; random and largest"
+           r" effects: other panels with \tp{}'s inference; $\Delta$: \tp{} minus default with its 95\% bootstrap"
+           r" interval over loci; best track as in Table~\ref{tab:ag2models}. Source:"
+           r" \texttt{results/ag2/summary.tsv}.}\label{tab:ag2k}\\",
+           r"\toprule", hdr, r"\midrule", r"\endfirsthead", r"\toprule", hdr, r"\midrule", r"\endhead"]
+    for tr in ["observed", "all"]:
+        out.append(r"\multicolumn{8}{@{}l}{\textit{" + (f"{n[tr]} observed tracks (primary)" if tr == "observed" else
+                   f"All {n[tr]} tracks, imputed ones included (secondary)") + r"}} \\")
+        for sc in ["all", "hide_exact", "hide_matched"]:
+            best = ag2_row(a2, tr, sc, "best_track", 0)
+            for k in ks:
+                p = ag2_row(a2, tr, sc, "pilot", k)
+                cells = [f(p.default, sign=False), f(p.rho, sign=False)]
+                for m in ["random", "topeffect"]:
+                    r = ag2_row(a2, tr, sc, m, k)
+                    cells.append(f(r.rho, sign=False) if r is not None else "--")
+                cells += [ci(p.vs_default, p.lo, p.hi), f(best.rho, sign=False) if k == ks[0] else ""]
+                out.append(f"{SCEN[sc] if k == ks[0] else ''} & {k} & " + " & ".join(cells) + r" \\")
+    out += [r"\bottomrule", r"\end{longtable}"]
+    return "\n".join(out)
+
+
+def supp_ag2():
+    if ag2_summary() is None:
+        return
+    parts = [table_ag2_panel(), table_ag2_tests(), table_ag2_models(), table_ag2_k()]
+    open("paper/supp_ag2.tex", "w", encoding="utf8").write("\n\n".join(parts) + "\n")
+
+
 def supp_tables():
     parts = [r"\begin{figure}[H]", r"\centering", r"\includegraphics{figures/fig_s1_siraj_by_locus.pdf}",
              r"\caption{Per-locus differences on the 63 Siraj test loci at $k=8$ (averaged over repeats and both cell"
@@ -416,4 +593,6 @@ if __name__ == "__main__":
     table1()
     table2()
     supp_tables()
-    print("wrote paper/table1.tex, paper/table2.tex, paper/supp_tables_dev.tex, paper/supp_tables.tex")
+    supp_ag2()
+    print("wrote paper/table1.tex, paper/table2.tex, paper/supp_tables_dev.tex, paper/supp_tables.tex"
+          + (", paper/supp_ag2.tex" if ag2_summary() is not None else ""))
