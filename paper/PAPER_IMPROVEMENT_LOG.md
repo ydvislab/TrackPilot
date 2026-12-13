@@ -13,6 +13,7 @@ a fresh thread for every review. A first attempt with gpt-6-astra crashed inside
 | Round 1 (GPT rewrite, audited) | 6/10 | No | Restructured around benefit and losses → panel choice → components → transfer; sequential vs one-round named; "safe" removed; scenario table; method text checked against code |
 | Round 2 (GPT revision + Claude edits) | not re-scored | - | One-round results promoted (abstract, §3.2, conclusion); masking and family assignment defined; budget per experiment; provenance separated; decision thresholds separated; imputed-track recital condensed; 7 pages |
 | Final (after merge, moved to supplement S2.1, 7 pages) | 6/10 | Almost | Reviewed in a fresh thread; no critical issues |
+| Round 4 (Claude edits on the final review's five major points) | not re-scored | - | One-round rows and a large-loss column in Table 1; holdouts, thresholds and A1∧A2∧(A3∨A4) stated; acquisition equation; EIG truncation, CODA adaptation, refit rank reversal and uniform-prior limit explained; association framing of the gap; Table S18 (metadata rules); 7 pages |
 
 ## Round 1 Review
 
@@ -423,3 +424,34 @@ The figure values agree with their captions and surrounding prose at the precisi
 **Yes.** The compiled main paper is **7 pages including figures, tables, and references**, exactly at the *Bioinformatics* Original Paper limit. The supplementary PDF is **16 pages**. The main paper has no spare page, so the batch result can take space currently used for detailed development history or repeated sequential statistics. [Bioinformatics author guidelines](https://academic.oup.com/bioinformatics/pages/author-guidelines)
 
 </details>
+
+## Round 4 fixes (after the final review; not re-reviewed)
+
+Applied by Claude to the five MAJOR points of the final review, keeping 7 pages; every new number was checked against
+`results/v3/summary.tsv`, `results/v3/eig_cover.tsv` and `results/ag2/summary.tsv`.
+
+1. **One-round vs sequential.** Table 1 gains three "Siraj, one round" rows (marked retrospective) and a large-loss
+   column; Results 3.1 gives the one-round gains with intervals (+0.031, +0.044, +0.068) and losses (0, 0, 3);
+   §3.2 keeps the sequential-minus-one-round differences. The duplicate one-round row left Table 2.
+2. **Holdouts and decisions.** The three holdouts are named together; the frozen decision run is placed on the
+   loci excluded from configuration selection, the one-round analysis after it. "Large loss" is defined at first use
+   (and in the abstract). The −0.02 margin and the 15% tolerance cite their documented rationale (earlier
+   preregistration: a quarter of a 0.08 Kircher gain; about one locus in seven). AG2 rule written as A1∧A2∧(A3∨A4);
+   A3's interval (+0.027 to +0.062) added.
+3. **Acquisition and comparators.** Acquisition score given as Eq. (3). EIG truncation to 100/300 hypotheses with
+   its posterior coverage (as little as 23%/62% in unprofiled Siraj, Table S12). The CODA / MODEL SELECTOR adaptation
+   is stated (their EIG choice and prior, our likelihood, no metadata). The uniform-prior ablation is said not to
+   separate the anchor from the matched tracks. Ablation renamed "base single-track slope prior" (generator). The
+   least-squares refit loss is explained by slope-sign reversal.
+4. **Discussion.** 39–50% framed against the evaluation-label reference; the quartile result restricted to Siraj
+   and framed as association, not a rule; each auxiliary analysis given its purpose; conclusion notes that Kircher
+   evidence rests on the masked scenario.
+5. **Scenarios.** Abstract wording "matched tracks available, masked with related tracks available, or both
+   masked"; label-free preprocessing over all variants stated; AlphaGenome and Enformer scoring separated; the
+   metadata rules now point to the new supplementary Section S5 / Table S18 (`paper/track_rules.py`,
+   `results/v3/track_rules.tsv`).
+
+Cheap fixes: Fig. S1 cited for k = 8 only; Table 2 reference row "evaluation labels"; Table S7 caption likewise;
+Fig. 3 caption "mean of the seven excluded proxy tracks"; Table S8 caption notes that the offset-free prediction
+also drops the shared residual. CI now also checks `supp_tracks.tex` and `table2.tex`.
+

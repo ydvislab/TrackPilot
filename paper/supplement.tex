@@ -215,8 +215,8 @@ metadata, a prior favouring tracks that agree with the all-track mean (weight $\
 and panels chosen by expected information gain, and return the most probable track or the posterior average. Their
 shortfall against \tp{} was largest with matched tracks, which they do not use (Table~S6).
 
-\textbf{Where the gain is.} Across the Siraj test loci the gain grew with the gap between the default and the best
-single track: it was 0.092--0.200 in the quarter of loci with the largest gap and $-0.002$ to 0.014 in the quarter
+\textbf{Where the gain is.} Across the Siraj test loci the gain was associated with the gap between the default and
+the best single track chosen with evaluation labels: it was 0.092--0.200 in the quarter of loci with the largest gap and $-0.002$ to 0.014 in the quarter
 with the smallest (Table~S10).
 
 \textbf{Direction of effects.} The share of significant held-out variants whose sign was predicted correctly rose by
@@ -290,6 +290,18 @@ tables \texttt{results/v3/by\_unit.tsv} and \texttt{summary.tsv}); the further a
 \texttt{paper/v3\_extra\_results.py}; AlphaGenome 2 (Section~S3):
 \texttt{pilot/scripts/alphagenome2\_score.py} (with the user's own API key), \texttt{v3\_paper.py run siraj\_ag2} and
 \texttt{siraj\_ag2\_all}, and \texttt{paper/ag2\_results.py} (the tracked tables in \texttt{results/ag2}); tables and
-figures: \texttt{paper/make\_supplement.py} and \texttt{paper/make\_all\_figures.sh}.\par}
+figures: \texttt{paper/make\_supplement.py} and \texttt{paper/make\_all\_figures.sh}; the track counts of
+Section~S5: \texttt{paper/track\_rules.py} (\texttt{results/v3/track\_rules.tsv}).\par}
+
+\section*{S5 Matched and related tracks}
+
+The scenarios of the main text are defined by two metadata rules applied to every track before masking
+(Table~S18). Matched tracks, or proxy tracks where the assayed cells have no exact match, are those whose biosample
+or track name contains one of the keywords of the assayed cells. Related tracks, defined for Siraj and the neurons
+only, are the remaining tracks whose biosample name is exactly one of a list fixed before evaluation. The rules
+were written from the track metadata, without labels; the AlphaGenome 2 lists are those of its conditions
+(Table~S14).
+
+\input{supp_tracks}
 
 \end{document}

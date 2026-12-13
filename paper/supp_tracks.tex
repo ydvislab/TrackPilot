@@ -1,0 +1,31 @@
+\begin{table}[H]
+\centering
+\caption{Metadata rules of the availability scenarios and the tracks they select on the held-out units (AlphaGenome / Enformer). Matched or proxy tracks contain one of the keywords in their biosample or track name (case-insensitive); related tracks have one of a predefined list of biosample names exactly and are not matched. Counts are of tracks retained after dropping those with missing scores or zero variance (AlphaGenome 1,018, Enformer 1,322); --: not scored. Kircher and mouse cells have no related list. The Enformer related lists use that model's biosample names; all lists are in \texttt{results/v3/track\_rules.tsv}.}\label{tab:tracks}
+{\footnotesize
+\begin{tabular}{@{}l>{\raggedright}p{.25\textwidth}l>{\raggedright}p{.17\textwidth}>{\raggedright}p{.12\textwidth}ccc@{}}
+\toprule
+Data & Assayed cells & Rule & Keywords & Enformer keywords & Matched & Related names & Related tracks \\
+\midrule
+Siraj & HepG2 & exact & HepG2 & same & 4 / 4 & 6 / 8 & 13 / 8 \\
+ & K562 & exact & K562 & same & 4 / 9 & 6 / 43 & 11 / 45 \\
+Kircher & HeLa: FOXE1 & exact & HeLa & same & 3 / 5 & -- & -- \\
+ & HEL 92.1.7: GP1BA, HBB, HBG1 & proxy & K562 & same & 4 / 9 & -- & -- \\
+ & SK-MEL-28: IRF4 & proxy & melanocyte; SK-MEL & same & 7 / 7 & -- & -- \\
+ & HepG2: LDLR, LDLR.2, SORT1, SORT1-flip, SORT1.2 & exact & HepG2 & same & 4 / 4 & -- & -- \\
+ & HEK293T: MSMB, MYCrs6983267, TERT-HEK & exact & HEK293 & same & 2 / 3 & -- & -- \\
+ & LNCaP + DHT: MYCrs11986220 & exact & LNCaP & same & 1 / 3 & -- & -- \\
+ & SF7996 (glioblastoma): TERT-GBM & proxy & SK-N-SH; astrocyte & same & 9 / 7 & -- & -- \\
+ & glioblastoma (alt.): TERT-GAa, TERT-GSc & proxy & SK-N-SH; astrocyte & same & 9 / 7 & -- & -- \\
+Mouse cells & Neuro-2a: RET, UC88 & proxy & BE2C; SK-N-DZ; SK-N-SH & BE2C; SK-N-DZ; SK-N-SH; neuroblastoma cell line & 3 / 8 & -- & -- \\
+ & MIN6: TCF7L2, ZFAND3 & proxy & islet precursor cell; progenitor cell of endocrine pancreas & islet precursor cell & 2 / 1 & -- & -- \\
+ & NIH/3T3: ZRSh-13, ZRSh-13h2 & proxy & fibroblast & same & 45 / 56 & -- & -- \\
+Neurons & iPSC-derived neurons & exact & CL:0000540; glutamatergic neuron; motor neuron & bipolar neuron; Neurons, & 4 / 2 & 17 / 70 & 36 / 70 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent\textbf{Related biosamples, Siraj, HepG2 (AlphaGenome).} liver; left lobe of liver; right lobe of liver; hepatocyte; HuH-7; HuH-7.5.
+
+\noindent\textbf{Related biosamples, Siraj, K562 (AlphaGenome).} common myeloid progenitor, CD34-positive; hematopoietic multipotent progenitor cell; HL-60; myelocyte; bone marrow; bone marrow cell.
+
+\noindent\textbf{Related biosamples, Neurons, iPSC-derived neurons (AlphaGenome).} WTC11; brain; caudate nucleus; cerebellar cortex; cerebellum; dorsal plus ventral thalamus; dorsolateral prefrontal cortex; ecto neural progenitor cell; frontal cortex; head of caudate nucleus; medulla oblongata; neural progenitor cell; neuronal stem cell; pons; putamen; spinal cord; substantia nigra.
