@@ -209,7 +209,8 @@ The Python CLI reads precomputed scores and track metadata. \texttt{trackpilot s
 an ordered one-round panel ($k=8$ by default). \texttt{trackpilot predict} joins effects by variant
 identifier and returns \texttt{prediction}, the posterior-average output scored in the benchmark.
 The separate \texttt{prediction\_checked} ranking uses the label-free default when the applicability
-check triggers. The CLI can write posterior weights and a report or score variants with the user's
+check triggers, that is, when the permutation $P$ of the evidence for the measured labels
+against 200 permutations of them exceeds 0.5. The CLI can write posterior weights and a report or score variants with the user's
 AlphaGenome API key. Selection and prediction each took about 5\,s on one CPU core for a 34-MB
 table with 1,353 variants and 1,018 tracks, mostly spent reading the table.
 
@@ -249,7 +250,7 @@ AlphaGenome 2 (client 2.1.0, default checkpoint, 1-Mb context) returns one condi
 \citep{deepmind2026alphagenome2}. Under the API time budget we chose 22 conditions: K562, HepG2,
 six related conditions for each and eight randomly drawn others. The primary set contains predictions
 for 47 tracks annotated as observed (four HepG2 and five K562). The secondary set adds 129 imputed
-tracks (Section~S3, Table~S8).
+tracks (Section~S3, Table~S14).
 
 \subsection{Evaluation}
 \label{sec:eval}
@@ -266,11 +267,18 @@ Intervals are pointwise two-sided 95\% unit bootstrap intervals. Decisions use o
 bootstrap lower bounds on mean differences, one-sided 95\% Clopper--Pearson upper bounds on loss
 proportions and one-sided Wilcoxon signed-rank tests.
 
-\textbf{Comparators.} Random panels and panels with the largest absolute default scores use
-\tp{}'s inference. Ridge and LASSO use the scaled raw candidate tracks and the same sequential
-panel, with penalties selected by leave-one-out \citep{hoerl1970ridge,tibshirani1996lasso}. The
+\textbf{Comparators.} Random panels, panels with the largest absolute default scores and panels
+chosen by the expected information gain about the hypothesis, which the disagreement criterion
+approximates, use \tp{}'s inference. Active model selection in the style of CODA and MODEL SELECTOR
+\citep{kay2025coda,okanovic2025modelselector} uses \tp{}'s likelihood without metadata, a prior
+favouring tracks that agree with the all-available-track mean (weight chosen on development units;
+uniform for MODEL SELECTOR) and panels chosen by expected information gain, and returns the most
+probable track or the posterior average. Ridge and LASSO use the scaled raw candidate tracks and the
+same sequential panel, with penalties selected by leave-one-out \citep{hoerl1970ridge,tibshirani1996lasso};
+ridge is also fitted to the residuals of the default calibrated on the panel. The
 least-squares refit reverses the default ranking for a negative slope. The benchmark retains the
-default ranking with a zero slope or fewer than two labels. Ablations rerun selection and fitting. The descriptive
+default ranking with a zero slope or fewer than two labels. Ablations, including a uniform prior over
+tracks with no anchor or families, rerun selection and fitting. The descriptive
 single-track reference is the best on the evaluation split. Selecting the maximum with evaluation
 labels makes it optimistic, especially on small neuronal tiles (Table~S5).
 
@@ -306,7 +314,7 @@ predictions and committed the conditions before scoring test loci (Section~S3). 
 and V3. A3 requires both an unprofiled mean gain of at least 0.030 at $k=8$ and a one-sided
 signed-rank test against zero with $P<0.05$. A4 requires a positive related-only mean at $k=16$ and
 $P<0.05$ by the same test. The prespecified rule requires A1 and A2 and at least one of A3 and A4
-with observed tracks. The imputed-track analysis repeats the tests (Table~S9).
+with observed tracks. The imputed-track analysis repeats the tests (Table~S15).
 
 \textbf{Training-window exposure.} In a separate sensitivity analysis, we used an AlphaGenome
 checkpoint whose held-out genomic folds cover every training window overlapping the assayed locus
@@ -341,9 +349,13 @@ Shading gives pointwise 95\% unit bootstrap intervals for sequential \tp{}.}
 On the 63 Siraj test loci, eight sequential measurements per cell type raised mean $\rho$ to
 0.495, 0.451 and 0.450 in the profiled, related-only and unprofiled scenarios. Gains over the
 respective defaults were 0.031, 0.049 and 0.074, with all three two-sided intervals above zero
-(Table~\ref{tab:main}). Recomputing families from retained tracks gave gains over the defaults of 0.049 in related-only
-and 0.074 in unprofiled Siraj at $k=8$. The primary gains closed 39--50\% of the gap from the default to
-the single track best on the evaluation split ($\rho=0.540$, 0.527 and 0.524).
+(Table~\ref{tab:main}). Recomputing families from retained tracks changed accuracy at $k=8$ by at most 0.001 (gains of
+0.049 and 0.074 in related-only and unprofiled Siraj; Supplementary Table~S6). The primary gains closed
+39--50\% of the gap from the default to the single track best on the evaluation split ($\rho=0.540$,
+0.527 and 0.524). Across loci, the gain grew with this gap: 0.092--0.200 in the quarter with the
+largest gap and $-0.002$ to 0.014 in the quarter with the smallest (Table~S10). The share of
+significant variants with the correct predicted sign rose by 0.032--0.078 on Siraj but not on Kircher
+($-0.041$ and $-0.009$, intervals including zero; Table~S8).
 
 Every evaluated budget gave positive mean gains. With one measurement, gains were 0.007--0.014
 and the unprofiled interval included zero. From $k=2$, every pointwise interval excluded zero
@@ -364,15 +376,18 @@ mean change was a loss of 0.011 in profiled neurons at $k=16$. Every interval in
 (Fig.~\ref{fig:curves}d, Table~\ref{tab:main}). The unprofiled gain of 0.004 at $k=8$ had a lower
 bound of $-0.011$, meeting V4 (Table~S4). At that budget, 35 of 80 unprofiled regions improved
 and 20 of 80 lost more than 0.05. The base model fell as much as 0.034 below the unprofiled default.
+The applicability check returned the default in 38--40\% of neuron runs and 5--8\% of Siraj and
+Kircher runs, and changed mean accuracy at $k=8$ by at most 0.004 (Table~S9).
 
 \subsection{Panel choice and posterior weights}
 
 \begin{table*}[t]
 \caption{Mean Spearman correlations and differences (sequential \tp{} minus alternative) on
 Siraj. Parentheses count loci with positive differences out of 63. Other panels use the same
-inference. Regressions and the refitted default use the same sequential panel. Ablations select
-and fit their own panels. The slope-prior ablation uses the base single-track slope prior.
-Dashes mark tied leave-one-out errors at $k=2$ (Section~S2, Table~S6).}
+inference. Regressions and the refitted default use the same sequential panel. Active model
+selection and ablations select and fit their own panels. The slope-prior ablation uses the base
+single-track slope prior. Dashes mark tied leave-one-out errors at $k=2$ and, for ridge on residuals,
+no anchor or no run (Section~S2, Table~S6).}
 \label{tab:comp}
 % paper/table2.tex, written by paper/make_supplement.py from results/v3/summary.tsv
 {\footnotesize\input{table2}}
@@ -389,7 +404,8 @@ the two masked scenarios. The means differed by at most 0.008 across budgets (Ta
 
 With inference fixed at $k=8$, sequential panels led random panels by 0.022--0.049 and
 largest-effect panels by 0.019--0.037. Random panels needed 12--16 measurements to reach the
-sequential mean with two (Table~\ref{tab:comp}, Fig.~\ref{fig:curves}).
+sequential mean with two (Table~\ref{tab:comp}, Fig.~\ref{fig:curves}). Panels chosen by expected
+information gain were within 0.002 of \tp{}'s, with 100 or 300 hypotheses (Tables~S6 and S12).
 
 \begin{figure*}[t]
 \centering
@@ -419,17 +435,22 @@ Table~S4) and 0.063 at $k=2$. With the base single-track slope prior, the ablate
 full \tp{} at $k=2$. At $k=8$ this ablation differed by at most 0.007 and led full \tp{} by 0.001
 in profiled Siraj. Full selection and fitting outperformed the procedure without the transform by
 0.005--0.010 at $k=8$ and up to 0.030 at $k=2$, and the procedure without the shared residual by
-0.005--0.011 at $k=8$ (Table~\ref{tab:comp}).
+0.005--0.011 at $k=8$ (Table~\ref{tab:comp}). With a uniform prior over tracks, accuracy at $k=8$ was
+0.036 lower in profiled Siraj, within 0.001 in the masked scenarios and 0.008 higher at $k=2$ in
+unprofiled Siraj, so the metadata prior mattered through the matched tracks. CODA-style selection was
+0.036--0.076 below \tp{} at $k=8$ with its most probable track and 0.008--0.048 below with its
+posterior average, most with matched tracks, which it does not use; the MODEL SELECTOR style was
+similar (Table~S6).
 
 On the same eight-variant panels, ridge and LASSO fell 0.049--0.093 and 0.124--0.142 below
-\tp{}, respectively. LASSO also fell below the default. Refitting the default by least squares
+\tp{}, respectively, and ridge on the residuals of the calibrated default 0.026 and 0.039 below. LASSO also fell below the default. Refitting the default by least squares
 reduced its mean $\rho$ by 0.031--0.041.
 
 \subsection{Transfer across candidate sets and assays}
 \label{sec:second}
 
 All four AlphaGenome 2 tests passed on the 63 Siraj loci with observed tracks (frozen decision
-run, Section~S3, Table~S9). A1 gave a mean gain of 0.039 with a lower bound of $+0.027$ and a
+run, Section~S3, Table~S15). A1 gave a mean gain of 0.039 with a lower bound of $+0.027$ and a
 large-loss upper bound of 4.6\%. A2 gave gains of 0.019, 0.016 and 0.013 with lower bounds of
 $+0.011$, $+0.011$ and $+0.002$. A3 gave $+0.043$ ($P=3\times10^{-7}$) and A4 gave $+0.056$
 ($P=6\times10^{-12}$), meeting the prespecified decision rule.
@@ -441,14 +462,16 @@ and unprofiled gains were 0.040 and 0.043, versus 0.049 and 0.074 for AlphaGenom
 single tracks on the evaluation split scored 0.493 and 0.468, versus 0.527 and 0.524.
 Adding 129 imputed tracks passed all four tests and changed $k=8$ gains by at most 0.006, with an
 unprofiled mean 0.006 below the default at $k=1$ and an A2 lower bound of $-0.004$ at $k=2$
-(Tables~S9--S11).
+(Tables~S15--S17).
 
 Fold exclusion tested sensitivity to overlapping training windows. Defaults weakened and $k=8$
 gains were 0.044--0.073 on Siraj and 0.011 and 0.061 on Kircher (Table~S5). With Enformer
 predictions, gains were 0.046--0.069 on 20 Siraj test loci and 0.031 and 0.121 on Kircher.
 For assays of human elements in mouse cells, the two human-proxy scenarios on five regions
 gave descriptive gains of 0.020--0.048 with AlphaGenome and 0.043--0.056 with Enformer
-(Table~S7). \textit{ZFAND3} contributed the largest profiled gain with AlphaGenome. Across
+(Table~S7). \textit{ZFAND3} contributed the largest profiled gain with AlphaGenome. In the five
+Kircher test regions from human lines without tracks of their own, \tp{} raised accuracy at $k=8$
+from 0.416 to 0.552 with the proxies masked and from 0.595 to 0.606 with them (Table~S11). Across
 these fold-exclusion, Enformer Siraj and Kircher, and mouse-cell analyses,
 the mean fell as much as 0.025 below the default with one or two measurements and at most
 0.002 from three onwards. Enformer neuronal defaults were 0.050--0.070 and \tp{} fell as much
@@ -461,7 +484,9 @@ that panels can help when candidate tracks carry assay signal beyond the default
 that a weak default alone gives little guidance about benefit. The low-budget Siraj ablation
 favoured the full procedure with a positive slope prior when matched tracks were masked. The
 AlphaGenome 2 gains in the masked scenarios were smaller and accompanied by lower single-track
-references.
+references. A laboratory studying several elements in one cell type can pool them: a prior mixed with
+the posteriors of ten other Siraj loci raised accuracy at $k=8$ by 0.011 in unprofiled Siraj and by at
+most 0.007 otherwise (Table~S13).
 
 The Siraj results support ordering the whole panel at once: one round kept most of the sequential gain,
 and the fit uses precomputed track scores without retraining the foundation model. The neuronal results

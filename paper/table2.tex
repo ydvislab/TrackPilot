@@ -5,16 +5,22 @@
 \multicolumn{5}{@{}l}{\textit{Other panels, same inference}} \\
 \quad random panel & +0.022 (52) & +0.031 (57) & +0.049 (58) & +0.042 (56) \\
 \quad largest predicted effects & +0.019 (43) & +0.025 (52) & +0.037 (48) & +0.033 (53) \\
+\quad expected information gain & 0.000 (39) & 0.000 (36) & +0.002 (37) & +0.002 (36) \\
 \quad one-round panel & $-$0.001 (27) & +0.005 (38) & +0.006 (38) & +0.001 (29) \\
+\multicolumn{5}{@{}l}{\textit{Active model selection, own panel}} \\
+\quad CODA style, single track & +0.076 (58) & +0.036 (51) & +0.036 (51) & +0.023 (41) \\
+\quad CODA style, posterior average & +0.048 (58) & +0.008 (37) & +0.008 (39) & +0.005 (31) \\
 \multicolumn{5}{@{}l}{\textit{Few-label regression, same panel}} \\
 \quad ridge over all tracks & +0.093 (61) & +0.052 (55) & +0.049 (54) & -- \\
 \quad LASSO over all tracks & +0.142 (62) & +0.130 (63) & +0.124 (63) & -- \\
+\quad ridge on residuals of the default & +0.026 (60) & +0.039 (61) & -- & -- \\
 \quad default re-fitted & +0.061 (59) & +0.086 (62) & +0.115 (56) & +0.214 (59) \\
 \multicolumn{5}{@{}l}{\textit{Ablations, own panel}} \\
 \quad base model & +0.018 (50) & +0.026 (53) & +0.016 (43) & +0.063 (54) \\
 \quad without the slope prior & $-$0.001 (28) & +0.003 (36) & +0.007 (39) & +0.043 (51) \\
 \quad without the transform & +0.005 (38) & +0.006 (38) & +0.010 (41) & +0.030 (51) \\
 \quad without the shared residual & +0.009 (50) & +0.011 (50) & +0.005 (48) & +0.002 (41) \\
+\quad uniform prior over tracks & +0.036 (53) & $-$0.001 (29) & +0.001 (37) & $-$0.008 (29) \\
 \midrule
 \tp{} (mean $\rho$) & 0.495 & 0.451 & 0.450 & 0.406 \\
 Best single track, all labels (reference) & 0.540 & 0.527 & 0.524 & 0.524 \\

@@ -292,3 +292,22 @@ The compiled PDF is 7 pages, including references. No third review was run.
 - `main_round0_original.pdf`: before the GPT rewrite (commit e2457a9), 8 pages
 - `main_round1.pdf`: after Round 1, 8 pages
 - `main_round2.pdf`: after Round 2, 7 pages (= `main.pdf`)
+
+## Merge of the baseline branch (2026-12-13)
+
+Branch `claude/distracted-williamson-977048` (b4d2bf8) was merged after the rewrite. It brings:
+- the new Table 2 rows;
+- supplement Tables S8–S13;
+- the AlphaGenome 2 tables, renumbered S14–S17.
+
+Its main-text sentences were carried into the rewritten structure:
+- the applicability check;
+- families formed from retained tracks;
+- the expected information gain, CODA-style and MODEL SELECTOR-style comparators;
+- ridge on the residuals of the default;
+- the uniform prior;
+- the gap quartiles and the direction of effects;
+- the Kircher lines without tracks of their own;
+- the cross-locus prior.
+
+This addresses Round 2 Major 1. The main text again ends on page 7, but the references run onto page 8 (8 pages in total).
