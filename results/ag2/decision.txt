@@ -1,0 +1,17 @@
+== PRIMARY (observed tracks of the panel): 63 loci, frozen method V3, repeats 0-19
+A1 profiled, k=8: TrackPilot - default = +0.0391, one-sided 95% lower bound +0.0274 (> -0.02?); harmed (D < -0.05) 0/63, upper bound 0.046 (<= 0.15?) -> HOLDS
+A2 all, k=2: TrackPilot - default = +0.0193, lower bound +0.0108 (> -0.02?) -> HOLDS
+A2 hide_exact, k=2: TrackPilot - default = +0.0163, lower bound +0.0110 (> -0.02?) -> HOLDS
+A2 hide_matched, k=2: TrackPilot - default = +0.0126, lower bound +0.0017 (> -0.02?) -> HOLDS
+A3 unprofiled, k=8: TrackPilot - default = +0.0432 (>= 0.03?), one-sided Wilcoxon P = 3.23e-07 -> HOLDS   [63 loci]
+A4 related only, k=16: TrackPilot - default = +0.0562, one-sided Wilcoxon P = 6.11e-12 -> HOLDS   [63 loci]
+DECISION: HOLDS ON ALPHAGENOME 2: A1 and A2 hold, and A3 or A4 holds.
+
+== SECONDARY (all tracks, imputed ones included): 63 loci, frozen method V3, repeats 0-19
+A1 profiled, k=8: TrackPilot - default = +0.0403, one-sided 95% lower bound +0.0279 (> -0.02?); harmed (D < -0.05) 0/63, upper bound 0.046 (<= 0.15?) -> HOLDS
+A2 all, k=2: TrackPilot - default = +0.0195, lower bound +0.0111 (> -0.02?) -> HOLDS
+A2 hide_exact, k=2: TrackPilot - default = +0.0121, lower bound +0.0062 (> -0.02?) -> HOLDS
+A2 hide_matched, k=2: TrackPilot - default = +0.0072, lower bound -0.0036 (> -0.02?) -> HOLDS
+A3 unprofiled, k=8: TrackPilot - default = +0.0438 (>= 0.03?), one-sided Wilcoxon P = 4.59e-07 -> HOLDS   [63 loci]
+A4 related only, k=16: TrackPilot - default = +0.0486, one-sided Wilcoxon P = 1.3e-11 -> HOLDS   [63 loci]
+DECISION: HOLDS ON ALPHAGENOME 2: A1 and A2 hold, and A3 or A4 holds.

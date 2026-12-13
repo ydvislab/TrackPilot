@@ -54,7 +54,8 @@ assayed in K562 and HepG2 cells, mean accuracy exceeded the corresponding baseli
 whether or not matched and related tracks were available. With eight measurements, mean Spearman correlation
 increased by 0.031 over the matched-track mean and, when both matched and related tracks were withheld, by 0.074 over
 the mean of the remaining tracks. Gains were also observed on 11 held-out regions from a separate saturation
-mutagenesis study, with AlphaGenome checkpoints that excluded overlapping training windows, and with Enformer. On 80
+mutagenesis study, with AlphaGenome checkpoints that excluded overlapping training windows, with Enformer and, in a
+test specified before scoring, with AlphaGenome 2. On 80
 held-out neuronal regions, where baseline correlations were close to zero, \tp{} showed no clear improvement; with
 AlphaGenome, it stayed within 0.011 of the baseline at every number of measurements.\\
 \textbf{Availability and implementation:} \tp{} is an MIT-licensed Python package and command-line tool available on
@@ -69,12 +70,13 @@ Bayesian model averaging, Massively parallel reporter assays}
 %===============================================================================
 \section{Introduction}
 Deep sequence-to-function models predict the regulatory effects of non-coding variants from DNA sequence alone
-\citep{zhou2015deepsea,avsec2021enformer,linder2025borzoi}. AlphaGenome, the most recent, predicts thousands of genomic
-tracks for hundreds of human cell types and tissues and can score any single-nucleotide variant on all of them
+\citep{zhou2015deepsea,avsec2021enformer,linder2025borzoi}. AlphaGenome predicts thousands of genomic tracks for
+hundreds of human cell types and tissues and can score any single-nucleotide variant on all of them
 \citep{avsec2026alphagenome}. On saturation mutagenesis benchmarks such as the CAGI5 regulatory challenge
 \citep{kircher2019saturation,shigaki2019cagi5}, it is among the best available predictors. For each variant, however,
 it returns about a thousand predictions, one per track, and tools such as AuraGenome help users view many tracks side
-by side \citep{zhang2025auragenome}.
+by side \citep{zhang2025auragenome}. Its successor, AlphaGenome 2, predicts for one tissue or cell type at a time
+\citep{deepmind2026alphagenome2}.
 
 A laboratory that studies variants in one cell type must therefore choose which tracks to use. The usual choice is the
 tracks whose biosample name matches the cell line, but it is not always the best one. Among the 1,018 CAGE, DNase and
@@ -105,8 +107,8 @@ positive and is integrated out in closed form. It centres the prior on the label
 other tracks only when the measurements favour them. It chooses the variants to measure in one round, using the
 classical criterion for discriminating between models \citep{box1967discrimination}, and it predicts with a
 posterior-weighted average of the tracks. Because claims of safety are easy to overfit, we developed the model on half
-of the data under a selection rule fixed in advance, froze it and tested it once on the other half, also with a
-second model and in cell types without tracks of their own.
+of the data under a selection rule fixed in advance, froze it and tested it once on the other half, also with two
+further models and in cell types without tracks of their own.
 \section{Methods}
 
 \begin{figure*}[t]
@@ -235,8 +237,14 @@ in 159 regions. Four AlphaGenome and two Enformer tracks match neurons.
 distilled checkpoint) on all CAGE, DNase and ATAC tracks of human biosamples \citep{avsec2026alphagenome}, which derive
 from ENCODE and FANTOM5 \citep{encode2020expanded,fantom2014atlas}. The Kircher test and mouse-cell regions, 40 random
 Siraj loci and the neuron regions were also scored with Enformer \citep{avsec2021enformer} on its 1,322 human CAGE,
-DNase and ATAC tracks (196-kb context). The score is the change in $\log_2(1 + {}$summed signal$)$ over a 501-bp
-window centred on the variant (for Enformer, the 128-bp bins overlapping it).
+DNase and ATAC tracks (196-kb context). The 63 Siraj test loci were also scored with AlphaGenome 2 (client 2.1.0,
+default checkpoint, 1-Mb context) \citep{deepmind2026alphagenome2}, which predicts for one condition (tissue or cell
+type) per request and marks each track as observed or imputed. A rule fixed before scoring chose 22 conditions from
+metadata: those of K562 and HepG2, six related conditions for each, and eight others at random, a number set by a time
+budget for the API. The candidate tracks were the 47 CAGE, DNase and ATAC tracks of these conditions marked as observed
+(four for HepG2 and five for K562); the 129 imputed tracks were added only in a secondary analysis. The score is the
+change in $\log_2(1 + {}$summed signal$)$ over a 501-bp window centred on the variant (for Enformer, the 128-bp bins
+overlapping it).
 
 \subsection{Evaluation}
 \label{sec:eval}
@@ -252,7 +260,9 @@ cell types averaged) and regions (Kircher, mouse cells, neurons), averaged over 
 intervals over units; $P$ values come from one-sided Wilcoxon signed-rank tests over units.
 \textbf{Held-out data and tests.} All results below are on units not used in development: 63 Siraj loci, 11 Kircher
 regions and 80 neuron regions. No Enformer prediction and no mouse-cell experiment entered development; with Enformer
-we used the Kircher and neuron test regions and the 20 Siraj test loci among the 40 scored. Four tests were specified, with their analysis code,
+we used the Kircher and neuron test regions and the 20 Siraj test loci among the 40 scored. AlphaGenome 2 appeared
+after our AlphaGenome predictions were made and was used only in a separate test on the 63 Siraj loci, specified with
+its analysis code before any prediction was made (Section~\ref{sec:second}). Four tests were specified, with their analysis code,
 before the test run (Supplementary Table~S4), each with a margin of 0.02 on the one-sided 95\% lower bound where it
 compares with a default: on the Siraj loci, \tp{} better than the base model without matched tracks at $k=8$ (V1;
 $P<0.05$), non-inferior to the matched mean at $k=8$ with at most 15\% of loci worse by more than 0.05 (V2), and not
@@ -387,6 +397,18 @@ tested five regions in mouse cell lines, which no human track profiles. \tp{} ga
 to 0.025, but from three measurements on the mean was at most 0.002 below it. In neurons, Enformer's defaults were as
 weak as AlphaGenome's ($\rho = 0.050$--0.070), and \tp{} was up to 0.018 below the default.
 
+Finally, we replaced AlphaGenome with AlphaGenome 2 on the 63 Siraj loci. The condition panel, four tests and a
+decision rule were fixed before any prediction was made (Methods): \tp{} should be non-inferior to the default at $k=8$
+with matched tracks, as in V2, and at $k=2$ in every scenario, as in V3, and better than the default at $k=8$ without
+matched tracks or at $k=16$ with only related tracks. All four tests held. With 47 tracks instead of 1,018, the
+defaults were close to those of AlphaGenome ($\rho = 0.460$, 0.405 and 0.374, against 0.464, 0.402 and 0.376). At
+$k=8$, \tp{} gained 0.039 (interval 0.025--0.055) over the matched mean, 0.040 (0.029--0.053) over the related-cell
+mean and 0.043 (0.027--0.062; $P=3\times10^{-7}$) over the all-track mean, and no locus fell more than 0.05 below the
+default. The mean was above the default at every $k$ in all three scenarios, by at least 0.005. Without matched tracks
+the gains were smaller than with AlphaGenome, and so was the room for them: the best single track reached 0.493 and
+0.468, against 0.527 and 0.524. Adding the 129 imputed tracks changed the gains at $k=8$ by at most 0.006; one
+measurement without matched tracks then left the mean 0.006 below the default.
+
 %===============================================================================
 \section{Discussion}
 
@@ -395,11 +417,13 @@ measures about eight variants chosen to separate the competing tracks, and depar
 the data support.
 
 The protocol is cheap and fast. It needs about eight variants, ordered in one round, and no retraining or profiling,
-and it runs in seconds on one CPU core. Because the input is a table of predictions, the method is not tied to one model, and with Enformer the gains at $k=8$ were of similar size
-to those with AlphaGenome.
+and it runs in seconds on one CPU core. Because the input is a table of predictions, the method is not tied to one model: with Enformer the gains at $k=8$ were of similar size
+to those with AlphaGenome, and with AlphaGenome 2 all four tests specified before scoring held, although only 47
+tracks were candidates.
 
 The protocol is also safe. With AlphaGenome, the mean accuracy of \tp{} was not below the default from the first
-measurement on, in every scenario of the Siraj and Kircher test units. In the other settings this held from the third
+measurement on, in every scenario of the Siraj and Kircher test units, and so it was with AlphaGenome 2 on the Siraj
+loci. In the other settings this held from the third
 measurement (Section~\ref{sec:second}). Where the defaults barely predicted the assay, as in neurons, \tp{} stayed
 within 0.02 of them. A prior centred on the default is not enough for this, because the base model had the same prior
 and still fell below the default. Among a thousand tracks, some fit two or three labels well by chance, with either
@@ -411,8 +435,9 @@ The gains were largest where the default was weak. Where some tracks followed th
 
 This study has limitations. The evaluation is retrospective: panels were drawn from saturation mutagenesis data, with
 their noise, and the main scenarios hide the tracks of profiled cell types instead of studying unprofiled ones. The test
-units had been used to evaluate the base model before the three components were chosen, although the Enformer predictions and the five
-mouse-cell regions never entered development. Absolute correlations remain moderate (0.45--0.50 on the Siraj loci at
+units had been used to evaluate the base model before the three components were chosen, although the Enformer and
+AlphaGenome 2 predictions and the five mouse-cell regions never entered development. With AlphaGenome 2 we tested only
+the 63 Siraj loci and 22 of its conditions, and did not repeat the training-exposure analysis. Absolute correlations remain moderate (0.45--0.50 on the Siraj loci at
 $k=8$) and are bounded by what the tracks carry, and we tested only single substitutions in elements of a few
 hundred base pairs.
 
