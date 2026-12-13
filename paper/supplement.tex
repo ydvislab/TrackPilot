@@ -111,6 +111,8 @@ runs used only AlphaGenome, repeats 0--4 and the evaluation protocol of the main
 at a time; the Kircher development experiments were run for most configurations (Table~S3) but are not part of the rule.
 The protocol fixed the candidates C1--C4 (Table~S2) and the selection rule: among configurations that
 satisfy three constraints, choose the one with the largest objective; within 0.002 of it, prefer fewer changes.
+Of the 35 alternative configurations in Table~S3, 14 met the constraints, and the selected one gained 0.014 over
+the base model on the objective.
 \begin{itemize}
 \item Objective: mean over the three scenarios of the gain over the base model at $k=8$ on the Siraj development
 loci (averaged first over cell types and repeats within a locus, then over loci).
@@ -200,6 +202,34 @@ uniform prior, families from the retained tracks and Tables~S8--S13) were run af
 pools and held-out variants, and are descriptive. The two values they needed, $\kappa$ of the CODA-style comparison
 and $\lambda$ of the cross-locus prior, were chosen on the development units by rules written into the code before
 the runs.
+
+\subsection*{S2.1 Further results}
+
+\textbf{Applicability check.} Besides the posterior-average prediction, \texttt{trackpilot predict} returns a
+checked prediction: the label-free default whenever the permutation $P$ of the evidence for the measured labels,
+against 200 permutations of them, exceeds 0.5. The check returned the default in 38--40\% of neuron runs and 5--8\%
+of Siraj and Kircher runs, and changed mean accuracy at $k=8$ by at most 0.004 (Table~S9).
+
+\textbf{Active model selection.} The CODA- and MODEL SELECTOR-style comparisons use \tp{}'s likelihood without
+metadata, a prior favouring tracks that agree with the all-track mean (weight $\kappa$; uniform for MODEL SELECTOR)
+and panels chosen by expected information gain, and return the most probable track or the posterior average. Their
+shortfall against \tp{} was largest with matched tracks, which they do not use (Table~S6).
+
+\textbf{Where the gain is.} Across the Siraj test loci the gain grew with the gap between the default and the best
+single track: it was 0.092--0.200 in the quarter of loci with the largest gap and $-0.002$ to 0.014 in the quarter
+with the smallest (Table~S10).
+
+\textbf{Direction of effects.} The share of significant held-out variants whose sign was predicted correctly rose by
+0.032--0.078 on the Siraj loci but not on the Kircher regions ($-0.041$ and $-0.009$, intervals including zero;
+Table~S8).
+
+\textbf{Human lines without tracks.} In the five Kircher test regions measured in human cell lines without tracks of
+their own, \tp{} raised accuracy at $k=8$ from 0.416 to 0.552 with the proxy tracks hidden and from 0.595 to 0.606
+with them (Table~S11). Of the five mouse-cell regions, \textit{ZFAND3} contributed the largest profiled gain with
+AlphaGenome (Table~S7).
+
+\textbf{Several elements in one cell type.} A prior mixed with the posteriors of ten other Siraj loci raised accuracy
+at $k=8$ by 0.011 in the unprofiled scenario and by at most 0.007 in the others (Table~S13).
 
 \input{supp_tables}
 
