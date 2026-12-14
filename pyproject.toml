@@ -22,5 +22,8 @@ trackpilot = "trackpilot.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+trackpilot = ["examples/*.tsv", "examples/*.tsv.gz"]   # the example of trackpilot demo
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
