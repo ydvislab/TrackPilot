@@ -1,0 +1,112 @@
+\begin{table}[H]
+\centering
+\caption{AlphaGenome 2 condition panel, chosen from metadata by the rule fixed before scoring (Section~S3), and its candidate tracks (the same for every locus). Observed tracks are the candidates of the primary analysis; imputed tracks (supported or exploratory) were added only in the secondary analysis. Sources: \texttt{docs/internal/ag2\_conditions.tsv}, \texttt{results/ag2/tracks.tsv}.}\label{tab:ag2panel}
+{\small
+\begin{tabular}{@{}lp{7.4cm}rrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Observed tracks} & \\ \cmidrule(lr){3-5} Role & Conditions (biosample) & CAGE & DNase & ATAC & Imputed \\
+\midrule
+Matched, HepG2 & HepG2 & 2 & 1 & 1 & 4 \\
+Matched, K562 & K562 & 2 & 2 & 1 & 3 \\
+Related to HepG2 & hepatocyte; HuH-7; HuH-7.5; right lobe of liver; left lobe of liver; liver & 2 & 6 & 3 & 37 \\
+Related to K562 & hematopoietic multipotent progenitor cell; HL-60; bone marrow; bone marrow neutrophil; bone marrow common myeloid progenitor, CD34-positive; bone marrow cell & 8 & 6 & 0 & 34 \\
+Other, drawn at random & fibroblast of skin of back; NCI-H929; blood CD4-positive, alpha-beta memory T cell; breast adipocyte of breast; iris pigment epithelial cell; right ovary; inferior rectus extraocular muscle; cruciate ligament of knee & 8 & 4 & 1 & 51 \\
+\midrule
+All & 22 conditions & 22 & 19 & 6 & 129 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Tests of the frozen method with AlphaGenome 2 on the 63 Siraj test loci, specified before any prediction (20 repeats). Mean: \tp{} minus the default; LB: one-sided 95\% bootstrap lower bound over loci; UB: one-sided 95\% Clopper--Pearson upper bound; $P$: one-sided Wilcoxon signed-rank test over loci. A1 and A2 repeat V2 and V3 of the main text. Source: \texttt{results/ag2/decision.txt}.}\label{tab:ag2tests}
+{\small
+\begin{tabular}{@{}lp{5.4cm}rp{6.4cm}@{}}
+\toprule
+Test & Comparison & Mean & Criterion, result \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Observed tracks (primary; the decision)}} \\
+A1 & profiled, $k=8$: \tp{} $-$ matched mean & +0.039 & LB +0.027 $>-0.02$; 0/63 loci $<-0.05$, UB 0.046 $\le0.15$; holds \\
+A2 & $k=2$: \tp{} $-$ default, profiled & +0.019 & LB +0.011 $>-0.02$; holds \\
+ & \phantom{$k=2$: }related-only & +0.016 & LB +0.011 $>-0.02$; holds \\
+ & \phantom{$k=2$: }unprofiled & +0.013 & LB +0.002 $>-0.02$; holds \\
+A3 & unprofiled, $k=8$: \tp{} $-$ all-track mean & +0.043 & mean $\ge0.03$, $P=3\times10^{-7}<0.05$; holds \\
+A4 & related-only, $k=16$: \tp{} $-$ related-cell mean & +0.056 & mean $>0$, $P=6\times10^{-12}<0.05$; holds \\
+\multicolumn{4}{@{}l}{Decision: holds (A1 and A2, and A3 or A4)} \\
+\multicolumn{4}{@{}l}{\textit{All tracks, imputed ones included (secondary; not part of the decision)}} \\
+A1 & profiled, $k=8$: \tp{} $-$ matched mean & +0.040 & LB +0.028 $>-0.02$; 0/63 loci $<-0.05$, UB 0.046 $\le0.15$; holds \\
+A2 & $k=2$: \tp{} $-$ default, profiled & +0.019 & LB +0.011 $>-0.02$; holds \\
+ & \phantom{$k=2$: }related-only & +0.012 & LB +0.006 $>-0.02$; holds \\
+ & \phantom{$k=2$: }unprofiled & +0.007 & LB $-$0.004 $>-0.02$; holds \\
+A3 & unprofiled, $k=8$: \tp{} $-$ all-track mean & +0.044 & mean $\ge0.03$, $P=5\times10^{-7}<0.05$; holds \\
+A4 & related-only, $k=16$: \tp{} $-$ related-cell mean & +0.049 & mean $>0$, $P=1\times10^{-11}<0.05$; holds \\
+\multicolumn{4}{@{}l}{Decision: holds (A1 and A2, and A3 or A4)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{The same 63 Siraj test loci with AlphaGenome (all CAGE, DNase and ATAC tracks of human biosamples) and AlphaGenome 2 (the panel of Table~\ref{tab:ag2panel}); mean Spearman $\rho$ over loci, 20 repeats. Best track: the single track chosen with all held-out labels, a reference that no method can use. Descriptive: the candidate tracks differ in number and kind. Sources: \texttt{results/v3/summary.tsv}, \texttt{results/ag2/summary.tsv}.}\label{tab:ag2models}
+{\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & Scenario & Default & \tp{}, $k=8$ & Gain & Best track \\
+\midrule
+AlphaGenome & profiled & 0.464 & 0.495 & +0.031 & 0.540 \\
+ & related-only & 0.402 & 0.451 & +0.049 & 0.527 \\
+ & unprofiled & 0.376 & 0.450 & +0.074 & 0.524 \\
+AlphaGenome 2, 47 observed tracks & profiled & 0.460 & 0.499 & +0.039 & 0.533 \\
+ & related-only & 0.405 & 0.445 & +0.040 & 0.493 \\
+ & unprofiled & 0.374 & 0.417 & +0.043 & 0.468 \\
+AlphaGenome 2, all 176 tracks & profiled & 0.457 & 0.498 & +0.040 & 0.540 \\
+ & related-only & 0.416 & 0.450 & +0.034 & 0.508 \\
+ & unprofiled & 0.381 & 0.424 & +0.044 & 0.484 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{longtable}{@{}llrrrrrr@{}}
+\caption{Accuracy against the number of measured variants $k$ with AlphaGenome 2 on the 63 Siraj test loci (20 repeats; mean over loci). Default: the label-free default of the scenario; random and largest effects: other panels with \tp{}'s inference; $\Delta$: \tp{} minus default with its 95\% bootstrap interval over loci; best track as in Table~\ref{tab:ag2models}. Source: \texttt{results/ag2/summary.tsv}.}\label{tab:ag2k}\\
+\toprule
+Scenario & $k$ & Default & \tp{} & Random & Largest effects & $\Delta$ (95\% interval) & Best track \\
+\midrule
+\endfirsthead
+\toprule
+Scenario & $k$ & Default & \tp{} & Random & Largest effects & $\Delta$ (95\% interval) & Best track \\
+\midrule
+\endhead
+\multicolumn{8}{@{}l}{\textit{47 observed tracks (primary)}} \\
+profiled & 1 & 0.460 & 0.473 & 0.463 & 0.465 & +0.013 (+0.005 to +0.022) & 0.533 \\
+ & 2 & 0.460 & 0.479 & 0.465 & 0.468 & +0.019 (+0.010 to +0.030) &  \\
+ & 4 & 0.460 & 0.486 & 0.468 & 0.472 & +0.026 (+0.015 to +0.040) &  \\
+ & 8 & 0.460 & 0.499 & 0.476 & 0.480 & +0.039 (+0.025 to +0.055) &  \\
+ & 16 & 0.460 & 0.509 & 0.484 & 0.490 & +0.049 (+0.033 to +0.067) &  \\
+related-only & 1 & 0.405 & 0.417 & 0.408 & 0.408 & +0.012 (+0.008 to +0.017) & 0.493 \\
+ & 2 & 0.405 & 0.421 & 0.410 & 0.410 & +0.016 (+0.010 to +0.023) &  \\
+ & 4 & 0.405 & 0.431 & 0.412 & 0.412 & +0.026 (+0.016 to +0.037) &  \\
+ & 8 & 0.405 & 0.445 & 0.419 & 0.422 & +0.040 (+0.029 to +0.053) &  \\
+ & 16 & 0.405 & 0.461 & 0.432 & 0.435 & +0.056 (+0.043 to +0.072) &  \\
+unprofiled & 1 & 0.374 & 0.379 & 0.373 & 0.369 & +0.005 ($-$0.006 to +0.019) & 0.468 \\
+ & 2 & 0.374 & 0.387 & 0.373 & 0.371 & +0.013 (0.000 to +0.027) &  \\
+ & 4 & 0.374 & 0.401 & 0.375 & 0.379 & +0.027 (+0.012 to +0.044) &  \\
+ & 8 & 0.374 & 0.417 & 0.388 & 0.394 & +0.043 (+0.027 to +0.062) &  \\
+ & 16 & 0.374 & 0.435 & 0.405 & 0.409 & +0.061 (+0.045 to +0.081) &  \\
+\multicolumn{8}{@{}l}{\textit{All 176 tracks, imputed ones included (secondary)}} \\
+profiled & 1 & 0.457 & 0.470 & 0.461 & 0.463 & +0.013 (+0.004 to +0.022) & 0.540 \\
+ & 2 & 0.457 & 0.477 & 0.463 & 0.467 & +0.019 (+0.010 to +0.031) &  \\
+ & 4 & 0.457 & 0.487 & 0.466 & 0.471 & +0.029 (+0.017 to +0.044) &  \\
+ & 8 & 0.457 & 0.498 & 0.475 & 0.479 & +0.040 (+0.026 to +0.057) &  \\
+ & 16 & 0.457 & 0.509 & 0.483 & 0.489 & +0.052 (+0.035 to +0.071) &  \\
+related-only & 1 & 0.416 & 0.424 & 0.418 & 0.417 & +0.008 (+0.003 to +0.013) & 0.508 \\
+ & 2 & 0.416 & 0.429 & 0.419 & 0.418 & +0.012 (+0.005 to +0.021) &  \\
+ & 4 & 0.416 & 0.435 & 0.421 & 0.421 & +0.019 (+0.009 to +0.031) &  \\
+ & 8 & 0.416 & 0.450 & 0.427 & 0.429 & +0.034 (+0.023 to +0.048) &  \\
+ & 16 & 0.416 & 0.465 & 0.438 & 0.443 & +0.049 (+0.035 to +0.066) &  \\
+unprofiled & 1 & 0.381 & 0.374 & 0.368 & 0.363 & $-$0.006 ($-$0.023 to +0.010) & 0.484 \\
+ & 2 & 0.381 & 0.388 & 0.370 & 0.367 & +0.007 ($-$0.005 to +0.022) &  \\
+ & 4 & 0.381 & 0.402 & 0.376 & 0.375 & +0.021 (+0.007 to +0.037) &  \\
+ & 8 & 0.381 & 0.424 & 0.390 & 0.393 & +0.044 (+0.028 to +0.063) &  \\
+ & 16 & 0.381 & 0.443 & 0.410 & 0.410 & +0.062 (+0.046 to +0.081) &  \\
+\bottomrule
+\end{longtable}

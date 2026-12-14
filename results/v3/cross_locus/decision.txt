@@ -1,0 +1,3 @@
+cross-locus prior, frozen method (V3), lam = 0.5 (chosen on the development loci), m = 10, 63 test loci, repeats 0-19; post hoc, criteria of cross_locus.py
+X1 unprofiled k=8: cross - single = +0.0105 (>= 0.02?), 52/63 > 0, one-sided Wilcoxon p = 1.78e-08 -> not met
+X2 profiled k=8: cross - matched = +0.0320, bootstrap lower bound +0.0212 (> -0.02?), harmed 0/63, upper bound 0.046 (<= 0.15?) -> met

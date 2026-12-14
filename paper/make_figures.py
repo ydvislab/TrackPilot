@@ -1,40 +1,164 @@
-"""Figures for the manuscript that are not already in results/a1/ (run from the repository root).
+"""Figure 3 of the manuscript and Supplementary Fig. S1, from the tracked held-out results (run from the repository
+root after paper/v3_results.py):
+    python paper/make_figures.py
+Inputs: results/v3/summary.tsv, results/v3/by_unit.tsv
+Outputs: paper/figures/fig_curves.pdf (Fig. 3), paper/figures/fig_s1_siraj_by_locus.pdf (Fig. S1)
 
-usage: .venv/bin/python paper/make_figures.py
-Inputs: results/a1/siraj_ref/siraj_by_locus.tsv (per-locus paired differences, pre-registered Siraj test, labels
-        relative to the measured reference oligo; docs/internal/siraj_refnorm_zh.md)
-Outputs: paper/figures/fig_siraj.pdf
+Fig. 3: accuracy minus the label-free default against the number of measured variants k, on the held-out units; one
+panel per scenario of the Siraj test loci and one for the neuron test regions. Fig. S1: the per-locus differences at
+k = 8, loci ranked. A title row above each plot and nothing written inside them, all text at 8 pt; in Fig. 3 the
+legend, shared by the four panels, is one row below them, in Fig. S1 above.
 """
+import os
+import sys
+
 import numpy as np
 import pandas as pd
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
-INK, INK2, GRID, SURFACE, METHOD = "#0b0b0b", "#52514e", "#e4e3df", "#ffffff", "#2a78d6"
-plt.rcParams.update({"font.size": 8, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
-                     "ytick.color": INK2, "figure.facecolor": SURFACE, "axes.facecolor": SURFACE,
-                     "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
-d = pd.read_csv("results/a1/siraj_ref/siraj_by_locus.tsv", sep="\t", index_col=0)
-panels = [("C1_D_k8", "C1 (matched kept), $k=8$\nv2 $-$ matched mean"),
-          ("C2_D_k16", "C2 (own cell line hidden), $k=16$\nv2 $-$ related-cell mean"),
-          ("C3_D_k8", "C3 (own and related hidden), $k=8$\nv2 $-$ all-track mean")]
-fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.3), sharey=True)
-bins = np.arange(-0.15, 0.45001, 0.015)   # covers every locus (range -0.128 to +0.439)
-for ax, (col, title) in zip(axes, panels):
-    x = d[col].dropna()
-    ax.hist(x, bins=bins, color=METHOD, edgecolor=SURFACE, linewidth=0.6)
-    ax.axvline(0, color=INK2, linewidth=0.8)
-    if col == "C1_D_k8":
-        ax.axvline(-0.05, color=INK2, linewidth=0.8, linestyle=":")
-        ax.text(-0.052, ax.get_ylim()[1] * 0.92, "harm\nthreshold", ha="right", va="top", color=INK2, fontsize=6.5)
-    ax.set_title(title, fontsize=8, color=INK)
-    ax.set_xlabel("difference in Spearman correlation", fontsize=7)
-    ax.text(0.97, 0.95, f"mean {x.mean():+.3f}\n{(x > 0).sum()}/{len(x)} > 0", transform=ax.transAxes,
-            ha="right", va="top", fontsize=7, color=INK)
-    ax.grid(axis="y", color=GRID, linewidth=0.6)
-    ax.set_axisbelow(True)
-axes[0].set_ylabel("loci")
-fig.tight_layout()
-fig.savefig("paper/figures/fig_siraj.pdf")
-print("wrote paper/figures/fig_siraj.pdf")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import figstyle as st  # noqa: E402
+from figstyle import plt  # noqa: E402
+
+R = "results/v3"
+FS = 8
+MINUS = "−"
+DASH = (0, (3, 1.8))
+GREY = "#8a8a87"                # loci where the default is better or tied
+SCEN = {"all": "profiled", "hide_exact": "related-only", "hide_matched": "unprofiled"}
+DEFAULT_NAME = {"all": "matched mean", "hide_exact": "related-cell mean", "hide_matched": "all-track mean"}
+
+
+def signed(v, fmt="{:.3f}"):
+    return ("+" if v >= 0 else MINUS) + fmt.format(abs(v))
+
+
+def tick(v):
+    return "0" if abs(v) < 1e-9 else (MINUS if v < 0 else "") + f"{abs(v):g}"
+
+
+def legend_row(fig, x, y, W, H, handles, labels, handlelength=1.6, columnspacing=1.4):
+    fig.legend(handles, labels, loc="center left", bbox_to_anchor=(x / W, y / H), ncol=len(handles), frameon=False,
+               fontsize=FS, handlelength=handlelength, handleheight=0.7, handletextpad=0.4,
+               columnspacing=columnspacing, borderaxespad=0, borderpad=0)
+
+
+def curves(S):
+    """Fig. 3: TrackPilot, the base model and a random panel, each minus the default, against k."""
+    panels = [("siraj", "all", "Siraj, profiled"), ("siraj", "hide_exact", "Siraj, related-only"),
+              ("siraj", "hide_matched", "Siraj, unprofiled"), ("neuron", "hide_matched", "Neurons, unprofiled")]
+    lines = [("random", "random panel", st.RANDOM, 1.0, "-"), ("base", "base model", st.DEFAULT, 1.0, DASH),
+             ("pilot", "TrackPilot", st.TP, 1.6, "-")]
+    W, H = st.TEXT_W, 2.0
+    YB, TOP = 0.58, 0.30                       # plot bottom (axis labels and the legend row below); title row above
+    HP = H - YB - TOP
+    LEFT, GAP, RIGHT = 0.52, 0.22, 0.10
+    PW = (W - LEFT - RIGHT - 3 * GAP) / 4
+    # the y range covers what is drawn: every line, and the interval of TrackPilot only
+    drawn = []
+    for d, s, _ in panels:
+        g = S[(S.dataset == d) & (S.scenario == s) & (S.k > 0)]
+        drawn += list(g[g.method.isin([m for m, *_ in lines])].vs_default)
+        drawn += list(g[g.method == "pilot"][["vs_default_lo", "vs_default_hi"]].to_numpy().ravel())
+    lo, hi = min(drawn) - 0.012, max(drawn) + 0.008
+    fig = plt.figure(figsize=(W, H))
+    for i, (ds, scen, title) in enumerate(panels):
+        x0 = LEFT + i * (PW + GAP)
+        ax = fig.add_axes([x0 / W, YB / H, PW / W, HP / H])
+        st.ygrid(ax)
+        ax.axhline(0, color=st.INK, lw=0.8, zorder=3)
+        g = S[(S.dataset == ds) & (S.scenario == scen)]
+        for m, label, color, lw, ls in lines:
+            c = g[(g.method == m) & (g.k > 0)].sort_values("k")
+            if m == "pilot":
+                ax.fill_between(c.k, c.vs_default_lo, c.vs_default_hi, color=st.TP, alpha=0.18, lw=0, zorder=2)
+            ax.plot(c.k, c.vs_default, color=color, lw=lw, ls=ls, marker="o" if m == "pilot" else None, ms=3.0,
+                    mec=st.SURFACE, mew=0.5, zorder=5 if m == "pilot" else 4)
+        ax.set_xscale("log", base=2)
+        ax.set_xlim(0.85, 19)
+        ax.set_xticks([1, 2, 4, 8, 16])
+        ax.set_xticklabels(["1", "2", "4", "8", "16"])
+        ax.minorticks_off()
+        ax.set_ylim(lo, hi)
+        yt = np.round(np.arange(np.ceil(lo / 0.05), np.floor(hi / 0.05) + 1) * 0.05, 2)
+        ax.set_yticks(yt)
+        ax.tick_params(labelsize=FS)
+        if i == 0:
+            ax.set_yticklabels(["0" if abs(t) < 1e-9 else (MINUS if t < 0 else "") + f"{abs(t):.2f}" for t in yt])
+            ax.set_ylabel("Difference in Spearman $\\rho$", fontsize=FS)
+        else:
+            ax.tick_params(axis="y", labelleft=False)
+        ax.set_xlabel("Measured variants $k$", fontsize=FS)
+        st.panel_title(fig, 0.06 if i == 0 else x0, H - 0.13, "abcd"[i], title)
+    handles = [Line2D([], [], color=st.TP, lw=1.6, marker="o", ms=3.0, mec=st.SURFACE, mew=0.5),
+               Patch(fc=st.TP, alpha=0.18, lw=0), Line2D([], [], color=st.DEFAULT, lw=1.0, ls=DASH),
+               Line2D([], [], color=st.RANDOM, lw=1.0), Line2D([], [], color=st.INK, lw=0.8)]
+    labels = ["TrackPilot", "95% interval", "base model", "random panel, same inference", "label-free default"]
+    fig.legend(handles, labels, loc="center", bbox_to_anchor=((LEFT + (W - RIGHT)) / 2 / W, 0.10 / H),
+               ncol=len(handles), frameon=False, fontsize=FS, handlelength=1.6, handleheight=0.7, handletextpad=0.4,
+               columnspacing=1.6, borderaxespad=0, borderpad=0)   # one row below the panels
+    st.save(fig, "paper/figures/fig_curves.pdf")
+
+
+def by_locus(U):
+    """Fig. S1: per-locus TrackPilot minus default at k = 8, Siraj test loci, one panel per scenario."""
+    W, H = st.TEXT_W, 2.08
+    YB, TOP = 0.40, 0.44
+    HP = H - YB - TOP
+    LEFT, GAP, RIGHT = 0.50, 0.30, 0.12
+    PW = (W - LEFT - RIGHT - 2 * GAP) / 3
+    u = U[(U.dataset == "siraj") & (U.method == "pilot") & (U.k == 8)]
+    d = (u.rho - u.default)
+    lo = np.floor(min(d.min(), -0.06) / 0.05) * 0.05
+    hi = np.ceil(d.max() / 0.05) * 0.05
+    fig = plt.figure(figsize=(W, H))
+    for i, scen in enumerate(["all", "hide_exact", "hide_matched"]):
+        x0 = LEFT + i * (PW + GAP)
+        ax = fig.add_axes([x0 / W, YB / H, PW / W, HP / H])
+        g = u[u.scenario == scen]
+        v = np.sort((g.rho - g.default).to_numpy())
+        n = len(v)
+        r = np.arange(1, n + 1)
+        better = v > 0
+        ax.bar(r[~better], v[~better], width=1.0, color=GREY, linewidth=0, zorder=3)
+        ax.bar(r[better], v[better], width=1.0, color=st.TP, linewidth=0, zorder=3)
+        ax.axhline(0, color=st.AXIS, lw=0.6, zorder=4)
+        m = v.mean()
+        ax.axhline(m, color=st.INK, lw=0.9, ls=DASH, zorder=5)
+        if scen == "all":
+            ax.axhline(-0.05, color=st.INK2, lw=0.8, ls=(0, (1, 1.5)), zorder=4)
+            xb = int(np.searchsorted(v, 0)) // 2 + 2          # left part of the plot, where the bars are short
+            st.badge(ax, max(xb, 4), -0.05, 1, open=True)
+        ax.set_xlim(0, n + 1)
+        ax.set_ylim(lo, hi)
+        ax.set_xticks([1, 20, 40, 60])
+        yt = np.round(np.arange(lo, hi + 1e-9, 0.05), 2)
+        yt = [t for t in yt if abs(t * 100 % 10) < 1e-6] if len(yt) > 8 else yt
+        ax.set_yticks(yt)
+        ax.tick_params(labelsize=FS)
+        if i == 0:
+            ax.set_yticklabels([tick(t) for t in yt])
+            ax.set_ylabel("Difference in Spearman $\\rho$", fontsize=FS)
+        else:
+            ax.tick_params(axis="y", labelleft=False)
+        ax.set_xlabel("Locus rank", fontsize=FS)
+        st.ygrid(ax)
+        tx = 0.06 if i == 0 else x0
+        st.panel_title(fig, tx, H - 0.13, "abc"[i], f"TrackPilot {MINUS} {DEFAULT_NAME[scen]}")
+        legend_row(fig, tx, YB + HP + 0.17, W, H,
+                   [Patch(fc=st.TP, lw=0), Line2D([], [], color=st.INK, lw=0.9, ls=DASH)],
+                   [f"better: {better.sum()} of {n}", f"mean {signed(m)}"], handlelength=1.0, columnspacing=0.9)
+    st.save(fig, "paper/figures/fig_s1_siraj_by_locus.pdf")
+
+
+def main():
+    st.setup()
+    S = pd.read_csv(f"{R}/summary.tsv", sep="\t")
+    U = pd.read_csv(f"{R}/by_unit.tsv", sep="\t")
+    curves(S)
+    by_locus(U)
+
+
+if __name__ == "__main__":
+    main()

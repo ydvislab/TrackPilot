@@ -1,219 +1,198 @@
-*TrackPilot: choosing which foundation-model tracks to rely on for a cell type, from a handful of measured variants.**
+# TrackPilot
 
-> The paper (`paper/main.tex`, `paper/main.pdf`) is the current statement of methods, results and their limits. The
-> notes below are the project log in the order the work was done; some early wording is broader than the final
-> claims. In short: with matched tracks TrackPilot was non-inferior to them on average in rank correlation in the
-> pre-registered Siraj test (not in neurons, where the tracks barely predicted the assay); with them hidden it recovers
-> 0.04–0.05 in Spearman correlation; in cell types without tracks of their own its pilot panels beat random ones but
-> eight measurements did not reliably beat the all-track mean (pre-registered test not supported).
+**Choosing which genomic foundation-model tracks to rely on for a cell type, from a handful of measured variants.**
 
-Genomic foundation models such as AlphaGenome predict the effect of any variant on thousands of functional
-tracks (cell types × assays). When the cell type of interest is not among them, a researcher has to pick a proxy
-track, and that choice can flip conclusions. AuraGenome-V (working name) treats every track as a hypothesis,
-chooses the few variants whose measurement best discriminates between the tracks (sequential Bayesian model
-discrimination), and returns a posterior-weighted prediction with a stopping rule; a visual-analytics interface
-will show how the posterior spreads over track clusters. Validation uses saturation-mutagenesis MPRA
-(Kircher et al. 2019) with labels masked.
+Genomic foundation models such as AlphaGenome predict the effect of a variant on about a thousand tracks (cell types ×
+assays). A laboratory studying variants in its own cell type has to decide which tracks to trust, and the
+metadata-matched track is often not the best one or does not exist. TrackPilot treats every track as a hypothesis
+with an unknown affine calibration, starts from the label-free default a laboratory would otherwise use (the
+metadata-matched tracks when they exist, else the mean of all tracks), proposes a small pilot panel of variants on
+which the tracks disagree, and turns the measured effects into a posterior-weighted prediction for every other
+variant. It needs no retraining and no profile of the cell type and runs in seconds on one CPU core. In the paper's
+held-out tests with AlphaGenome its mean accuracy was not below the default from the first measurement on (with
+held-out checkpoints, Enformer or mouse cells, from the third), and it stayed near the default where no track
+followed the assay.
 
-> **Pre-registered Siraj test (2026-10-29): all four primary hypotheses hold; the safety-net claim is supported.**
-> Frozen v2 on 125 new loci of the Siraj 2026 saturation MPRA (K562 and HepG2, pre-registered in commit 239d903):
-> - with matched tracks kept, 8 labels are non-inferior to the matched mean (+0.010, one-sided lower bound +0.005;
->   3/125 loci worse by more than 0.05);
-> - with own and related cell tracks hidden, 8 labels beat the all-track mean (+0.047, p = 3e-12);
-> - with only own cell tracks hidden, 16 labels beat the related-cell mean (+0.040, p = 3e-19).
->
-> These numbers use effects relative to the measured reference oligo (2026-10-30, after review;
-> docs/internal/siraj_refnorm_zh.md, `results/a1/siraj_ref/`). The original run on the published, element-centred
-> skew (`results/a1/siraj_*.tsv`) is kept as historical; every contrast differs by at most 0.002 per locus.
->
-> The discrimination panel is essential: a random panel falls below the label-free mean. Results are in
-> `results/a1/siraj_*.tsv` and section 8 of docs/internal/preregistration_v2_siraj_zh.md.
->
-> **Training-exposure check (C1, docs/internal/c1_robustness_zh.md).** We reran the Kircher test using, for each
-> locus, the AlphaGenome checkpoint that held its genomic fold out. The declared reading is "depends on training
-> exposure":
-> - disc beats random panels even more clearly (+0.093, p = 0.0015);
-> - the advantage over the all-track mean weakens (+0.054, p = 0.062, 11 regions);
-> - v2 vs the matched mean moves from +0.001 to −0.006, with harmed regions unchanged at 1;
-> - absolute accuracy drops by about 0.035 throughout.
->
-> The same check on the 125 Siraj loci (thresholds of the Siraj pre-registration, reading rule committed before
-> scoring) gives "safety net not dependent on training exposure": all four primary hypotheses still hold and every
-> contrast grows (P1 +0.024, lower bound +0.016, 1/125 loci harmed; P3 +0.050; P4 +0.053; reference-relative labels). Absolute accuracy drops by
-> 0.04–0.07, most for the matched-track mean (0.474 → 0.402). Results are in `results/a1/siraj_ref/c1/` (historical: `results/a1/c1_siraj/`).
->
-> **Acquisition comparators (2026-10-30, post hoc, spec committed before the runs;
-> docs/internal/acquisition_comparators_zh.md).** A one-round panel fixed before any measurement is equivalent to
-> the sequential one (Siraj: within 0.002–0.005, every 95% interval inside ±0.02), so the panel can be assayed in a
-> single round. Direct expected information gain does not improve on the Box–Hill score. A stopping rule based on
-> the stability of the averaged prediction stops after 4–8 labels but fails the declared non-inferiority to 16
-> labels. Tables in `results/a1/cmp/` and, for reference-relative Siraj labels, `results/a1/siraj_ref/cmp/`.
->
-> **Directional accuracy (2026-10-30, post hoc, docs/internal/direction_accuracy_zh.md).** On Siraj the share of
-> significant held-out variants with the correct predicted sign agrees with the rank results. On the 11 Kircher
-> regions it does not: with matched tracks kept, v2's calibrated prediction calls fewer signs correctly than the
-> matched mean (−0.133 at k = 8) because the fitted offsets move its zero point; without the offsets it is level in
-> 9/11 regions. Tables in `results/a1/direction/`.
->
-> **Active model selection baselines (2026-10-30, post hoc, docs/internal/coda_baseline_zh.md).** Regression
-> versions of MODEL SELECTOR and CODA (calibrated likelihood, no metadata, expected-information-gain panel, one
-> reported track; CODA's consensus weight fixed on the development set before the test runs). v2 beats the
-> CODA-style track by 0.075 on Siraj with matched tracks kept and by 0.029–0.034 without them, and by 0.051–0.082 on
-> the Kircher test regions. With the baseline's posterior average instead of one track and no metadata, it is level
-> with v2. Tables in `results/a1/coda/`.
+This repository contains the TrackPilot package and the code, pre-registrations and summary tables behind the
+manuscript *TrackPilot: adapting genomic foundation model predictions with targeted variant measurements*
+(`paper/`).
 
-> **EIG convergence check (2026-11-01, post hoc, docs/internal/eig_convergence_zh.md).** The information-gain panel
-> kept the 100 most probable hypotheses, which without an anchor held as little as 23% of the posterior mass. Keeping
-> 99% of the mass at every step with twice the quadrature points changed accuracy by at most 0.001 and stayed level
-> with disc. Tables in `results/a1/eigconv/`; supplementary tables S1–S6 are built by `paper/make_supplement.py`.
->
-> **Manuscript draft** for *Bioinformatics* is in [paper/](paper/) (`main.tex`, `main.pdf`; plain-Chinese version
-> `plain_zh.md`). Red TODOs mark what is missing before submission.
+## Installation
 
-> **Method v2 (2026-10-29, docs/internal/method_v2_zh.md):** the matched-track mean enters as a hypothesis with
-> prior mass 0.95 and a positive slope prior (chosen on the development set by a rule declared before the runs, then
-> frozen and pushed before the test run). On the Kircher test regions, with matched tracks kept, v2 ties the matched
-> mean at k = 8 (+0.001; 1/11 regions harmed vs 7/11 for v1) and is ahead at k = 16 (+0.018, none harmed); rescue is
-> slower (LDLR 0.25 → 0.29 at k = 8, 0.41 at k = 16). Its inference ties a metadata-centred ridge on the same panel, so
-> the increment comes from the panel choice; 8-label affine recalibration of the matched mean is harmful (sign flips).
-
-> **Status (2026-10-29): pilot passed; method v2 needed.** On the pre-registered held-out test (11 regions, 17 MPRA
-> experiments, tracks of the element's own and related cell types hidden), 8 discrimination-chosen measurements beat
-> random panels (+0.08 Spearman, Wilcoxon p = 0.003) and the label-free all-track mean (+0.07, 8/11 regions); the
-> advantage over picking variants with the largest predicted effect is not significant (+0.03, p = 0.14). With the
-> same 8 labels it also beats LASSO over all tracks, the protocol AlphaGenome uses on this benchmark (+0.11 to +0.18
-> depending on how degenerate LASSO fits are scored, p = 0.002; added after the pre-registration).
-> **Limitation found after the test:** when metadata-matched or related-cell tracks are kept, simply averaging them
-> is as good as the method (method − matched mean −0.03, 3/11 regions positive); the method helps where the matched
-> proxy is poor (e.g. LDLR 0.24 → 0.51). The next version puts metadata into the prior and will be tested on a
-> second dataset. Re-scoring every method and reference on one common evaluation set (variants outside the pool)
-> leaves all conclusions unchanged (`results/a1/common_eval_*`). Cross-model novelty check: PROCEED WITH CAUTION
-> (7/10); cross-model review: PROCEED WITH CAUTION, readiness 5/10.
-> Collaborators: start with **[docs/STATUS_zh.md](docs/STATUS_zh.md)** (project overview, in Chinese) and the
-> figures in [results/a1/](results/a1/).
-
-![Held-out test learning curve](results/a1/fig3_test_learning_curve.png)
-
-## TrackPilot: the tool
-
-TrackPilot is the method of this repository as a Python package and command-line tool. Give it the predicted effects
-of the variants in a region on every track of a foundation model, and the names of your cell type in the track
-metadata if the model profiles it. It then
-
-1. **`trackpilot suggest`** picks a pilot panel: the few variants (8 in the paper) whose measurement best tells the
-   tracks apart. The whole panel is fixed in one round, so it can be ordered at once.
-2. **`trackpilot predict`** takes your measurements of the panel and returns the posterior over tracks, a calibrated
-   prediction for every unmeasured variant (the posterior average), the same prediction without the fitted offsets
-   (`prediction_no_offset`, for calling effect directions), and an HTML report. An applicability check asks whether
-   the measurements fit any track better than shuffled labels do; if not (P > 0.5), `prediction_checked` falls back to
-   the label-free default (matched-track or all-track mean). This is an empirical fallback rule, not proof that no
-   track carries signal. The fallback is a ranking score in standardised track units, not a calibrated effect;
-   `checked_source` says which branch was used.
+Python ≥ 3.10.
 
 ```bash
-pip install -e .                       # from a clone; PyPI release planned
+git clone https://github.com/ydvislab/TrackPilot
+cd TrackPilot
+pip install -e .                    # package and command-line tool
+pip install -e ".[alphagenome]"     # optional: score regions with AlphaGenome 1 (needs your own API key)
+pip install -e ".[alphagenome2]"    # or with AlphaGenome 2 (Python >= 3.11; needs your own API key)
+pytest                              # unit tests
+```
+
+## Usage
+
+1. **`trackpilot suggest`** picks a pilot panel: the `k` variants (default 8) whose measurement best tells the
+   tracks apart. The whole panel is fixed in one round, so it can be ordered at once.
+2. **`trackpilot predict`** takes the measured effects and returns the posterior over tracks, a calibrated
+   prediction for every unmeasured variant (the posterior average), the same prediction without the fitted offsets
+   (`prediction_no_offset`, for calling effect directions), and an HTML report. Predictions are on the scale of the
+   labels. `prediction` is the recommended output. As a diagnostic, an applicability check also compares the fit of
+   the labels with that of shuffled labels; if they fit no better (P > 0.5), `prediction_checked` falls back to the
+   label-free default, a ranking score in standardised track units (`checked_source` says which branch was used).
+   The check was tested with the paper's earlier base model; the frozen method stays near the default by itself
+   when no track follows the assay.
+
+```bash
 cd examples
-trackpilot suggest example_predictions.tsv.gz -k 8 -o panel.tsv            # no matched tracks: unprofiled cell type
-# ... measure the 8 variants in panel.tsv; here we take them from example_measurements.tsv:
+trackpilot suggest example_predictions.tsv.gz -k 8 -o panel.tsv
+# measure the 8 variants in panel.tsv; in this example they are taken from example_measurements.tsv:
 python -c "import pandas as pd; p = pd.read_csv('panel.tsv', sep='\t'); m = pd.read_csv('example_measurements.tsv', sep='\t'); m[m.variant_id.isin(p.variant_id)].to_csv('measured.tsv', sep='\t', index=False)"
 trackpilot predict example_predictions.tsv.gz measured.tsv -o predictions.tsv --posterior tracks.tsv --report report.html
 ```
 
-- **Predictions** (`PREDICTIONS`): a TSV with one row per variant and track and columns `variant_id`, `track_name`,
-  `raw_score`, and optionally `output_type`, `track_strand` and `biosample_name`. This is the tidy format of
-  AlphaGenome's `tidy_scores`, so any model works once its scores are in this shape (we also used Enformer). A wide
-  table (variants × tracks) works too. `trackpilot score-alphagenome --region chr:start-end -o predictions.tsv.gz`
-  scores every substitution of a region with AlphaGenome (needs `pip install -e ".[alphagenome]"` and your own key in
-  `ALPHAGENOME_API_KEY`).
-- **`--anchor`**: keywords naming your cell type in the track metadata (e.g. `K562`, or `liver;hepatocyte`). The mean
-  of the matching tracks becomes the anchor hypothesis with prior 0.95; measurements can overrule it. Without a
-  match, TrackPilot starts from equal weight on each family of near-identical tracks.
-- **Labels** (`predict`): a TSV/CSV with `variant_id` and `effect` (e.g. log2 fold change, alt vs ref).
-- **Python**: `TrackPilot(X, anchor_mask).suggest(8)`, `.fit(labels).predict()`; see `src/trackpilot/core.py`.
+**Inputs**
 
-**How many variants to measure (`-k`).** The panel size is yours to set; 8 is the default and the size the paper's
-pre-registered tests used. TrackPilot still weighs every track: `k` is the number of measured variants, not of tracks.
-- 8 is a practical budget fixed before the tests (the smallest usual pilot size), not a derived minimum. With very
-  few labels each track's calibration (slope and offset) is poorly determined: on Siraj, 2 measurements were below
-  the label-free default in every scenario; 4 beat it only when matched tracks were hidden; 8 beat it in every
-  scenario. Few labels also leave the applicability check little power.
-- Accuracy kept rising up to 16 labels, most in cell types far from every profiled one (Kircher mouse-cell regions:
-  0.243 at `k = 8`, 0.265 at `k = 16`, all-track mean 0.246).
-- Measure in rounds: `trackpilot suggest PREDICTIONS -k 8 --measured first_round.tsv -o next.tsv` proposes 8 more
-  variants given the labels you already have, and `trackpilot predict` accepts any number of labels.
+- *Predictions*: a TSV with one row per variant and track, columns `variant_id`, `track_name`, `raw_score` and
+  optionally `output_type`, `track_strand`, `biosample_name` (the tidy format of AlphaGenome's `tidy_scores`). A wide
+  table (variants × tracks) works too, so any model can be used; the paper also uses Enformer.
+  `trackpilot score-alphagenome` writes this table for a region with AlphaGenome 1 or 2 (see
+  [Scoring a region with AlphaGenome](#scoring-a-region-with-alphagenome)).
+- *`--anchor`*: keywords naming your cell type in the track metadata (e.g. `K562`, or `liver;hepatocyte`). The mean
+  of the matching tracks becomes the anchor hypothesis with prior mass 0.95. Without a match, the prior is spread
+  equally over families of near-identical tracks.
+- *Labels*: a TSV/CSV with `variant_id` and `effect` (e.g. log2 fold change, alternative vs reference).
+- *`-k`*: the number of variants to measure (default 8). In the paper's held-out tests with AlphaGenome, mean
+  accuracy was above the label-free default from k = 1 and kept rising up to 16, the largest panel tested, wherever
+  some tracks followed the assay; with held-out checkpoints, Enformer or mouse cells, from k = 3.
+  `trackpilot suggest ... --measured first_round.tsv` proposes a further round given labels already measured.
+- *Python*: `TrackPilot(X, anchor_mask).suggest(8)`, `.fit(labels).predict()`; see `src/trackpilot/core.py`.
 
-The method's parameters are those frozen before the paper's tests (α = 0.1, β = 0.5, anchor prior 0.95, track
-families at correlation 0.9). On a laptop (Apple M2 Pro), a region of 1,353 variants × 1,018 tracks takes about 1 s
-to set up, 0.1 s per panel and 0.01 s per prediction.
+The parameters are those frozen before the paper's held-out tests (`trackpilot.core.V3`): α = 0.1, β = 0.5, anchor
+prior 0.95, track families at correlation 0.9, slope prior N(√β s, β s²/4) for every hypothesis, asinh transform of
+labels and predictions, and a shared residual with τ² = 0.05 on 20 principal components. `trackpilot.core.BASE`
+gives the earlier base model (`TrackPilot(X, anchor, **BASE)`), which reproduces the paper's earlier frozen runs.
+On one CPU core, `suggest` and `predict` each take about 5 s for a 1,353-variant element with 1,018 tracks, most of it
+to read the 34-MB prediction table.
 
-**Tests.** `pytest` runs unit tests on the synthetic example. With the paper's local data present it also checks that
-the package reproduces the frozen runs: `pilot/scripts/trackpilot_reproduce.py kircher|siraj` recomputes the pilot
-panel and held-out accuracy for every element and scenario and compares them with the pre-registered runs (maximum
-difference 0 on all 22 Kircher experiments and 125 Siraj loci).
+### Scoring a region with AlphaGenome
+
+`trackpilot score-alphagenome` scores every substitution of a region (1-based, inclusive, GRCh38) by in-silico
+mutagenesis, with the calls that produced the paper's predictions: 1-Mb context centred on the region, the
+recommended CAGE, DNase and ATAC scorers, default checkpoint, raw scores. It needs your own API key in the
+environment variable `ALPHAGENOME_API_KEY` (read from the environment only, never printed or written; AlphaGenome's
+terms of use apply).
+
+```bash
+export ALPHAGENOME_API_KEY=...
+# AlphaGenome 1 (pip install -e ".[alphagenome]"): the tracks of every human biosample at once
+trackpilot score-alphagenome --region chr11:5227001-5228000 -o predictions.tsv.gz
+# AlphaGenome 2 (pip install -e ".[alphagenome2]", Python >= 3.11): one condition per request
+trackpilot score-alphagenome --model 2 --list-conditions -o conditions.tsv
+trackpilot score-alphagenome --model 2 --region chr11:5227001-5228000 -o predictions.tsv.gz \
+    --condition EFO:0002067 EFO:0001187 UBERON:0002107        # K562, HepG2, liver
+```
+
+AlphaGenome 2 predicts for one condition (a tissue or cell type, named by an ontology CURIE such as `EFO:0002067`
+for K562) per request, so the region is scored once per `--condition`, in 10-bp requests sent 5 at a time
+(`--workers`). The candidate tracks are those of the conditions you name: name your cell type's condition (for
+`--anchor`) and others to choose from. In the paper, a rule fixed before scoring took 22 conditions: those of the two
+cell types, six related conditions for each and eight others at random. `--list-conditions` writes the supported
+conditions with the imputation mode of each output type (`observed`, `imputed_supported` or `imputed_exploratory`).
+The output keeps the columns `condition` and `imputation_mode`, and each `track_name` starts with its condition
+(`EFO:0002067|...`), so that equally named tracks of different conditions stay apart. Only observed tracks are kept
+by default, as in the paper's primary analysis; `--all-tracks` keeps the imputed tracks too. A condition with no
+observed CAGE, DNase or ATAC output is refused before any scoring unless `--all-tracks` is given. The two extras pin
+different versions of the `alphagenome` client (0.10.0 for AlphaGenome 1, as in the paper; ≥ 2.1 for AlphaGenome 2),
+so install the one for the model you use.
 
 ## Repository layout
 
 ```
-src/trackpilot/             the TrackPilot package (core.py method, io.py input, cli.py commands, report.py)
-tests/                      unit tests; test_reproduce.py checks the package against the paper's frozen runs
-examples/                   synthetic example (make_example.py regenerates it)
-pilot/
-  scripts/
-    download_data.py        ground truth: Kircher et al. 2019 saturation-mutagenesis MPRA (pinned, checksummed)
-    build_variant_table.py  SNV table (GRCh38) with measured effects and ground-truth classes
-    alphagenome_score.py    AlphaGenome in-silico mutagenesis per element (--all-biosamples keeps every track)
-    proxy_select.py         A1 method (frozen) and baselines: panel strategies x budgets x repeats
-    prereg_test.py          pre-registered held-out test and decision rule
-    a1_report.py            collects tracked tables and figures into results/a1/
-    compute_signals.py      superseded "reliability profile" pilot (kept for reference)
-    borzoi_score.py         Borzoi replicate scores (GPU; planned robustness analysis)
-  data/, predictions/, results/   downloaded and derived data (not tracked)
-results/a1/                 tracked summary tables and figures (c1/c1_siraj: held-out-fold checkpoint reruns)
-paper/                      Bioinformatics manuscript draft (OUP template; build: cd paper && tectonic main.tex)
-docs/STATUS_zh.md           project overview for collaborators (Chinese)
-docs/internal/              pre-registration, pilot notes, idea-selection report; older plans marked superseded
+src/trackpilot/      the package: core.py (method), io.py (input), cli.py (commands), report.py, alphagenome.py
+tests/               unit tests; test_reproduce.py checks the package against the paper's frozen runs (local data)
+examples/            synthetic example (make_example.py regenerates it)
+pilot/scripts/       data preparation, scoring and every analysis of the paper (see below)
+pilot/data/ ...      downloaded data, predictions and per-run results (not tracked)
+results/v3/          tracked tables behind the paper's numbers, tables and figures (development and held-out runs)
+results/a1/          tracked summary tables of the earlier base model's pre-registered tests (Supplementary Table S1)
+paper/               manuscript, supplement, figure and table scripts, LaTeX bundle (TrackPilot-LaTeX.zip)
+docs/internal/       pre-registrations and analysis specifications (Chinese), each committed before its runs
 ```
 
-## Reproduce
+## Manuscript sections and scripts
 
-Requires Python ≥ 3.10 and an AlphaGenome API key (non-commercial terms; each person uses their own key,
-exported in the shell, never committed).
+| Manuscript | Scripts (`pilot/scripts/` unless noted) | Tracked results |
+|---|---|---|
+| Methods (TrackPilot) | `src/trackpilot/core.py` | |
+| Data: Kircher et al. | `download_data.py`, `build_variant_table.py` | |
+| Data: Siraj et al. | `siraj_prepare.py` (`--ref-norm`: effects relative to the reference oligo) | |
+| Data: Kosicki et al. (neurons) | `kosicki_prepare.py` | |
+| Predictions | `alphagenome_score.py`, `enformer_score.py`; held-out folds `fold_map.py`, `run_siraj_folds.sh` | |
+| Model development (Methods; Supplementary S1) | `v3_split.py`; `v3_eval.py run`, `summary`, `select`; protocol `docs/internal/method_v3_zh.md` | `results/v3/dev_selection.tsv`, `docs/internal/v3_split.tsv` |
+| Held-out tests V1–V4 | `v3_eval.py test` | `docs/internal/v3_test_results.txt` |
+| All held-out results (Tables 1–2, Figs 2–3, Supplementary S2) | `v3_paper.py run <dataset>` → `paper/v3_results.py` | `results/v3/by_unit.tsv`, `results/v3/summary.tsv` |
+| Base model's pre-registered tests (Table S1) | earlier scripts listed in `docs/internal/`; `run_siraj.sh`, `proxy_select.py`, `prereg_test.py`, `kosicki_report.py`, `kircher_mouse_report.py`, `applicability_check.py`, `cross_locus.py`, `c1_report.py` | `results/a1/` |
+| Tables | `paper/make_supplement.py` (Tables 1–2, S3, S5–S7) | `results/v3/` |
+| Figures | `paper/make_all_figures.sh`: `paper/make_fig1.py` (Fig. 1), `paper/make_worked_example.py` (Fig. 2; needs the local predictions), `paper/make_figures.py` (Fig. 3, Fig. S1); shared style `paper/figstyle.py` | `results/v3/`, `results/a1/figdata/` |
+| Package = frozen runs of the base model | `trackpilot_reproduce.py kircher\|siraj`, `tests/test_reproduce.py` | |
+
+## Reproducing the analyses
+
+The tables in `results/v3/` are tracked, so the tables of the paper and the supplement can be rebuilt without any
+data: `python paper/make_supplement.py`. Rerunning the analyses needs the source data (not redistributed here) and
+predictions regenerated with your own AlphaGenome API key (non-commercial terms; export it in the shell, never commit
+it). The shell scripts are POSIX (`sh`); on Windows use Git Bash and set `PY=.venv/Scripts/python.exe`.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt && pip install -e .
+export ALPHAGENOME_API_KEY=...
+
+# Kircher et al. 2019 (pinned and checksummed)
 python pilot/scripts/download_data.py pilot
 python pilot/scripts/build_variant_table.py pilot
-export ALPHAGENOME_API_KEY=...
-# development set (5 elements, ~25 min of API time)
-python pilot/scripts/alphagenome_score.py pilot --all-biosamples --outputs CAGE,DNASE,ATAC --versions ALL_FOLDS --elements PKLR-48h,F9,HNF4A,IRF6,BCL11A
-python pilot/scripts/proxy_select.py pilot
-# ablations
-python pilot/scripts/proxy_select.py pilot --noise --tag noise
-python pilot/scripts/proxy_select.py pilot --ensemble --tag ensemble
-python pilot/scripts/proxy_select.py pilot --ensemble --noise --tag full
-# held-out test set (pre-registered: docs/internal/preregistration_A1_zh.md)
+python pilot/scripts/alphagenome_score.py pilot --all-biosamples --outputs CAGE,DNASE,ATAC --versions ALL_FOLDS
 TEST=FOXE1,GP1BA,HBB,HBG1,IRF4,LDLR,LDLR.2,MSMB,MYCrs11986220,MYCrs6983267,SORT1,SORT1-flip,SORT1.2,TERT-GAa,TERT-GBM,TERT-GSc,TERT-HEK
-python pilot/scripts/alphagenome_score.py pilot --all-biosamples --outputs CAGE,DNASE,ATAC --versions ALL_FOLDS --elements $TEST
-python pilot/scripts/proxy_select.py pilot --elements $TEST --tag test
-python pilot/scripts/prereg_test.py pilot
-python pilot/scripts/a1_report.py pilot results/a1
+python pilot/scripts/proxy_select.py pilot --elements $TEST --common-eval --tag ce_test
+python pilot/scripts/prereg_test.py pilot ce_test
+
+# Siraj et al. 2026: extract data_satmut.zip (Zenodo 10.5281/zenodo.15297965) to pilot/data/raw/siraj2026/
+python pilot/scripts/siraj_prepare.py pilot
+python pilot/scripts/siraj_prepare.py pilot --ref-norm
+python pilot/scripts/alphagenome_score.py pilot --variants data/siraj/variants_grch38.tsv --out predictions/siraj_all \
+    --versions ALL_FOLDS --outputs CAGE,DNASE,ATAC --all-biosamples
+SET=siraj_ref sh pilot/scripts/run_siraj.sh 8
+
+# check that the package reproduces the frozen runs of the base model
+python pilot/scripts/trackpilot_reproduce.py siraj
+
+# held-out evaluation of the frozen method and the derived tables
+for ds in siraj kircher neuron siraj_fold kircher_fold siraj_enf kircher_enf neuron_enf mouse mouse_enf; do
+    python pilot/scripts/v3_paper.py run $ds --jobs 12
+done
+python paper/v3_results.py && python paper/make_supplement.py
 ```
+
+The other analyses follow the usage line at the top of each script in the table above. Enformer scoring uses
+`enformer-pytorch` in a separate environment (see `pilot/scripts/enformer_score.py`).
 
 ## Data and model terms
 
-- **Ground truth:** Kircher M, *et al.* (2019) *Nat Commun* 10:3583, doi:10.1038/s41467-019-11526-w. The data are
-  downloaded from the authors' portal repository and are not redistributed here; cite the publication for any use.
-- **Second dataset:** Siraj L, *et al.* (2026) *Nature*, doi:10.1038/s41586-026-10121-6; saturation mutagenesis data
-  on Zenodo, doi:10.5281/zenodo.15297965, CC-BY-NC-4.0. The data are not redistributed here.
-- **AlphaGenome:** API and weights are available for non-commercial use under Google DeepMind's terms of use.
-  Predictions are not redistributed here; the scoring scripts regenerate them.
-- **Borzoi:** Linder J, *et al.* (2025) *Nat Genet*; PyTorch weights via `borzoi-pytorch` (check the licence of
-  the port you use).
+- **Kircher et al.** (2019) *Nat Commun* 10:3583, doi:10.1038/s41467-019-11526-w; GEO GSE126550. Effect estimates are
+  downloaded from the authors' repository (kircherlab/MPRA_SaturationMutagenesis) at a pinned commit.
+- **Siraj et al.** (2026) *Nature*, doi:10.1038/s41586-026-10121-6; data on Zenodo, doi:10.5281/zenodo.15297965,
+  CC-BY-NC-4.0. Not redistributed here.
+- **Kosicki et al.** (2025) *Nat Commun* 16:4786; ENCODE ENCSR548AQS (CC BY 4.0).
+- **AlphaGenome**: API and weights for non-commercial use under Google DeepMind's terms. Predictions are not
+  redistributed; the scoring scripts regenerate them.
+- **Enformer**: Avsec *et al.* (2021) *Nat Methods*; PyTorch port `enformer-pytorch`.
 
 ## Licence
 
-- **Code** (`src/trackpilot/`, `tests/`, `examples/`, `pilot/scripts/`, `paper/make_figures.py` and other scripts): MIT, see [LICENSE](LICENSE).
-- **Tables derived from the Siraj et al. data** (`results/a1/siraj_*`, `results/a1/c1_siraj/`, `results/a1/cmp/cmp_siraj_*`, `results/a1/siraj_ref/`, `results/a1/direction/`, `results/a1/coda/coda_siraj_*`, `results/a1/eigconv/eigconv_siraj_*`, `paper/supplement.pdf`): CC-BY-NC-4.0, the
+- **Code** (`src/`, `tests/`, `examples/`, `pilot/scripts/`, `paper/*.py`): MIT, see [LICENSE](LICENSE).
+- **Tables derived from the Siraj et al. data** (Siraj rows of `results/v3/`, `results/a1/siraj_*`, `results/a1/c1_siraj/`,
+  `results/a1/cmp/cmp_siraj_*`, `results/a1/siraj_ref/`, `results/a1/direction/`, `results/a1/coda/coda_siraj_*`,
+  `results/a1/eigconv/eigconv_siraj_*`, `results/a1/enformer_siraj/`, `paper/supplement.pdf`): CC-BY-NC-4.0, the
   licence of the source data. Cite Siraj et al. (2026) and the Zenodo record when using them.
-- **Manuscript draft** (`paper/` text and figures): not licensed for reuse. The MIT licence does not apply to it.
+- **Manuscript** (`paper/` text and figures): not licensed for reuse.

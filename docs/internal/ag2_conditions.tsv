@@ -1,0 +1,23 @@
+condition	biosample_name	biosample_type	role	cage	dnase	atac
+EFO:0001187	HepG2	cell_line	matched_HEPG2	observed	observed	observed
+EFO:0002067	K562	cell_line	matched_K562	observed	observed	observed
+CL:0000182	hepatocyte	primary_cell	related_HEPG2	imputed_exploratory	observed	imputed_supported
+EFO:0005384	HuH-7	cell_line	related_HEPG2	imputed_exploratory	observed	imputed_supported
+EFO:0005704	HuH-7.5	cell_line	related_HEPG2	imputed_exploratory	observed	imputed_supported
+UBERON:0001114	right lobe of liver	tissue	related_HEPG2	imputed_exploratory	observed	observed
+UBERON:0001115	left lobe of liver	tissue	related_HEPG2	imputed_exploratory	observed	observed
+UBERON:0002107	liver	tissue	related_HEPG2	observed	observed	observed
+CL:0000837	hematopoietic multipotent progenitor cell	primary_cell	related_K562	imputed_exploratory	observed	imputed_supported
+EFO:0002793	HL-60	cell_line	related_K562	observed	observed	imputed_supported
+UBERON:0002371	bone marrow	tissue	related_K562	observed	imputed_exploratory	imputed_exploratory
+UBERON:0002371_CL:0000775	bone marrow neutrophil	primary_cell	related_K562	observed	imputed_exploratory	imputed_exploratory
+UBERON:0002371_CL:0001059	bone marrow common myeloid progenitor, CD34-positive	primary_cell	related_K562	imputed_exploratory	observed	imputed_supported
+UBERON:0002371_CL:0002092	bone marrow cell	primary_cell	related_K562	observed	imputed_exploratory	imputed_exploratory
+CL:0011022	fibroblast of skin of back	primary_cell	other	imputed_exploratory	observed	imputed_supported
+EFO:0001221	NCI-H929	cell_line	other	imputed_exploratory	observed	observed
+UBERON:0000178_CL:0000897	blood CD4-positive, alpha-beta memory T cell	primary_cell	other	imputed_exploratory	observed	imputed_supported
+UBERON:0000310_CL:0002617	breast adipocyte of breast	primary_cell	other	observed	imputed_exploratory	imputed_exploratory
+UBERON:0002048_CL:0002565	iris pigment epithelial cell	primary_cell	other	imputed_exploratory	observed	imputed_supported
+UBERON:0002118	right ovary	tissue	other	observed	imputed_exploratory	imputed_exploratory
+UBERON:0006322	inferior rectus extraocular muscle	tissue	other	observed	imputed_exploratory	imputed_exploratory
+UBERON:0006659	cruciate ligament of knee	tissue	other	observed	imputed_exploratory	imputed_exploratory

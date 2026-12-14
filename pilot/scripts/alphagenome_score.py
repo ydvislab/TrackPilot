@@ -10,8 +10,7 @@ of one call per variant. Only tracks whose biosample matches the element's keywo
 plus every track of the requested output types for a small set of always-kept biosamples
 (--keep-biosamples), so outputs stay small.
 
-Requires: Python >= 3.10, `pip install alphagenome` (written against alphagenome 0.10.0 source;
-NOT yet executed - run with --dry-run first), and an API key in the environment variable
+Requires: Python >= 3.10, `pip install alphagenome` (alphagenome 0.10.0), and an API key in the environment variable
 ALPHAGENOME_API_KEY (non-commercial terms of use apply).
 
 usage:

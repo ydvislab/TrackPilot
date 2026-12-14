@@ -124,6 +124,9 @@ ap.add_argument("--coda", action="store_true",
 ap.add_argument("--coda-kappa", default="0,3,10,30", help="coda: prior weight on each track's correlation with the "
                 "all-track mean (0 = uniform prior, MODEL SELECTOR style)")
 ap.add_argument("--scenarios", default="all,hide_exact,hide_matched")
+ap.add_argument("--family-after-mask", action="store_true",
+                help="revision check: compute track families from the retained tracks of each scenario instead of "
+                     "from all tracks (the frozen method clusters all tracks before hiding any)")
 ap.add_argument("--seed", type=int, default=0)
 a = ap.parse_args()
 assert not (a.ensemble and a.anchor_prior > 0), "--ensemble and --anchor-prior are alternatives"
@@ -392,7 +395,12 @@ for element in elements:
 
     for scen, keep in scenarios.items():
         Z, meta, track_rho = Z_all[:, keep], meta_all[keep], track_rho_all[keep]
-        clusters = np.unique(clusters_all[keep], return_inverse=True)[1]
+        if a.family_after_mask and not keep.all():
+            # revision check: families from the retained tracks only, as if the hidden tracks did not exist
+            clusters = np.unique(fcluster(linkage(Z.T, method="average", metric="correlation"),
+                                          t=1 - a.cluster_r, criterion="distance"), return_inverse=True)[1]
+        else:
+            clusters = np.unique(clusters_all[keep], return_inverse=True)[1]
         base = dict(element=element, scenario=scen, n_tracks=int(keep.sum()))
         best = int(np.argmax(track_rho))
         rho_oracle = track_rho[best]
