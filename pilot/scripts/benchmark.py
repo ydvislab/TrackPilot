@@ -6,7 +6,9 @@ Inputs: the AlphaGenome 1 prediction tables and labels of the held-out units of 
 read only. Not timed, because they are not part of a TrackPilot run: the upstream model inference that wrote the
 prediction tables (AlphaGenome scoring: docs/internal/ag2_speed.txt), network time, and any language service.
 
-Part 1, algorithm: one process, BLAS threads fixed (--threads, default 1), time.perf_counter. Per element, pool split
+Part 1, algorithm: one process, BLAS threads fixed (--threads, default 1), time.perf_counter; with --cpu the process
+and every command of part 3 run on one logical CPU (on a hybrid CPU, an unpinned long run drifted to the efficiency
+cores and took about 1.8 times as long as the short commands, which start on performance cores). Per element, pool split
 r (the pools of v3_paper.py: a random half of the labelled variants, seed [0, r]) and scenario (all / hide_exact /
 hide_matched, as in paper_data.scenarios):
   read      pandas.read_csv of the whole prediction table
@@ -34,7 +36,8 @@ Part 3, user waiting time: whole commands in fresh processes (`python -c` runnin
   whose panel is checked against disc_seq (and the one-round panel against disc_oneshot) on the same file.
 
 usage (from the repository root):
-  python pilot/scripts/benchmark.py run --data /path/to/pilot [--repeats 3] [--max-elements 17] [--out results/benchmark]
+  python pilot/scripts/benchmark.py run --data /path/to/pilot [--cpu 2] [--repeats 3] [--max-elements 17]
+                                        [--out results/benchmark]
   python pilot/scripts/benchmark.py table [--out results/benchmark]     rebuild the tables from the records alone
 Outputs, in --out: records.tsv.gz (one row per measurement), run_info.json (hardware, versions, settings, background
 load), and from these two and results/v3/summary.tsv: accuracy_cost.tsv (one row per dataset, scenario, panel rule
@@ -151,6 +154,40 @@ def cpu_times():
         return v[3] + v[4], sum(v)
     except OSError:
         return None
+
+
+def efficiency_classes():
+    """Windows: the efficiency class of each logical CPU (higher is the faster core type; on Intel hybrid CPUs the
+    performance cores are 1 and the efficiency cores 0), from GetSystemCpuSetInformation; None elsewhere."""
+    if os.name != "nt":
+        return None
+    try:
+        k32, n = ctypes.WinDLL("kernel32"), ctypes.c_ulong(0)
+        k32.GetSystemCpuSetInformation(None, 0, ctypes.byref(n), None, 0)
+        buf = (ctypes.c_ubyte * n.value)()
+        if not k32.GetSystemCpuSetInformation(buf, n, ctypes.byref(n), None, 0):
+            return None
+        raw, out, off = bytes(buf), {}, 0
+        while off < n.value:                 # SYSTEM_CPU_SET_INFORMATION: Size, Type, Id, Group, LogicalProcessorIndex,
+            size = int.from_bytes(raw[off:off + 4], "little")     # CoreIndex, LastLevelCacheIndex, NumaNodeIndex,
+            out[raw[off + 14]] = raw[off + 18]                     # EfficiencyClass (byte offsets 14 and 18)
+            off += size
+        return out
+    except (OSError, AttributeError):
+        return None
+
+
+def pin(cpu):
+    """Run this process, and the commands it starts (they inherit it), on one logical CPU."""
+    if os.name == "nt":
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32")
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        k32.SetProcessAffinityMask.argtypes = [wintypes.HANDLE, ctypes.c_size_t]
+        if not k32.SetProcessAffinityMask(k32.GetCurrentProcess(), 1 << cpu):
+            raise OSError(f"cannot pin to logical CPU {cpu}")
+    else:
+        os.sched_setaffinity(0, {cpu})
 
 
 def busy_share(a, b):
@@ -487,6 +524,8 @@ def run(a):
     if not os.path.isdir(a.data):
         raise SystemExit(f"--data {a.data}: not a directory (the local pilot/ with data/ and predictions/)")
     paper_data.ROOT = a.data                    # read only: element lists, labels and prediction tables
+    if a.cpu is not None:
+        pin(a.cpu)
     datasets = [d for d in a.datasets.split(",") if d]
     if trackpilot.__file__ is None or not os.path.abspath(trackpilot.__file__).startswith(SRC):
         raise SystemExit(f"trackpilot imported from {trackpilot.__file__}, not from {SRC}")
@@ -495,7 +534,14 @@ def run(a):
     work = tempfile.mkdtemp(prefix="trackpilot_benchmark_")
     rows, info = [], dict(started=datetime.now().astimezone().isoformat(timespec="seconds"))
     head, dirty = git_state()
-    info.update(hardware=hardware(), trackpilot=dict(version=trackpilot.__version__, git_head=head,
+    eff = efficiency_classes()
+    hw = hardware()
+    if eff:
+        hw["logical_cpus_by_efficiency_class"] = {str(c): sum(v == c for v in eff.values())
+                                                  for c in sorted(set(eff.values()))}
+    info.update(hardware=hw, cpu=dict(pinned_logical_cpu=a.cpu,
+                                      efficiency_class=eff.get(a.cpu) if eff and a.cpu is not None else None),
+                trackpilot=dict(version=trackpilot.__version__, git_head=head,
                                                      uncommitted_changes_in_src_or_scripts=dirty),
                 settings=dict(threads=THREADS, thread_variables=THREAD_VARS, repeats=a.repeats, kmax=KMAX,
                               time_ks=TIME_KS, k_cli=K_CLI, check_permutations=N_PERM, eig_top_n=[100, 300],
@@ -675,6 +721,9 @@ if __name__ == "__main__":
     rn.add_argument("--max-elements", type=int, default=17, help="elements per dataset (0: all held-out elements; "
                     "17 keeps every Kircher test experiment)")
     rn.add_argument("--threads", default=THREADS, help="BLAS threads (default 1)")
+    rn.add_argument("--cpu", type=int, default=None, help="pin the run and its commands to this logical CPU (on a "
+                    "hybrid CPU, unpinned long runs can drift to the slower efficiency cores while short commands "
+                    "start on performance cores)")
     rn.add_argument("--note", default="", help="free text kept in run_info.json (e.g. other jobs on the machine)")
     rn.add_argument("--skip-inproc", action="store_true")
     rn.add_argument("--skip-cli", action="store_true")
