@@ -10,10 +10,27 @@
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{array}
+\usepackage{tabularx}
 \setlength{\LTcapwidth}{\textwidth}
 % captions of the multi-page tables (longtable) in the style of the class's float captions: bold "Table Sn." label
 \DeclareCaptionFont{oupcap}{\fontsize{9bp}{11.5pt}\selectfont}
-\captionsetup[longtable]{font={sf,oupcap},labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false}
+\captionsetup[longtable]{font={sf,oupcap},labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false,
+  position=top,skip=2.5pt}   % the same gap above the top rule as the class's float tables
+% One table style for the whole supplement, as in the journal's template: caption (a title) above, horizontal rules only
+% (top, below the header, bottom; \cmidrule under spanning headers), full text width, notes (definitions, sources)
+% below. Body \small with slightly taller rows; groups of rows separated by space (\groupgap between groups,
+% \blockgap between blocks inside a group), the label of a group on its first row only.
+\newcommand{\tablebody}{\small\renewcommand{\arraystretch}{1.12}}
+\newcommand{\groupgap}{\addlinespace[5pt]}
+\newcommand{\blockgap}{\addlinespace[2.5pt]}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newenvironment{tnotes}{\par\vspace{4pt}\footnotesize\noindent\ignorespaces}{\par}
+% multi-page tables at full width: the columns' \extracolsep{\fill} outstretches these margins (rigid 0pt margins
+% give spurious overfull warnings at the caption)
+\setlength{\LTleft}{0pt plus 1fil}
+\setlength{\LTright}{0pt plus 1fil}
+\setlength{\LTpost}{0pt}   % the notes follow the last row; space after them
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \providecommand{\societylogo}{}
@@ -67,18 +84,14 @@ checkpoints on Kircher), and the observation that with two measurements the base
 mean (\texttt{results/a1/reframe/label\_efficiency.tsv}), motivated the development described next.
 
 \begin{table}[H]
-\centering
 % results/a1/siraj_ref/siraj_decision.txt, common_eval_test_decision.txt, enformer_siraj/siraj_decision.txt,
 % enformer_kircher/kircher_decision.txt, kosicki_{alphagenome,enformer}/decision.txt,
 % kircher_mouse_{alphagenome,enformer}/decision.txt, applicability/decision.txt, cross_locus/decision.txt,
 % c1_decision.txt, siraj_ref/c1/siraj_decision.txt
-\caption{Tests of the base model, each specified with frozen code before it was run (all units; numbers copied from the decision files named in the
-source). $D$: difference in Spearman correlation on held-out variants, averaged over units; LB: one-sided 95\%
-bootstrap lower bound; UB: one-sided 95\% Clopper--Pearson upper bound; $P$: one-sided Wilcoxon signed-rank test over
-units. Kircher H1--H3 used a uniform prior (no anchor); all other tests the frozen base model.}
+\caption{Tests of the base model, each specified with frozen code before it was run.}
 \label{tab:s1}
-{\small\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llp{6.2cm}p{4.9cm}p{1.6cm}@{}}
+{\tablebody
+\begin{tabularx}{\textwidth}{@{}lP{2.7cm}LLP{1.9cm}@{}}
 \toprule
 Test & Data & Hypothesis & Result & Verdict \\
 \midrule
@@ -86,19 +99,28 @@ P1 & Siraj, 125 loci & profiled, $k=8$: non-inferior to the matched mean (LB $>-
 P2 & & profiled, $k=8$: loci with $D<-0.05$ (UB $\le 0.15$) & 3/125, UB 0.061 & holds \\
 P3 & & unprofiled, $k=8$: $D\ge 0.03$ over the all-track mean & $+0.047$, $P=3\times10^{-12}$ & holds \\
 P4 & & related-only, $k=16$: $D>0$ over the related-cell mean & $+0.040$, $P=3\times10^{-19}$ & holds \\
+\groupgap
 H1 & Kircher, 11 regions & unprofiled, $k=8$: pilot panel better than random & $+0.084$, 9/11, $P=0.002$ & holds \\
 H2 & & unprofiled, $k=8$: $D\ge 0.03$ over the all-track mean, $\ge 7/11$ regions & $+0.074$, 8/11 & holds \\
 H3 & & unprofiled, $k=8$: pilot panel better than largest predicted effects & $+0.031$, $P=0.18$ & fails \\
+\groupgap
 G1--G4 & Enformer, 40 Siraj loci & P1--P4 with Enformer & $+0.022$ (LB $+0.007$); 1/40; $+0.052$; $+0.047$ & all hold \\
 K1--K2 & Enformer, Kircher & H1--H2 with Enformer & $+0.097$ (10/11); $+0.109$ (8/11) & both hold \\
+\groupgap
 N1--N4 & Neurons, 159 regions & analogues of P3, H1, P1--P2, P4 at $k=8$, both models & AlphaGenome: $-0.014$, $+0.009$, $-0.020$ (47/159 harmed), $-0.015$; Enformer: $-0.035$, $+0.005$, $-0.030$, $-0.021$ & not supported \\
 M1--M3 & Mouse cells, 5 regions & analogues of P3, H1, P1--P2 at $k=8$, both models & AlphaGenome: $-0.004$, $+0.086$, $+0.025$ (worst $-0.068$); Enformer: $+0.022$, $+0.102$, $+0.017$ & not supported \\
+\groupgap
 A1 & Neurons, 109 regions & applicability check: better than unchecked, not below default & $+0.010$, $P=0.002$; LB $-0.011$ & holds \\
 A2 & Siraj, 85 loci & applicability check keeps the gains & $+0.056$; $+0.011$ (LB $+0.006$) & holds \\
 X1 & Siraj, 85 loci & cross-locus prior, unprofiled, $k=8$: $\ge 0.02$ & $+0.012$ & fails \\
+\groupgap
 Folds & Siraj; Kircher & held-out-fold checkpoints: P1--P4 hold; H1--H2 keep $P<0.05$ and every sign & Siraj: all hold; Kircher: H2 $P=0.062$, profiled sign flipped & Siraj holds, Kircher fails \\
 \bottomrule
-\end{tabular}}
+\end{tabularx}}
+\begin{tnotes}All units; numbers copied from the decision files named in the source. $D$: difference in Spearman
+correlation on held-out variants, averaged over units; LB: one-sided 95\% bootstrap lower bound; UB: one-sided 95\%
+Clopper--Pearson upper bound; $P$: one-sided Wilcoxon signed-rank test over units. Kircher H1--H3 used a uniform prior
+(no anchor); all other tests the frozen base model.\end{tnotes}
 \end{table}
 
 \subsection*{S1.2 Development set, candidates and selection rule}
@@ -128,15 +150,13 @@ added after two prototype runs of a shared residual on the development units, on
 addition was recorded in the protocol (Section 6) before the configurations that used it were run.
 
 \begin{table}[H]
-\centering
 % docs/internal/method_v3_zh.md, sections 2 and 6
-\caption{Candidate changes compared on the development set. Values in bold were selected. C1--C4 were fixed in the
-protocol before the first run; C5 was added after stage 1 and C6 after stage 3.}
+\caption{Candidate changes compared on the development set.}
 \label{tab:s2}
-{\small
-\begin{tabular}{@{}lp{9.6cm}p{3.6cm}@{}}
+{\tablebody
+\begin{tabularx}{\textwidth}{@{}lLP{4.6cm}@{}}
 \toprule
-& Change & Values (base model first) \\
+Candidate & Change & Values (base model first) \\
 \midrule
 C1 & Without an anchor, the all-track mean as an extra hypothesis with the anchor's slope prior & prior mass 0, 0.2, 0.5, 0.8, 0.95 \\
 C2 & Transform of labels and predictions before the fit & none, normal scores of ranks, \textbf{asinh} \\
@@ -145,7 +165,9 @@ C4 & Mean hypotheses: the mean of each family of two or more tracks (half its fa
 C5 & Standard deviation of the single-track slope prior, in units of $\sqrt\beta\, s$ & 1, 0.7, \textbf{0.5}, 0.35 \\
 C6 & Shared residual $\mathbf g \sim N(\mathbf 0, \tau^2 s^2 K)$, $K$ from 20 principal components & $\tau^2=$ 0, 0.025, \textbf{0.05}, 0.1 \\
 \bottomrule
-\end{tabular}}
+\end{tabularx}}
+\begin{tnotes}Values in bold were selected. C1--C4 were fixed in the protocol before the first run; C5 was added after
+stage 1 and C6 after stage 3.\end{tnotes}
 \end{table}
 
 \subsection*{S1.3 Development results and the frozen method}
@@ -164,25 +186,27 @@ held-out tests before they were run.
 The four tests of the main text were run once, on repeats 0--19 of the test units (Table~S4). All held.
 
 \begin{table}[H]
-\centering
 % docs/internal/v3_test_results.txt (pilot/scripts/v3_eval.py test)
-\caption{Held-out tests of the frozen method, specified before the run (test units, 20 repeats). Mean: \tp{} minus the
-comparator; LB: one-sided 95\% bootstrap lower bound over units; UB: one-sided 95\% Clopper--Pearson upper bound;
-$P$: one-sided Wilcoxon signed-rank test over units.}
+\caption{Held-out tests of the frozen method, specified before the run (test units, 20 repeats).}
 \label{tab:s4}
-{\small
-\begin{tabular}{@{}llp{5.6cm}rp{5.2cm}@{}}
+{\tablebody
+\begin{tabularx}{\textwidth}{@{}lP{2.9cm}Lr@{\hspace{1.5em}}L@{}}
 \toprule
 Test & Units & Comparison & Mean & Criterion, result \\
 \midrule
 V1 & Siraj, 63 loci & unprofiled, $k=8$: \tp{} $-$ base model & $+0.016$ & $P=3\times10^{-4}<0.05$, holds \\
+\blockgap
 V2 & Siraj, 63 loci & profiled, $k=8$: \tp{} $-$ matched mean & $+0.031$ & LB $+0.020>-0.02$; 0/63 loci $<-0.05$, UB $0.046\le0.15$; holds \\
+\blockgap
 V3 & Siraj, 63 loci & $k=2$: \tp{} $-$ default, profiled & $+0.015$ & LB $+0.008>-0.02$, holds \\
  & & \phantom{$k=2$: }related-only & $+0.021$ & LB $+0.013>-0.02$, holds \\
  & & \phantom{$k=2$: }unprofiled & $+0.030$ & LB $+0.013>-0.02$, holds \\
+\blockgap
 V4 & Neurons, 80 regions & unprofiled, $k=8$: \tp{} $-$ all-track mean & $+0.004$ & LB $-0.011>-0.02$, holds \\
 \bottomrule
-\end{tabular}}
+\end{tabularx}}
+\begin{tnotes}Mean: \tp{} minus the comparator; LB: one-sided 95\% bootstrap lower bound over units; UB: one-sided
+95\% Clopper--Pearson upper bound; $P$: one-sided Wilcoxon signed-rank test over units.\end{tnotes}
 \end{table}
 
 \section*{S2 Additional held-out results}

@@ -172,9 +172,12 @@ AlphaGenome 2 在相同的 Siraj 位点和结果上，检验方法能否迁移�
 \section{结果}
 
 \begin{table*}[t]
-\caption{平均 Spearman 相关和增益（面板减默认预测），20 次重复；除标为“单轮”（回顾性分析，相同划分）外，面板均为逐个选择。$k=8$ 时给出：逐点 95\% 单元 bootstrap 区间、改善的单元数和大幅损失数（低于 $-0.05$）。Kircher 各行包括代理轨道。AlphaGenome 2：22 个条件的 47 条实测轨道。}
+\caption{平均 Spearman 相关和增益（面板减默认预测），20 次重复。}
 \label{tab:main}
 {\footnotesize\input{table1_zh}}
+\begin{tablenotes}
+除标为“单轮”（回顾性分析，相同划分）外，面板均为逐个选择。$k=8$ 时给出：逐点 95\% 单元 bootstrap 区间、改善的单元数和大幅损失数（低于 $-0.05$）。Kircher 各行包括代理轨道。AlphaGenome 2：22 个条件的 47 条实测轨道。
+\end{tablenotes}
 \end{table*}
 
 \begin{figure*}[t]
@@ -197,9 +200,12 @@ AlphaGenome 2 在相同的 Siraj 位点和结果上，检验方法能否迁移�
 \subsection{面板选择与后验权重}
 
 \begin{table*}[t]
-\caption{Siraj：逐个选择的 \tp{} 减去各替代方法的平均 Spearman 相关（括号内为 63 个位点中差为正的个数）。其他面板使用 \tp{} 的推断，回归方法和重拟合的默认预测使用 \tp{} 的面板；主动模型选择和消融实验自行选点。--：$k=2$ 时留一误差并列，或无锚点、未运行。区间见补充表 S6。}
+\caption{Siraj：逐个选择的 \tp{} 减去各替代方法的平均 Spearman 相关。}
 \label{tab:comp}
 {\footnotesize\input{table2_zh}}
+\begin{tablenotes}
+括号内为 63 个位点中差为正的个数。其他面板使用 \tp{} 的推断，回归方法和重拟合的默认预测使用 \tp{} 的面板；主动模型选择和消融实验自行选点。--：$k=2$ 时留一误差并列，或无锚点、未运行。区间见补充表 S6。
+\end{tablenotes}
 \end{table*}
 
 在 Siraj 上 $k=8$ 时，逐个选择减单轮的平均差为 $-0.001$、$+0.005$ 和 $+0.006$（配对 95\% 区间分别为 $-0.003$ 到 $+0.002$、$+0.002$ 到 $+0.008$ 和 $+0.003$ 到 $+0.009$；补充表 S6），无图谱 Siraj 中的大幅损失分别为 63 个中 1 个和 3 个。因此单轮保留了大部分增益；在任何预算下两者的平均值相差不超过 0.008（补充表 S5）。

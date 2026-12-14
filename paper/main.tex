@@ -318,13 +318,15 @@ orthologues but can split homologous human sequences
 \section{Results}
 
 \begin{table*}[t]
-\caption{Mean Spearman correlations and gains (panel minus default), 20 repeats; panels are sequential
-unless marked one round (retrospective, same splits). At $k=8$: pointwise 95\% unit bootstrap intervals,
-improved units (\emph{better}) and large losses (below $-0.05$). Kircher rows include proxies.
-AlphaGenome 2: 47 observed tracks, 22 conditions.}
+\caption{Mean Spearman correlations and gains (panel minus default), 20 repeats.}
 \label{tab:main}
 % paper/table1.tex, written by paper/make_supplement.py from results/v3/summary.tsv and results/ag2/summary.tsv
 {\footnotesize\input{table1}}
+\begin{tablenotes}
+Panels are sequential unless marked one round (retrospective, same splits). At $k=8$: pointwise 95\% unit
+bootstrap intervals, improved units (\emph{better}) and large losses (below $-0.05$). Kircher rows include
+proxies. AlphaGenome 2: 47 observed tracks, 22 conditions.
+\end{tablenotes}
 \end{table*}
 
 \begin{figure*}[t]
@@ -365,13 +367,15 @@ losses. The base model fell as much as 0.034 below the unprofiled default.
 \subsection{Panel choice and posterior weights}
 
 \begin{table*}[t]
-\caption{Siraj: sequential \tp{} minus each alternative in mean Spearman correlation (in brackets, loci of
-63 with a positive difference). Other panels use \tp{}'s inference, regressions and the refitted default its
-panel; active model selection and ablations choose their own. --: tied leave-one-out errors at $k=2$, or
-no anchor or run. Intervals: Table~S6.}
+\caption{Siraj: sequential \tp{} minus each alternative in mean Spearman correlation.}
 \label{tab:comp}
 % paper/table2.tex, written by paper/make_supplement.py from results/v3/summary.tsv
 {\footnotesize\input{table2}}
+\begin{tablenotes}
+In brackets, loci of 63 with a positive difference. Other panels use \tp{}'s inference, regressions and the
+refitted default its panel; active model selection and ablations choose their own. --: tied leave-one-out
+errors at $k=2$, or no anchor or run. Intervals: Table~S6.
+\end{tablenotes}
 \end{table*}
 
 At $k=8$ on Siraj, sequential minus one-round mean differences were $-0.001$, $+0.005$ and $+0.006$

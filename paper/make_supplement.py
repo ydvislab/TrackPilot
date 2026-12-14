@@ -6,6 +6,12 @@ results/v3/cross_locus (pilot/scripts/cross_locus_v3.py); for AlphaGenome 2, res
 docs/internal/ag2_conditions.tsv. Writes paper/table1.tex and paper/table2.tex (main text), paper/supp_tables_dev.tex
 (Table S3), paper/supp_tables.tex (Section S2), paper/supp_ag2.tex (Section S3) and paper/supp_tracks.tex
 (Section S5, from results/v3/track_rules.tsv, paper/track_rules.py). No number is typed by hand.
+
+Every table has one style, that of the journal's template: caption (a title) above, horizontal rules only (top, below
+the header, bottom; \\cmidrule under spanning headers, \\midrule only before a summary or a block of another kind),
+full text width, definitions and sources in notes below, the label of a group on its first row only and space between
+groups. The supplement's macros (\\tablebody, \\groupgap, \\blockgap, the L and P{} columns, tnotes) are defined in
+paper/supplement.tex.
 """
 import json
 import os
@@ -47,8 +53,8 @@ SHORT = {"ridge_pilot": "ridge over all tracks", "lasso_pilot": "LASSO over all 
 def f(x, d=3, sign=True):
     if pd.isna(x):
         return "--"
-    if round(x, d) == 0:
-        return f"{0:.{d}f}"
+    if round(x, d) == 0:  # signed columns: an invisible sign keeps zero aligned with the signed values
+        return (r"\phantom{+}" if sign else "") + f"{0:.{d}f}"
     s = f"{x:+.{d}f}" if sign else f"{x:.{d}f}"
     return s.replace("-", "$-$")
 
@@ -85,6 +91,38 @@ def ag2_row(a2, tracks, scen, method, k):
     return None if r.empty else r.iloc[0]
 
 
+GROUP, BLOCK = r"\groupgap", r"\blockgap"      # supplement: space between groups, and between blocks inside one
+MAIN_GROUP = r"\addlinespace[3pt]"              # main text: space between groups
+
+
+def notes(text):
+    return r"\begin{tnotes}" + text + r"\end{tnotes}"
+
+
+def float_table(label, title, note, spec, head, body, x=False):
+    """A supplementary table that fits on one page: title above, full text width, notes below. `spec` without the
+    outer @{}; x: tabularx, for columns of running text (L, P{width})."""
+    begin, end = ((r"\begin{tabularx}{\textwidth}{@{}" + spec + "@{}}", r"\end{tabularx}") if x else
+                  (r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}" + spec + "@{}}", r"\end{tabular*}"))
+    return "\n".join([r"\begin{table}[H]", r"\caption{" + title + r"}\label{" + label + "}", r"{\tablebody", begin,
+                      r"\toprule", head + r" \\", r"\midrule"] + body + [r"\bottomrule", end + "}", notes(note),
+                      r"\end{table}"])
+
+
+def long_table(label, title, note, spec, head, body):
+    """The same for a table that runs over pages (longtable; full width as \\LTleft = \\LTright = 0pt), with the
+    header and a "(continued)" caption repeated on every page and the notes after the last row."""
+    return "\n".join([r"{\tablebody", r"\begin{longtable}{@{\extracolsep{\fill}}" + spec + "@{}}",
+                      r"\caption{" + title + r"}\label{" + label + r"}\\", r"\toprule", head + r" \\", r"\midrule",
+                      r"\endfirsthead", r"\caption[]{(continued)}\\", r"\toprule", head + r" \\", r"\midrule",
+                      r"\endhead"] + body + [r"\bottomrule", r"\end{longtable}}", notes(note), r"\bigskip"])
+
+
+def heading(ncol, text, first):
+    """An italic row naming a group of rows, with space above unless it opens the table."""
+    return ([] if first else [GROUP]) + [r"\multicolumn{" + str(ncol) + r"}{@{}l}{\textit{" + text + r"}} \\"]
+
+
 def table1():
     """Held-out accuracy against the label-free default: AlphaGenome, then AlphaGenome 2 (observed tracks)."""
     ks = [1, 2, 4, 8, 16]
@@ -94,8 +132,10 @@ def table1():
              r"Data & Scenario & $\rho$ & " + " & ".join(str(k) for k in ks) + r" & 95\% interval & better & large losses \\",
              r"\midrule"]
     # the one-round Siraj rows (a retrospective analysis on the same splits) follow the sequential ones
-    for ds, method, label in [("siraj", "pilot", None), ("siraj", "oneround", "Siraj, one round"),
-                              ("kircher", "pilot", None), ("neuron", "pilot", None)]:
+    for i, (ds, method, label) in enumerate([("siraj", "pilot", None), ("siraj", "oneround", "Siraj, one round"),
+                                             ("kircher", "pilot", None), ("neuron", "pilot", None)]):
+        if i:
+            lines.append(MAIN_GROUP)
         first = True
         for scen in ["all", "hide_exact", "hide_matched"]:
             r8 = row(ds, scen, method, 8)
@@ -130,7 +170,9 @@ def table2():
     cols = [("all", 8), ("hide_exact", 8), ("hide_matched", 8), ("hide_matched", 2)]
     lines = [r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l" + "r" * len(cols) + "@{}}", r"\toprule",
              r"\tp{} minus & " + " & ".join(f"{SCEN[s]}, $k={k}$" for s, k in cols) + r" \\", r"\midrule"]
-    for title, methods in groups:
+    for i, (title, methods) in enumerate(groups):
+        if i:
+            lines.append(MAIN_GROUP)
         lines.append(r"\multicolumn{" + str(1 + len(cols)) + r"}{@{}l}{\textit{" + title + r"}} \\")
         for m in methods:
             cells = []
@@ -162,49 +204,47 @@ def candidates(opts):
 
 def table_s3():
     d = pd.read_csv(f"{R}/dev_selection.tsv", sep="\t", keep_default_na=False).replace("", np.nan)
-    head = (r"C1 & C2 & C3 & C4 & C5 & C6 & Objective & $k\le4$ & Profiled & Neurons & Meets & Kircher \\")
-    lines = [r"\begin{longtable}{@{}llllllrrrrcr@{}}",
-             r"\caption{Every configuration compared on the development units (repeats 0--4), ordered by the objective."
-             r" C1--C6: values of the candidates of Table~S2, blank where the base model's value is kept (C5 is shown"
-             r" whenever C3 is changed). Objective: gain over the base model at $k=8$, mean of the three scenarios"
-             r" (Siraj development loci). Constraints, each at least $-0.005$ to meet the rule: $k\le4$, the lowest of"
-             r" the six means at $k=2$ and 4 minus the default (Siraj); Profiled, $k=8$, minus the base model (Siraj);"
-             r" Neurons, unprofiled, $k=8$, minus the all-track mean (neuron development regions). Kircher: mean of the"
-             r" profiled and unprofiled scenarios at $k=8$ minus the base model on the five development experiments,"
-             r" recorded but not part of the rule (--: not run). First row: the frozen method; row with no candidate"
-             r" values: the base model. Source: \texttt{results/v3/dev\_selection.tsv}.}\label{tab:s3}\\",
-             r"\toprule", head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead"]
-    for _, r in d.iterrows():
+    head = (r"\multicolumn{6}{@{}c}{Candidate values} & & \multicolumn{4}{c}{Constraints} & \\"
+            "\n" r"\cmidrule(r){1-6}\cmidrule(lr){8-11}" "\n"
+            r"C1 & C2 & C3 & C4 & C5 & C6 & Objective & $k\le4$ & Profiled & Neurons & All met & Kircher")
+    body = []
+    for i, (_, r) in enumerate(d.iterrows()):
+        if i and i % 5 == 0:                      # a little space every five rows, to follow a row across
+            body.append(BLOCK)
         kir = f(float(r.kircher_k8_vs_v2)) if not pd.isna(r.kircher_k8_vs_v2) else "--"
-        lines.append(" & ".join(candidates(r.opts)) + f" & {f(float(r.objective))} & {f(float(r.small_k_vs_default))} & "
-                     f"{f(float(r.profiled_k8_vs_v2))} & {f(float(r.neuron_k8_vs_default))} & "
-                     f"{'yes' if str(r.ok) == 'True' else 'no'} & {kir} \\\\")
-    lines += [r"\bottomrule", r"\end{longtable}"]
-    open("paper/supp_tables_dev.tex", "w", encoding="utf8").write("\n".join(lines) + "\n")
+        cand = candidates(r.opts)
+        cells = ([r"\multicolumn{6}{@{}l}{\textit{base model}}"] if not any(cand) else cand) + [
+            f(float(r.objective)), f(float(r.small_k_vs_default)), f(float(r.profiled_k8_vs_v2)),
+            f(float(r.neuron_k8_vs_default)), "yes" if str(r.ok) == "True" else "no", kir]
+        if i == 0:                                 # the frozen method
+            cells = [c if not c or c.startswith(r"\multicolumn") else r"\textbf{" + c + "}" for c in cells]
+        body.append(" & ".join(cells) + r" \\")
+    note = (r"Configurations ordered by the objective; bold: the frozen method. C1--C6: values of the candidates of"
+            r" Table~S2, blank where the base model's value is kept (C5 is shown whenever C3 is changed). Objective:"
+            r" gain over the base model at $k=8$, mean of the three scenarios (Siraj development loci). Constraints, each"
+            r" at least $-0.005$ to meet the rule: $k\le4$, the lowest of the six means at $k=2$ and 4 minus the default"
+            r" (Siraj); Profiled, $k=8$, minus the base model (Siraj); Neurons, unprofiled, $k=8$, minus the all-track"
+            r" mean (neuron development regions). Kircher: mean of the profiled and unprofiled scenarios at $k=8$ minus"
+            r" the base model on the five development experiments, recorded but not part of the rule (--: not run)."
+            r" Source: \texttt{results/v3/dev\_selection.tsv}.")
+    out = long_table("tab:s3", r"Every configuration compared on the development units (repeats 0--4).", note,
+                     "llllllrrrrcr", head, body)
+    open("paper/supp_tables_dev.tex", "w", encoding="utf8").write(out + "\n")
 
 
 def table_s5():
     """Accuracy against k on every held-out dataset."""
     ks = [1, 2, 4, 8, 16]
-    out = [r"\begin{longtable}{@{}llrrrrrrr@{}}",
-           r"\caption{Held-out accuracy against the number of measured variants $k$ (20 repeats; mean over units). Default:"
-           r" the label-free default of the scenario; \tp{}: panel chosen one variant at a time; one round: panel fixed"
-           r" before any measurement; random: random panel, same inference; base: the base model with its own panel;"
-           r" $\Delta$: \tp{} minus default with its 95\% bootstrap interval over units; best track: the single track"
-           r" chosen with all held-out labels (a reference that no method can use; with few held-out variants per unit,"
-           r" as in the neuron tiles, the best of a thousand tracks is high by chance). One-round and base-model panels"
-           r" were run on the Siraj, Kircher and neuron test units with AlphaGenome only.}\label{tab:s5}\\",
-           r"\toprule", r"Scenario & $k$ & Default & \tp{} & One round & Random & Base & $\Delta$ (95\% interval) & Best track \\",
-           r"\midrule", r"\endfirsthead", r"\toprule",
-           r"Scenario & $k$ & Default & \tp{} & One round & Random & Base & $\Delta$ (95\% interval) & Best track \\",
-           r"\midrule", r"\endhead"]
+    head = (r" & & \multicolumn{5}{c}{Mean Spearman $\rho$} & & \\" "\n" r"\cmidrule(lr){3-7}" "\n"
+            r"Scenario & $k$ & Default & \tp{} & One round & Random & Base & $\Delta$ (95\% interval) & Best track")
+    out = []
     for ds, (label, _) in DATA.items():
         if not (S.dataset == ds).any():
             continue
-        out.append(r"\multicolumn{9}{@{}l}{\textit{" + label + r"}} \\")
-        for scen in ["all", "hide_exact", "hide_matched"]:
-            if row(ds, scen, "pilot", 8) is None:
-                continue
+        out += heading(9, label, not out)
+        for i, scen in enumerate([s for s in ["all", "hide_exact", "hide_matched"] if row(ds, s, "pilot", 8) is not None]):
+            if i:
+                out.append(BLOCK)
             best = row(ds, scen, "best_track", 0)
             for k in ks:
                 p = row(ds, scen, "pilot", k)
@@ -215,63 +255,71 @@ def table_s5():
                 cells.append(f"{f(p.vs_default)} ({f(p.vs_default_lo)} to {f(p.vs_default_hi)})")
                 cells.append(f(best.rho, sign=False) if k == ks[0] else "")
                 out.append(f"{SCEN[scen] if k == ks[0] else ''} & {k} & " + " & ".join(cells) + r" \\")
-    out += [r"\bottomrule", r"\end{longtable}"]
-    return "\n".join(out)
+    note = (r"Default: the label-free default of the scenario; \tp{}: panel chosen one variant at a time; one round:"
+            r" panel fixed before any measurement; random: random panel, same inference; base: the base model with its"
+            r" own panel; $\Delta$: \tp{} minus default with its 95\% bootstrap interval over units; best track: the"
+            r" single track chosen with all held-out labels (a reference that no method can use; with few held-out"
+            r" variants per unit, as in the neuron tiles, the best of a thousand tracks is high by chance). One-round and"
+            r" base-model panels were run on the Siraj, Kircher and neuron test units with AlphaGenome only; --: not run.")
+    return long_table("tab:s5", r"Held-out accuracy against the number of measured variants $k$ (20 repeats; mean"
+                      r" over units).", note, "llrrrrrrr", head, out)
 
 
 def table_s6():
     """Comparisons at k = 8 on every AlphaGenome held-out dataset."""
-    methods = ["random", "topeffect", "oneround", "eig", "eig300", "static", "disagree",
-               f"coda_map@{KAP}", f"coda_avg@{KAP}", "coda_map@0", "coda_avg@0",
-               "ridge_random", "lasso_random", "ridge_pilot", "lasso_pilot", "metaridge_random", "metaridge_pilot",
-               "refit_random", "refit_pilot", "base", "no_slope", "no_asinh", "no_resid", "uniform", "fam_after"]
-    out = [r"\begin{longtable}{@{}lllr@{}}",
-           r"\caption{\tp{} minus each comparison at $k=8$ on the AlphaGenome held-out datasets: mean difference in"
-           r" Spearman correlation, 95\% bootstrap interval over units, units where \tp{} is better and one-sided"
-           r" Wilcoxon $P$. Ridge and LASSO over all tracks with leave-one-out penalties; an all-zero LASSO fit ranks"
-           r" nothing ($\rho=0$). The re-fitted default changes the ranking only through the sign of the fitted"
-           r" slope. Expected information gain: about which hypothesis holds, over the 100 (or 300) hypotheses of"
-           r" largest weight. CODA and MODEL SELECTOR style: the frozen likelihood without metadata or families, prior"
-           r" weight proportional to $\exp(\kappa r_t)$ with $r_t$ the correlation of track $t$ with the all-track mean"
-           r" ($\kappa = " + str(KAP) + r"$, chosen on the development units; MODEL SELECTOR style: $\kappa=0$), panel"
-           r" by expected information gain. Ridge on residuals of the default: the default calibrated on the panel"
-           r" with the anchor's slope prior, plus ridge over all tracks on its residuals. Uniform prior: no metadata"
-           r" anchor and no families. Families from the retained tracks: clustering after the tracks are hidden"
-           r" instead of before.}\label{tab:s6}\\",
-           r"\toprule", r"Scenario & \tp{} minus & Difference (95\% interval) & Better, $P$ \\", r"\midrule",
-           r"\endfirsthead", r"\toprule", r"Scenario & \tp{} minus & Difference (95\% interval) & Better, $P$ \\",
-           r"\midrule", r"\endhead"]
+    # the comparisons in four families, as in Table 2 of the main text
+    families = [["random", "topeffect", "oneround", "eig", "eig300", "static", "disagree"],
+                [f"coda_map@{KAP}", f"coda_avg@{KAP}", "coda_map@0", "coda_avg@0"],
+                ["ridge_random", "lasso_random", "ridge_pilot", "lasso_pilot", "metaridge_random", "metaridge_pilot",
+                 "refit_random", "refit_pilot"],
+                ["base", "no_slope", "no_asinh", "no_resid", "uniform", "fam_after"]]
+    head = r"Scenario & \tp{} minus & Difference (95\% interval) & Better & $P$"
+    out = []
     for ds in ["siraj", "kircher", "neuron"]:
-        out.append(r"\multicolumn{4}{@{}l}{\textit{" + DATA[ds][0] + r"}} \\")
-        for scen in ["all", "hide_exact", "hide_matched"]:
+        out += heading(5, DATA[ds][0], not out)
+        for i, scen in enumerate(["all", "hide_exact", "hide_matched"]):
+            if i:
+                out.append(GROUP)
             first = True
-            for m in methods:
-                r = row(ds, scen, m, 8)
-                if r is None or pd.isna(r.get("tp_minus")):
-                    continue
-                out.append(f"{SCEN[scen] if first else ''} & {METHOD[m]} & {f(r.tp_minus)} ({f(r.tp_minus_lo)} to "
-                           f"{f(r.tp_minus_hi)}) & {int(r.tp_minus_better)}/{int(r.units)}, {pval(r.tp_minus_p)} \\\\")
-                first = False
-    out += [r"\bottomrule", r"\end{longtable}"]
-    return "\n".join(out)
+            for j, fam in enumerate(families):
+                rows = [(m, row(ds, scen, m, 8)) for m in fam]
+                rows = [(m, r) for m, r in rows if r is not None and not pd.isna(r.get("tp_minus"))]
+                if rows and not first:
+                    out.append(BLOCK)
+                for m, r in rows:
+                    out.append(f"{SCEN[scen] if first else ''} & {METHOD[m]} & {f(r.tp_minus)} ({f(r.tp_minus_lo)} to "
+                               f"{f(r.tp_minus_hi)}) & {int(r.tp_minus_better)}/{int(r.units)} & {pval(r.tp_minus_p)} \\\\")
+                    first = False
+    note = (r"Mean difference in Spearman correlation, 95\% bootstrap interval over units, units where \tp{} is better"
+            r" and one-sided Wilcoxon $P$. Comparisons in four groups: other panels with \tp{}'s inference, active model"
+            r" selection, few-label regression and ablations. Ridge and LASSO over all tracks with leave-one-out"
+            r" penalties; an all-zero LASSO fit ranks nothing ($\rho=0$). The re-fitted default changes the ranking only"
+            r" through the sign of the fitted slope. Expected information gain: about which hypothesis holds, over the"
+            r" 100 (or 300) hypotheses of largest weight. CODA and MODEL SELECTOR style: the frozen likelihood without"
+            r" metadata or families, prior weight proportional to $\exp(\kappa r_t)$ with $r_t$ the correlation of track"
+            r" $t$ with the all-track mean ($\kappa = " + str(KAP) + r"$, chosen on the development units; MODEL"
+            r" SELECTOR style: $\kappa=0$), panel by expected information gain. Ridge on residuals of the default: the"
+            r" default calibrated on the panel with the anchor's slope prior, plus ridge over all tracks on its"
+            r" residuals. Uniform prior: no metadata anchor and no families. Families from the retained tracks:"
+            r" clustering after the tracks are hidden instead of before.")
+    return long_table("tab:s6", r"\tp{} minus each comparison at $k=8$ on the AlphaGenome held-out datasets.", note,
+                      "llrrr", head, out)
 
 
 def table_s7():
     """Mouse-cell regions, per region."""
     U = pd.read_csv(f"{R}/by_unit.tsv", sep="\t")
-    out = [r"\begin{table}[H]", r"\centering",
-           r"\caption{Kircher experiments in mouse cell lines, which no human track profiles (five regions; the two ZRS"
-           r" experiments averaged), $k=8$, 20 repeats. Profiled: the human proxy tracks named from metadata form the"
-           r" anchor; unprofiled: they are hidden. Mean Spearman correlation of the default, \tp{} and a random panel"
-           r" with the same inference, and the best single track chosen with the evaluation labels.}\label{tab:s7}",
-           r"{\small", r"\begin{tabular}{@{}lllrrrr@{}}", r"\toprule",
-           r"Model & Region & Scenario & Default & \tp{} & Random & Best track \\", r"\midrule"]
+    out = []
     for ds, model in [("mouse", "AlphaGenome"), ("mouse_enf", "Enformer")]:
         u = U[U.dataset == ds]
         if u.empty:
             continue
+        if out:
+            out.append(GROUP)
         first = True
         for unit in sorted(u.unit.unique()):
+            if not first:
+                out.append(BLOCK)
             for scen in ["all", "hide_matched"]:
                 g = u[(u.unit == unit) & (u.scenario == scen)].set_index(["method", "k"]).rho
                 if g.empty:
@@ -280,14 +328,14 @@ def table_s7():
                            f"{f(g[('default', 0)], sign=False)} & {f(g[('pilot', 8)], sign=False)} & "
                            f"{f(g[('random', 8)], sign=False)} & {f(g[('best_track', 0)], sign=False)} \\\\")
                 first = False
-    out += [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
-    return "\n".join(out)
-
-
-def small_table(label, caption, spec, head, body):
-    return "\n".join([r"\begin{table}[H]", r"\centering", r"\caption{" + caption + r"}\label{" + label + "}",
-                      r"{\small", r"\begin{tabular}{" + spec + "}", r"\toprule", head + r" \\", r"\midrule"]
-                     + body + [r"\bottomrule", r"\end{tabular}}", r"\end{table}"])
+    return float_table(
+        "tab:s7", r"Kircher experiments in mouse cell lines, which no human track profiles (five regions; the two ZRS"
+        r" experiments averaged), $k=8$, 20 repeats.",
+        r"Profiled: the human proxy tracks named from metadata form the anchor; unprofiled: they are hidden. Mean"
+        r" Spearman correlation of the default, \tp{} and a random panel with the same inference, and the best single"
+        r" track chosen with the evaluation labels.",
+        "lllrrrr", r" & & & \multicolumn{4}{c}{Mean Spearman $\rho$} \\ \cmidrule(l){4-7}" "\n"
+        r"Model & Region & Scenario & Default & \tp{} & Random & Best track", out)
 
 
 def ci(m, lo, hi):
@@ -300,22 +348,39 @@ DS_NAME = {"siraj": "Siraj", "kircher": "Kircher", "neuron": "Neurons", "mouse":
            "mouse_enf": "Mouse cells, Enformer"}
 
 
+def grouped(d, key):
+    """Rows of d with the label of each group (column `key`) on its first row only and a gap between groups:
+    (label or '', row, gap before)."""
+    prev = None
+    for _, r in d.iterrows():
+        new = r[key] != prev
+        yield (r[key] if new else ""), r, new and prev is not None
+        prev = r[key]
+
+
 def table_direction():
     d = pd.read_csv(f"{R}/direction.tsv", sep="\t")
     body = []
-    for _, r in d.iterrows():
-        body.append(f"{DS_NAME[r.dataset]} & {SCEN[r.scenario]} & {int(r.units)} & {f(r.default, sign=False)} & "
+    for label, r, gap in grouped(d, "dataset"):
+        if gap:
+            body.append(GROUP)
+        body.append(f"{DS_NAME[label] if label else ''} & {SCEN[r.scenario]} & {int(r.units)} & "
+                    f"{f(r.default, sign=False)} & "
                     f"{f(r.pilot_8, sign=False)} & {ci(r.pilot_8_minus_default, r.pilot_8_lo, r.pilot_8_hi)} & "
                     f"{f(r.pilot_no_offset_8, sign=False)} & "
                     f"{ci(r.pilot_no_offset_8_minus_default, r.pilot_no_offset_8_lo, r.pilot_no_offset_8_hi)} \\\\")
-    return small_table("tab:s8", r"Direction of effects: share of the significant held-out variants whose sign is"
-                       r" predicted correctly, $k=8$ (20 repeats; mean over units, repeats without a significant held-out"
-                       r" variant skipped). Default: the sign of the label-free default; \tp{}: its posterior-average"
-                       r" prediction; without offsets: the same average without the fitted intercepts and the shared residual, which"
-                       r" \texttt{trackpilot predict} also reports. Differences from the default with 95\% bootstrap"
-                       r" intervals over units. The neuron data have no significance calls.",
-                       "@{}llrrrrrr@{}",
-                       r"Data & Scenario & Units & Default & \tp{} & $-$ default & Without offsets & $-$ default", body)
+    return float_table("tab:s8", r"Direction of effects: share of the significant held-out variants whose sign is"
+                       r" predicted correctly, $k=8$ (20 repeats; mean over units).",
+                       r"Repeats without a significant held-out variant skipped. Default: the sign of the label-free"
+                       r" default; \tp{}: its posterior-average prediction; without offsets: the same average without the"
+                       r" fitted intercepts and the shared residual, which \texttt{trackpilot predict} also reports."
+                       r" Difference: minus the default, with its 95\% bootstrap interval over units. The neuron data"
+                       r" have no significance calls.",
+                       "llrrrrrr",
+                       r" & & & & \multicolumn{2}{c}{\tp{}} & \multicolumn{2}{c}{\tp{} without offsets} \\"
+                       "\n" r"\cmidrule(lr){5-6}\cmidrule(l){7-8}" "\n"
+                       r"Data & Scenario & Units & Default & Share & Difference (95\% interval) & Share &"
+                       r" Difference (95\% interval)", body)
 
 
 def table_applicability():
@@ -323,6 +388,8 @@ def table_applicability():
     body = []
     for ds in DS_NAME:
         g = d[d.dataset == ds]
+        if body and not g.empty:
+            body.append(GROUP)
         first = True
         for scen in ["all", "hide_exact", "hide_matched"]:
             r = {thr: g[(g.scenario == scen) & (g.threshold == thr)] for thr in (0.5, 0.2)}
@@ -334,15 +401,16 @@ def table_applicability():
                         f"{ci(a.checked_minus_default, a.cd_lo, a.cd_hi)} & {100 * b.fallback:.0f}\\% & "
                         f"{f(b.checked_minus_default)} \\\\")
             first = False
-    return small_table("tab:s9", r"Applicability check after $k=8$ measurements (20 repeats; mean over units). The"
-                       r" check compares the log evidence of the measured labels with that of 200 random permutations;"
-                       r" if the permutation $P$ exceeds the threshold, the label-free default is returned instead of"
-                       r" the posterior average. Threshold 0.5: the package default, chosen for the base model on"
-                       r" development units; 0.2: the stricter option. Unchecked: \tp{} without the check. Differences"
-                       r" with 95\% bootstrap intervals over units.",
-                       "@{}llrrrrrr@{}",
+    return float_table("tab:s9", r"Applicability check after $k=8$ measurements (20 repeats; mean over units).",
+                       r"The check compares the log evidence of the measured labels with that of 200 random"
+                       r" permutations; if the permutation $P$ exceeds the threshold, the label-free default is returned"
+                       r" instead of the posterior average. Threshold 0.5: the package default, chosen for the base model"
+                       r" on development units; 0.2: the stricter option. Unchecked: \tp{} without the check; fallback:"
+                       r" share of runs in which the default was returned. Differences with 95\% bootstrap intervals"
+                       r" over units.",
+                       "llrrrrrr",
                        r" & & Unchecked & \multicolumn{3}{c}{Threshold 0.5} & \multicolumn{2}{c}{Threshold 0.2} \\"
-                       "\n" r"\cmidrule(lr){4-6}\cmidrule(l){7-8}" "\n"
+                       "\n" r"\cmidrule(lr){3-3}\cmidrule(lr){4-6}\cmidrule(l){7-8}" "\n"
                        r"Data & Scenario & $-$ default & Fallback & Checked $-$ unchecked & Checked $-$ default &"
                        r" Fallback & Checked $-$ default", body)
 
@@ -351,21 +419,27 @@ def table_quartiles():
     d = pd.read_csv(f"{R}/quartiles.tsv", sep="\t")
     body = []
     for scen in ["all", "hide_exact", "hide_matched"]:
+        if body:
+            body.append(GROUP)
         for _, r in d[d.scenario == scen].iterrows():
             body.append(f"{SCEN[scen] if r.quartile == 1 else ''} & {int(r.quartile)} & {int(r.units)} & "
                         f"{f(r.gap, sign=False)} & {f(r.default, sign=False)} & {f(r.trackpilot, sign=False)} & "
                         f"{ci(r.gain, r.gain_lo, r.gain_hi)} & {int(r.better)} \\\\")
-    return small_table("tab:s10", r"Where the gain is: the 63 Siraj test loci in quartiles of the gap between the"
-                       r" label-free default and the best single track chosen with all held-out labels (1: smallest"
-                       r" gap), $k=8$, 20 repeats. Gain: \tp{} minus the default, with its 95\% bootstrap interval over"
-                       r" loci; better: loci in which \tp{} is better.", "@{}llrrrrrr@{}",
-                       r"Scenario & Quartile & Loci & Gap & Default & \tp{} & Gain & Better", body)
+    return float_table("tab:s10", r"Where the gain is: the 63 Siraj test loci in quartiles of the gap between the"
+                       r" label-free default and the best single track chosen with all held-out labels, $k=8$, 20"
+                       r" repeats.",
+                       r"Quartile 1: smallest gap. Default and \tp{}: mean Spearman $\rho$; gain: \tp{} minus the"
+                       r" default, with its 95\% bootstrap interval over loci; better: loci in which \tp{} is better.",
+                       "llrrrrrr", r"Scenario & Quartile & Loci & Gap & Default & \tp{} & Gain (95\% interval) & Better",
+                       body)
 
 
 def table_lines():
     d = pd.read_csv(f"{R}/lines_without_tracks.tsv", sep="\t")
     body = []
     for model, g in d.groupby("model", sort=False):
+        if body:
+            body.append(GROUP)
         first = True
         for _, r in g.iterrows():
             body.append(f"{model if first else ''} & {r.region} & {r.cell} & {f(r.proxy_mean, sign=False)} & "
@@ -373,14 +447,16 @@ def table_lines():
                         f"{f(r.tp_unprofiled, sign=False)} & {f(r.random_unprofiled, sign=False)} \\\\")
             first = False
         m = g.mean(numeric_only=True)
-        body.append(f" & Mean & & {f(m.proxy_mean, sign=False)} & {f(m.tp_profiled, sign=False)} & "
+        body.append(r"\cmidrule(l){2-8}")
+        body.append(f" & \\textit{{Mean}} & & {f(m.proxy_mean, sign=False)} & {f(m.tp_profiled, sign=False)} & "
                     f"{f(m.all_track_mean, sign=False)} & {f(m.tp_unprofiled, sign=False)} & "
                     f"{f(m.random_unprofiled, sign=False)} \\\\")
-    return small_table("tab:s11", r"Kircher test regions measured in human cell lines without tracks of their own"
-                       r" (flagged before any run; the proxy biosample was named from metadata: K562 for HEL 92.1.7,"
-                       r" melanocytes for SK-MEL-28, SK-N-SH and astrocytes for the glioblastoma lines), $k=8$, 20"
-                       r" repeats; Spearman $\rho$. Profiled: the proxy tracks form the anchor; unprofiled: they are"
-                       r" hidden; random: a random panel with \tp{}'s inference.", "@{}lllrrrrr@{}",
+    return float_table("tab:s11", r"Kircher test regions measured in human cell lines without tracks of their own,"
+                       r" $k=8$, 20 repeats; mean Spearman $\rho$.",
+                       r"The regions were flagged before any run; the proxy biosample was named from metadata: K562 for"
+                       r" HEL 92.1.7, melanocytes for SK-MEL-28, SK-N-SH and astrocytes for the glioblastoma lines."
+                       r" Profiled: the proxy tracks form the anchor; unprofiled: they are hidden; random: a random panel"
+                       r" with \tp{}'s inference.", "lllrrrrr",
                        r" & & & \multicolumn{2}{c}{Profiled} & \multicolumn{3}{c}{Unprofiled} \\"
                        "\n" r"\cmidrule(lr){4-5}\cmidrule(l){6-8}" "\n"
                        r"Model & Region & Cell line & Proxy mean & \tp{} & All-track mean & \tp{} & Random", body)
@@ -391,8 +467,12 @@ def table_cover():
     body = []
     for ds in ["siraj", "kircher", "neuron"]:
         g = d[d.dataset == ds]
+        if body:
+            body.append(GROUP)
         first = True
         for scen in ["all", "hide_exact", "hide_matched"]:
+            if not first and not g[g.scenario == scen].empty:
+                body.append(BLOCK)
             for m in ["eig", "eig300"]:
                 r = g[(g.scenario == scen) & (g.method == m)]
                 if r.empty:
@@ -404,12 +484,14 @@ def table_cover():
                             f"{100 if m == 'eig' else 300} & {r.first_median:.2f} ({r.first_min:.2f}) & "
                             f"{r.lowest_median:.2f} ({r.lowest_min:.2f}) & {diff} \\\\")
                 first = False
-    return small_table("tab:s12", r"Convergence of the information-gain panel: posterior mass held by the 100 or 300"
-                       r" hypotheses of largest weight over which the gain is computed, at the first choice and the"
-                       r" lowest over the 16 choices (median over runs, minimum in brackets), and the difference in"
-                       r" mean Spearman $\rho$ at $k=8$ between the panels with 100 and 300 hypotheses.",
-                       "@{}llrrrr@{}", r"Data & Scenario & Hypotheses & First choice & Lowest & 100 $-$ 300, $k=8$",
-                       body)
+    return float_table("tab:s12", r"Convergence of the information-gain panel.",
+                       r"Posterior mass held by the 100 or 300 hypotheses of largest weight over which the gain is"
+                       r" computed, at the first choice and the lowest over the 16 choices (median over runs, minimum in"
+                       r" brackets), and the difference in mean Spearman $\rho$ at $k=8$ between the panels with 100 and"
+                       r" 300 hypotheses.",
+                       "llrrrr", r" & & & \multicolumn{2}{c}{Posterior mass held} & $\rho$, $k=8$ \\"
+                       "\n" r"\cmidrule(lr){4-5}\cmidrule(l){6-6}" "\n"
+                       r"Data & Scenario & Hypotheses & First choice & Lowest & 100 $-$ 300", body)
 
 
 def table_cross_locus():
@@ -417,6 +499,8 @@ def table_cross_locus():
     lam = open(f"{R}/cross_locus/choice.txt").read().split("chosen lam = ")[1].strip()
     body = []
     for scen in ["all", "hide_exact", "hide_matched"]:
+        if body:
+            body.append(GROUP)
         g = d[(d.scenario == scen)]
         # secondary.tsv repeats the primary k = 8, m = 10 row inside the sweep over m: keep the primary row (the one
         # with default, single and positive) once, and order the rows by k, then m
@@ -431,12 +515,16 @@ def table_cross_locus():
             body.append(f"{SCEN[scen] if first else ''} & {int(r.k)} & {int(r.m)} & {dflt} & {single} & "
                         f"{f(r.cross, sign=False)} & {f(r.cross_minus_single)} & {pos} \\\\")
             first = False
-    return small_table("tab:s13", r"Cross-locus prior with the frozen method on the 63 Siraj test loci (20 repeats):"
-                       r" the target's prior is mixed with the average posterior of $m$ other loci of the same cell"
+    return float_table("tab:s13", r"Cross-locus prior with the frozen method on the 63 Siraj test loci (20 repeats).",
+                       r"The target's prior is mixed with the average posterior of $m$ other loci of the same cell"
                        r" type after eight measurements, with weight $\lambda = " + lam + r"$ chosen on the"
                        r" development loci; the target still uses only its own $k$ labels. Single: \tp{} without the"
-                       r" mixture; positive: loci in which the mixture is better.", "@{}lrrrrrrr@{}",
-                       r"Scenario & $k$ & $m$ & Default & Single & Cross-locus & $-$ single & Positive", body)
+                       r" mixture; positive: loci in which the mixture is better (default, single and positive for"
+                       r" $m=10$ only).", "lrrrrrrr",
+                       r" & & & \multicolumn{3}{c}{Mean Spearman $\rho$} & & \\"
+                       "\n" r"\cmidrule(lr){4-6}" "\n"
+                       r"Scenario & $k$ & $m$ & Default & Single & Cross-locus & Cross-locus $-$ single & Positive",
+                       body)
 
 
 def tex(s):
@@ -460,6 +548,8 @@ def table_ag2_panel():
     for role, label in A2_ROLES:
         g = t[t.role == role]
         obs = g[g.imputation_mode == "observed"].groupby("output_type").tracks.sum()
+        if body:
+            body.append(BLOCK)
         body.append(f"{label} & " + "; ".join(tex(n) for n in panel[panel.role == role].biosample_name) + " & "
                     + " & ".join(str(int(obs.get(o, 0))) for o in A2_OUT)
                     + f" & {int(g[g.imputation_mode != 'observed'].tracks.sum())} \\\\")
@@ -468,13 +558,14 @@ def table_ag2_panel():
              + f" & {int(t[t.imputation_mode != 'observed'].tracks.sum())} \\\\"]
     head = (r" & & \multicolumn{3}{c}{Observed tracks} & \\ \cmidrule(lr){3-5}"
             r" Role & Conditions (biosample) & CAGE & DNase & ATAC & Imputed")
-    return small_table(
+    return float_table(
         "tab:ag2panel",
         r"AlphaGenome 2 condition panel, chosen from metadata by the rule fixed before scoring (Section~S3), and its"
-        r" candidate tracks (the same for every locus). Observed tracks are the candidates of the primary analysis;"
-        r" imputed tracks (supported or exploratory) were added only in the secondary analysis. Sources:"
+        r" candidate tracks.",
+        r"The candidate tracks are the same for every locus. Observed tracks are the candidates of the primary"
+        r" analysis; imputed tracks (supported or exploratory) were added only in the secondary analysis. Sources:"
         r" \texttt{docs/internal/ag2\_conditions.tsv}, \texttt{results/ag2/tracks.tsv}.",
-        r"@{}lp{7.4cm}rrrr@{}", head, body)
+        r"P{3.4cm}Lrrrr", head, body, x=True)
 
 
 def table_ag2_tests():
@@ -486,13 +577,15 @@ def table_ag2_tests():
     body = []
     for blk in blocks:
         primary = blk.startswith("PRIMARY")
-        body.append(r"\multicolumn{4}{@{}l}{\textit{" + ("Observed tracks (primary; the decision)" if primary else
-                    "All tracks, imputed ones included (secondary; not part of the decision)") + r"}} \\")
+        body += heading(4, "Observed tracks (primary; the decision)" if primary else
+                        "All tracks, imputed ones included (secondary; not part of the decision)", not body)
         last = None
         for line in blk.splitlines():
             m = pat.match(line)
             if m:
                 test, sc, k, mean, rest, res = m.groups()
+                if last is not None and test != last:
+                    body.append(BLOCK)
                 sc = scen[sc]
                 lb = re.search(r"lower bound ([+-]\d\.\d+)", rest)
                 harm = re.search(r"harmed \(D < -0\.05\) (\d+)/(\d+), upper bound (\d\.\d+)", rest)
@@ -513,15 +606,17 @@ def table_ag2_tests():
                             + "; ".join(crit) + f"; {res.lower()} \\\\")
                 last = test
             elif line.startswith("DECISION"):
-                body.append(r"\multicolumn{4}{@{}l}{Decision: " + ("holds (A1 and A2, and A3 or A4)" if "HOLDS ON" in line
-                            else "not supported") + r"} \\")
-    return small_table(
+                body += [r"\cmidrule(l){2-4}",
+                         r" & \multicolumn{3}{@{}l}{Decision: " + ("holds (A1 and A2, and A3 or A4)" if "HOLDS ON" in line
+                         else "not supported") + r"} \\"]
+    return float_table(
         "tab:ag2tests",
         r"Tests of the frozen method with AlphaGenome 2 on the 63 Siraj test loci, specified before any prediction"
-        r" (20 repeats). Mean: \tp{} minus the default; LB: one-sided 95\% bootstrap lower bound over loci; UB:"
-        r" one-sided 95\% Clopper--Pearson upper bound; $P$: one-sided Wilcoxon signed-rank test over loci. A1 and A2"
-        r" repeat V2 and V3 of the main text. Source: \texttt{results/ag2/decision.txt}.",
-        r"@{}lp{5.4cm}rp{6.4cm}@{}", r"Test & Comparison & Mean & Criterion, result", body)
+        r" (20 repeats).",
+        r"Mean: \tp{} minus the default; LB: one-sided 95\% bootstrap lower bound over loci; UB: one-sided 95\%"
+        r" Clopper--Pearson upper bound; $P$: one-sided Wilcoxon signed-rank test over loci. A1 and A2 repeat V2 and V3"
+        r" of the main text. Source: \texttt{results/ag2/decision.txt}.",
+        r"lP{6.6cm}r@{\hspace{1.5em}}L", r"Test & Comparison & Mean & Criterion, result", body, x=True)
 
 
 def table_ag2_models():
@@ -535,18 +630,20 @@ def table_ag2_models():
          lambda sc, m, k, tr=tr: ag2_row(a2, tr, sc, m, k)) for tr in ["observed", "all"]]
     body = []
     for label, get in models:
+        if body:
+            body.append(GROUP)
         for i, sc in enumerate(["all", "hide_exact", "hide_matched"]):
             p, best = get(sc, "pilot", 8), get(sc, "best_track", 0)
             body.append(f"{label if i == 0 else ''} & {SCEN[sc]} & {f(p.default, sign=False)} & "
                         f"{f(p.rho, sign=False)} & {f(p.rho - p.default)} & {f(best.rho, sign=False)} \\\\")
-    return small_table(
+    return float_table(
         "tab:ag2models",
-        r"The same 63 Siraj test loci with AlphaGenome (all CAGE, DNase and ATAC tracks of human biosamples) and"
-        r" AlphaGenome 2 (the panel of Table~\ref{tab:ag2panel}); mean Spearman $\rho$ over loci, 20 repeats. Best"
-        r" track: the single track chosen with all held-out labels, a reference that no method can use. Descriptive:"
-        r" the candidate tracks differ in number and kind. Sources: \texttt{results/v3/summary.tsv},"
-        r" \texttt{results/ag2/summary.tsv}.",
-        r"@{}llrrrr@{}", r"Model & Scenario & Default & \tp{}, $k=8$ & Gain & Best track", body)
+        r"The same 63 Siraj test loci with AlphaGenome and AlphaGenome 2; mean Spearman $\rho$ over loci, 20 repeats.",
+        r"AlphaGenome: all CAGE, DNase and ATAC tracks of human biosamples; AlphaGenome 2: the panel of"
+        r" Table~\ref{tab:ag2panel}. Gain: \tp{} minus the default. Best track: the single track chosen with all"
+        r" held-out labels, a reference that no method can use. Descriptive: the candidate tracks differ in number and"
+        r" kind. Sources: \texttt{results/v3/summary.tsv}, \texttt{results/ag2/summary.tsv}.",
+        r"llrrrr", r"Model & Scenario & Default & \tp{}, $k=8$ & Gain & Best track", body)
 
 
 def table_ag2_k():
@@ -555,18 +652,15 @@ def table_ag2_k():
     t = ag2_tracks()
     n = {"observed": int(t[t.imputation_mode == "observed"].tracks.sum()), "all": int(t.tracks.sum())}
     ks = [1, 2, 4, 8, 16]
-    hdr = r"Scenario & $k$ & Default & \tp{} & Random & Largest effects & $\Delta$ (95\% interval) & Best track \\"
-    out = [r"\begin{longtable}{@{}llrrrrrr@{}}",
-           r"\caption{Accuracy against the number of measured variants $k$ with AlphaGenome 2 on the 63 Siraj test"
-           r" loci (20 repeats; mean over loci). Default: the label-free default of the scenario; random and largest"
-           r" effects: other panels with \tp{}'s inference; $\Delta$: \tp{} minus default with its 95\% bootstrap"
-           r" interval over loci; best track as in Table~\ref{tab:ag2models}. Source:"
-           r" \texttt{results/ag2/summary.tsv}.}\label{tab:ag2k}\\",
-           r"\toprule", hdr, r"\midrule", r"\endfirsthead", r"\toprule", hdr, r"\midrule", r"\endhead"]
+    head = (r" & & \multicolumn{4}{c}{Mean Spearman $\rho$} & & \\" "\n" r"\cmidrule(lr){3-6}" "\n"
+            r"Scenario & $k$ & Default & \tp{} & Random & Largest effects & $\Delta$ (95\% interval) & Best track")
+    out = []
     for tr in ["observed", "all"]:
-        out.append(r"\multicolumn{8}{@{}l}{\textit{" + (f"{n[tr]} observed tracks (primary)" if tr == "observed" else
-                   f"All {n[tr]} tracks, imputed ones included (secondary)") + r"}} \\")
-        for sc in ["all", "hide_exact", "hide_matched"]:
+        out += heading(8, f"{n[tr]} observed tracks (primary)" if tr == "observed" else
+                       f"All {n[tr]} tracks, imputed ones included (secondary)", not out)
+        for i, sc in enumerate(["all", "hide_exact", "hide_matched"]):
+            if i:
+                out.append(BLOCK)
             best = ag2_row(a2, tr, sc, "best_track", 0)
             for k in ks:
                 p = ag2_row(a2, tr, sc, "pilot", k)
@@ -576,8 +670,13 @@ def table_ag2_k():
                     cells.append(f(r.rho, sign=False) if r is not None else "--")
                 cells += [ci(p.vs_default, p.lo, p.hi), f(best.rho, sign=False) if k == ks[0] else ""]
                 out.append(f"{SCEN[sc] if k == ks[0] else ''} & {k} & " + " & ".join(cells) + r" \\")
-    out += [r"\bottomrule", r"\end{longtable}"]
-    return "\n".join(out)
+    return long_table(
+        "tab:ag2k", r"Accuracy against the number of measured variants $k$ with AlphaGenome 2 on the 63 Siraj test loci"
+        r" (20 repeats; mean over loci).",
+        r"Default: the label-free default of the scenario; random and largest effects: other panels with \tp{}'s"
+        r" inference; $\Delta$: \tp{} minus default with its 95\% bootstrap interval over loci; best track as in"
+        r" Table~\ref{tab:ag2models}. Source: \texttt{results/ag2/summary.tsv}.",
+        "llrrrrrr", head, out)
 
 
 def supp_ag2():
@@ -604,9 +703,11 @@ def supp_tracks():
     tt = lambda x: x.replace("_", r"\_").replace("&", r"\&").replace(";", "; ")
     d["cells"] = d.assayed_cells
     d["proxy"] = d.proxy.astype(str) == "True"
-    body, notes = [], {}
+    body, related = [], {}
     for ds in ["Siraj", "Kircher", "Mouse cells", "Neurons"]:
         a, e = d[(d.dataset == ds) & (d.model == "AlphaGenome")], d[(d.dataset == ds) & (d.model == "Enformer")]
+        if body and len(a):
+            body.append(GROUP)
         first = True
         for (cells, kw, proxy), g in a.groupby(["cells", "keywords", "proxy"], sort=False):
             ge = e[e.element.isin(g.element)]
@@ -614,7 +715,7 @@ def supp_tracks():
             rel = [x for x in g.related_biosamples.iloc[0].split(";") if x]
             rele = sorted(set(sum(([x for x in r.split(";") if x] for r in ge.related_biosamples), [])))
             if rel:
-                notes[f"{ds}, {cells}"] = rel
+                related[f"{ds}, {cells}"] = rel
             els = "" if ds in ("Siraj", "Neurons") else ": " + ", ".join(sorted(g.element))
             cnt = lambda h, c: (f"{h[c].min()}" if h[c].min() == h[c].max() else f"{h[c].min()}--{h[c].max()}") if len(h) else "--"
             body.append(f"{ds if first else ''} & {tt(cells)}{tt(els)} & {'proxy' if proxy else 'exact'} & {tt(kw)} & "
@@ -622,21 +723,20 @@ def supp_tracks():
                         + (f"{len(rel)} / {len(rele) if len(ge) else '--'} & {cnt(g, 'related')} / {cnt(ge, 'related')}" if rel else "-- & --")
                         + r" \\")
             first = False
-    cap = (r"Metadata rules of the availability scenarios and the tracks they select on the held-out units "
-           r"(AlphaGenome / Enformer). Matched or proxy tracks contain one of the keywords in their biosample or track "
-           r"name (case-insensitive); related tracks have one of a predefined list of biosample names exactly and are "
-           r"not matched. Counts are of tracks retained after dropping those with missing scores or zero variance "
-           f"(AlphaGenome {int(d[d.model == 'AlphaGenome'].tracks.median()):,}, Enformer "
-           f"{int(d[d.model == 'Enformer'].tracks.median()):,}); --: not scored. Kircher and mouse cells have no related "
-           r"list. The Enformer related lists use that model's biosample names; all lists are in "
-           r"\texttt{results/v3/track\_rules.tsv}.")
-    tab = [r"\begin{table}[H]", r"\centering", r"\caption{" + cap + r"}\label{tab:tracks}", r"{\footnotesize",
-           r"\begin{tabular}{@{}l>{\raggedright}p{.25\textwidth}l>{\raggedright}p{.17\textwidth}>{\raggedright}p{.12\textwidth}ccc@{}}",
-           r"\toprule", r"Data & Assayed cells & Rule & Keywords & Enformer keywords & Matched & Related names "
-           r"& Related tracks \\", r"\midrule"] + body + [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
+    note = (r"Matched or proxy tracks contain one of the keywords in their biosample or track name (case-insensitive);"
+            r" related tracks have one of a predefined list of biosample names exactly and are not matched. Counts"
+            r" (AlphaGenome / Enformer) are of tracks retained after dropping those with missing scores or zero variance"
+            f" (AlphaGenome {int(d[d.model == 'AlphaGenome'].tracks.median()):,}, Enformer "
+            f"{int(d[d.model == 'Enformer'].tracks.median()):,}); --: not scored. Kircher and mouse cells have no related"
+            r" list. The Enformer related lists use that model's biosample names; all lists are in"
+            r" \texttt{results/v3/track\_rules.tsv}.")
+    tab = float_table("tab:tracks", r"Metadata rules of the availability scenarios and the tracks they select on the"
+                      r" held-out units (AlphaGenome / Enformer).", note, r"lLlLP{2.3cm}ccc",
+                      r"Data & Assayed cells & Rule & Keywords & Enformer keywords & Matched & Related names"
+                      r" & Related tracks", body, x=True)
     lines = "\n\n".join(r"\noindent\textbf{Related biosamples, " + tt(k) + r" (AlphaGenome).} " + tt(";".join(v)) + "."
-                        for k, v in notes.items())
-    open("paper/supp_tracks.tex", "w", encoding="utf8").write("\n".join(tab) + "\n\n" + lines + "\n")
+                        for k, v in related.items())
+    open("paper/supp_tracks.tex", "w", encoding="utf8").write(tab + "\n\n" + lines + "\n")
 
 
 if __name__ == "__main__":
