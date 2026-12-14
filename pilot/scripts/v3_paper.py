@@ -64,6 +64,9 @@ DATASETS = {
     "kircher_fold": ("data/variants_grch38.tsv", "predictions/alphagenome_all", "FOLD", "kircher", False),
     # all 63 test loci (docs/internal/enformer_siraj63_zh.md); the first analysis had the 20 of them among its 40 loci
     "siraj_enf": ("data/enformer/siraj63_ref_proxy_variants.tsv", "predictions/enformer_siraj", "ENFORMER", "siraj", False),
+    # device cross-check: the same 63 loci, all scored on one device (20 of them rescored; enformer_siraj63_zh.md, 4)
+    "siraj_enf_onedevice": ("data/enformer/siraj63_ref_proxy_variants.tsv", "predictions/enformer_siraj_onedevice",
+                            "ENFORMER", "siraj", False),
     "kircher_enf": ("data/variants_grch38.tsv", "predictions/enformer_kircher", "ENFORMER", "kircher", False),
     "neuron_enf": ("data/kosicki/proxy_variants_enformer.tsv", "predictions/kosicki_enformer", "ENFORMER", "neuron", False),
     "mouse_enf": ("data/kircher_mouse/proxy_variants_enformer.tsv", "predictions/enformer_kircher_mouse", "ENFORMER", "mouse", False),
