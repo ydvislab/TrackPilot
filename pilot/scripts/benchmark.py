@@ -27,7 +27,9 @@ hide_matched, as in paper_data.scenarios):
   check     the applicability check of `trackpilot predict` (200 permutations)
   report    the files of `trackpilot predict`: predictions TSV, posterior TSV and HTML report
 Part 2, memory: the stages once more per element (pool 0, scenario all, k = 8) under tracemalloc; per stage the peak
-  of the traced Python and NumPy allocations held at that point (C buffers of the CSV parser are not traced).
+  of the traced Python and NumPy allocations held at that point. Not traced: C buffers of the CSV parser and the
+  Arrow memory of text columns (pandas >= 3 with pyarrow), so the peaks of read and pivot are far below the real
+  ones; the real memory is the peak RSS of the whole commands (part 3).
 Part 3, user waiting time: whole commands in fresh processes (`python -c` running trackpilot.cli as __main__, the
   code of `python -m trackpilot.cli`), wall clock and the process's peak working set (peak RSS), on a few elements
   per dataset (smallest, middle and largest prediction file among the timed ones, and IRF4, the README's example)

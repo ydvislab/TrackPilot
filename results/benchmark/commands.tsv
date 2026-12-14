@@ -1,0 +1,57 @@
+dataset	element	command	runs	variants	file_mb	s_median	s_p25	s_p75	s_sum	peak_mb_median	peak_mb_max	inproc_read_pivot_s_median	same_panel
+none		version	3			0.999	0.991	1.003	2.989	136	136.4		
+example	example	suggest	3	600	0.47	1.053	1.052	1.054	3.159	161.3	161.3		
+example	example	predict	3	600	0.47	1.124	1.119	1.131	3.374	160.9	161.2		
+example	example	suggest_step	8	600	0.47	1.064	1.06	1.068	8.515	161.3	161.6		
+kircher	HBB	suggest	3	561	13.71	1.797	1.792	1.8	5.387	619.9	619.9	0.559	
+kircher	HBB	predict	3	561	13.71	1.969	1.955	1.972	5.885	619.4	619.5	0.559	
+kircher	HBB	suggest_step	8	561	13.71	1.784	1.773	1.787	14.24	619.7	620	0.559	
+kircher	GP1BA	suggest	3	1155	28.08	2.699	2.69	2.702	8.084	1125	1125	1.146	
+kircher	GP1BA	predict	3	1155	28.08	2.829	2.827	2.844	8.514	1125	1125	1.146	
+kircher	GP1BA	suggest_step	8	1155	28.08	2.632	2.63	2.647	21.09	1125	1126	1.146	
+kircher	MYCrs6983267	suggest	3	1800	44.57	3.545	3.544	3.55	10.64	1681	1681	1.688	
+kircher	MYCrs6983267	predict	3	1800	44.57	3.652	3.647	3.665	10.97	1681	1681	1.688	
+kircher	MYCrs6983267	suggest_step	8	1800	44.57	3.466	3.457	3.474	27.74	1680	1681	1.688	
+kircher	IRF4	suggest	3	1353	32.84	2.935	2.927	2.946	8.81	1279	1280	1.291	
+kircher	IRF4	predict	3	1353	32.84	3.1	3.094	3.102	9.292	1280	1280	1.291	
+kircher	IRF4	suggest_step	8	1353	32.84	2.885	2.877	2.894	23.09	1279	1280	1.291	
+siraj	18_33077912_C_T_wC.HEPG2	suggest	3	600	14.36	1.875	1.861	1.877	5.6	655.7	655.8	0.5875	
+siraj	18_33077912_C_T_wC.HEPG2	predict	3	600	14.36	1.998	1.989	2.005	5.991	655.5	655.6	0.5875	
+siraj	18_33077912_C_T_wC.HEPG2	suggest_step	8	600	14.36	1.827	1.819	1.838	14.62	655.4	655.6	0.5875	
+siraj	16_84228305_C_G_wC.HEPG2	suggest	3	600	14.63	1.858	1.852	1.86	5.565	655.4	655.7	0.5883	
+siraj	16_84228305_C_G_wC.HEPG2	predict	3	600	14.63	2.02	2.017	2.032	6.078	655.4	655.5	0.5883	
+siraj	16_84228305_C_G_wC.HEPG2	suggest_step	8	600	14.63	1.84	1.824	1.849	14.69	655.5	655.7	0.5883	
+siraj	8_42334511_G_C_wC.K562	suggest	3	600	14.96	1.878	1.866	1.883	5.618	653.1	653.3	0.5891	
+siraj	8_42334511_G_C_wC.K562	predict	3	600	14.96	2.018	2.016	2.02	6.055	653.3	653.6	0.5891	
+siraj	8_42334511_G_C_wC.K562	suggest_step	8	600	14.96	1.83	1.827	1.85	14.68	653.3	653.6	0.5891	
+neuron	KOS_tile_33677	suggest	3	807	19.37	2.082	2.081	2.102	6.284	827.9	828.9	0.7616	
+neuron	KOS_tile_33677	predict	3	807	19.37	2.291	2.284	2.309	6.896	828.4	828.4	0.7616	
+neuron	KOS_tile_33677	suggest_step	8	807	19.37	2.113	2.087	2.135	16.93	828.2	828.3	0.7616	
+neuron	KOS_tile_34826	suggest	3	1491	36.09	3.11	3.078	3.123	9.293	1417	1417	1.404	
+neuron	KOS_tile_34826	predict	3	1491	36.09	3.264	3.257	3.27	9.79	1416	1417	1.404	
+neuron	KOS_tile_34826	suggest_step	8	1491	36.09	3.045	3.032	3.057	24.33	1417	1417	1.404	
+neuron	KOS_tile_10789	suggest	3	3213	79.15	5.399	5.36	5.4	16.12	2887	2887	3.11	
+neuron	KOS_tile_10789	predict	3	3213	79.15	5.592	5.564	5.61	16.76	2887	2887	3.11	
+neuron	KOS_tile_10789	suggest_step	8	3213	79.15	5.3	5.282	5.321	42.42	2887	2887	3.11	
+example	example	panel_check_disc_oneshot	1										1
+example	example	panel_check_disc_seq	1										1
+kircher	HBB	panel_check_disc_oneshot	1										1
+kircher	HBB	panel_check_disc_seq	1										1
+kircher	GP1BA	panel_check_disc_oneshot	1										1
+kircher	GP1BA	panel_check_disc_seq	1										1
+kircher	MYCrs6983267	panel_check_disc_oneshot	1										1
+kircher	MYCrs6983267	panel_check_disc_seq	1										1
+kircher	IRF4	panel_check_disc_oneshot	1										1
+kircher	IRF4	panel_check_disc_seq	1										1
+siraj	18_33077912_C_T_wC.HEPG2	panel_check_disc_oneshot	1										1
+siraj	18_33077912_C_T_wC.HEPG2	panel_check_disc_seq	1										1
+siraj	16_84228305_C_G_wC.HEPG2	panel_check_disc_oneshot	1										1
+siraj	16_84228305_C_G_wC.HEPG2	panel_check_disc_seq	1										1
+siraj	8_42334511_G_C_wC.K562	panel_check_disc_oneshot	1										1
+siraj	8_42334511_G_C_wC.K562	panel_check_disc_seq	1										1
+neuron	KOS_tile_33677	panel_check_disc_oneshot	1										1
+neuron	KOS_tile_33677	panel_check_disc_seq	1										1
+neuron	KOS_tile_34826	panel_check_disc_oneshot	1										1
+neuron	KOS_tile_34826	panel_check_disc_seq	1										1
+neuron	KOS_tile_10789	panel_check_disc_oneshot	1										1
+neuron	KOS_tile_10789	panel_check_disc_seq	1										1
