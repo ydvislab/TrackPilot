@@ -8,12 +8,13 @@ version = "0.1.0"
 description = "Choose which genomic foundation-model tracks to trust for a cell type from a few measured variants"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.9"
+# one minimum for the package, both AlphaGenome extras, the tests and requirements.txt (README, Quick start)
+requires-python = ">=3.11"
 dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10"]
 
 [project.optional-dependencies]
 alphagenome = ["alphagenome==0.10.0"]                # AlphaGenome 1, the client of the paper's predictions
-alphagenome2 = ["alphagenome>=2.1,<3"]               # AlphaGenome 2 (score-alphagenome --model 2); Python >= 3.11
+alphagenome2 = ["alphagenome>=2.1,<3"]               # AlphaGenome 2 (score-alphagenome --model 2)
 test = ["pytest>=7"]
 
 [project.scripts]
