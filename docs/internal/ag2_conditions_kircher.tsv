@@ -1,0 +1,26 @@
+condition	biosample_name	biosample_type	role	keywords	cage	dnase	atac
+EFO:0001182	HEK293	cell_line	matched	HEK293	observed	imputed_exploratory	imputed_exploratory
+EFO:0001184	HEK293T	cell_line	matched	HEK293	imputed_exploratory	observed	observed
+EFO:0001187	HepG2	cell_line	matched	HepG2	observed	observed	observed
+EFO:0002067	K562	cell_line	matched	K562	observed	observed	observed
+EFO:0002791	HeLa-S3	cell_line	matched	HeLa	observed	observed	imputed_supported
+EFO:0003072	SK-N-SH	cell_line	matched	SK-N-SH;astrocyte	imputed_exploratory	observed	imputed_supported
+EFO:0005720	SK-MEL-5	cell_line	matched	melanocyte;SK-MEL	imputed_exploratory	observed	imputed_supported
+EFO:0005726	LNCaP clone FGC	cell_line	matched	LNCaP	imputed_exploratory	observed	imputed_supported
+UBERON:0000955_CL:0000127	brain astrocyte	primary_cell	matched	SK-N-SH;astrocyte	imputed_exploratory	observed	imputed_supported
+UBERON:0000956_CL:0002605	cerebral cortex astrocyte	primary_cell	matched	SK-N-SH;astrocyte	observed	imputed_exploratory	imputed_exploratory
+UBERON:0002037_CL:0002603	cerebellum astrocyte	primary_cell	matched	SK-N-SH;astrocyte	observed	observed	imputed_supported
+UBERON:0002097_CL:0002566	skin of body dark melanocyte	primary_cell	matched	melanocyte;SK-MEL	observed	imputed_exploratory	imputed_exploratory
+UBERON:0002097_CL:0002567	skin of body light melanocyte	primary_cell	matched	melanocyte;SK-MEL	observed	imputed_exploratory	imputed_exploratory
+UBERON:0002097_CL:2000000	skin of body epidermal melanocyte	primary_cell	matched	melanocyte;SK-MEL	imputed_exploratory	observed	imputed_supported
+UBERON:0002097_CL:2000045	skin of body foreskin melanocyte	primary_cell	matched	melanocyte;SK-MEL	imputed_exploratory	observed	imputed_supported
+UBERON:0002240_CL:0002606	spinal cord astrocyte	primary_cell	matched	SK-N-SH;astrocyte	imputed_exploratory	observed	imputed_supported
+UBERON:0002421_CL:0002604	hippocampal formation hippocampal astrocyte	primary_cell	matched	SK-N-SH;astrocyte	imputed_exploratory	observed	imputed_supported
+CL:0011020	neural progenitor cell	primary_cell	other		imputed_exploratory	observed	imputed_supported
+EFO:0001221	NCI-H929	cell_line	other		imputed_exploratory	observed	observed
+UBERON:0000178_CL:0000904	blood central memory CD4-positive, alpha-beta T cell	primary_cell	other		imputed_exploratory	observed	imputed_supported
+UBERON:0000473	testis	tissue	other		observed	observed	imputed_supported
+UBERON:0002048_CL:1001568	lung pulmonary artery endothelial cell	primary_cell	other		imputed_exploratory	observed	imputed_supported
+UBERON:0002135	mitral valve	tissue	other		observed	imputed_exploratory	imputed_exploratory
+UBERON:0006322	inferior rectus extraocular muscle	tissue	other		observed	imputed_exploratory	imputed_exploratory
+UBERON:0006659	cruciate ligament of knee	tissue	other		observed	imputed_exploratory	imputed_exploratory

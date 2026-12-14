@@ -1,0 +1,21 @@
+condition	biosample_name	biosample_type	role	keywords	cage	dnase	atac
+CL:0002351	progenitor cell of endocrine pancreas	primary_cell	matched	islet precursor cell;progenitor cell of endocrine pancreas	imputed_exploratory	observed	imputed_supported
+CL:0011022	fibroblast of skin of back	primary_cell	matched	fibroblast	imputed_exploratory	observed	imputed_supported
+EFO:0003072	SK-N-SH	cell_line	matched	BE2C;SK-N-DZ;SK-N-SH	imputed_exploratory	observed	imputed_supported
+EFO:0005721	SK-N-DZ	cell_line	matched	BE2C;SK-N-DZ;SK-N-SH	imputed_exploratory	observed	imputed_supported
+NTR:0000524	fibroblast of skin of scalp	unspecified	matched	fibroblast	imputed_exploratory	observed	imputed_supported
+NTR:0000525	fibroblast of skin of right biceps	unspecified	matched	fibroblast	imputed_exploratory	observed	imputed_supported
+NTR:0001484	islet precursor cell	unspecified	matched	islet precursor cell;progenitor cell of endocrine pancreas	imputed_exploratory	observed	imputed_supported
+UBERON:0000948_CL:0002548	heart fibroblast of cardiac tissue	primary_cell	matched	fibroblast	observed	observed	imputed_supported
+UBERON:0001811_CL:0002550	conjunctiva fibroblast	primary_cell	matched	fibroblast	imputed_exploratory	observed	imputed_supported
+UBERON:0001987_CL:0002558	placenta fibroblast of villous mesenchyme	primary_cell	matched	fibroblast	observed	observed	imputed_supported
+CL:0011020	neural progenitor cell	primary_cell	other		imputed_exploratory	observed	imputed_supported
+EFO:0001203	MCF-7	cell_line	other		imputed_exploratory	observed	observed
+EFO:0005714	LHCN-M2	cell_line	other		imputed_exploratory	observed	imputed_supported
+EFO:0010841	HG02571	cell_line	other		imputed_exploratory	imputed_supported	observed
+UBERON:0000178_CL:0000899	blood T-helper 17 cell	primary_cell	other		imputed_exploratory	observed	observed
+UBERON:0000341	throat	tissue	other		observed	imputed_exploratory	imputed_exploratory
+UBERON:0002073_CL:1000428	hair follicle stem cell of epidermis	primary_cell	other		observed	imputed_exploratory	imputed_exploratory
+UBERON:0002146	pulmonary valve	tissue	other		observed	imputed_exploratory	imputed_exploratory
+UBERON:0005270	renal cortex interstitium	tissue	other		imputed_exploratory	observed	imputed_supported
+UBERON:0006088	inferior parietal cortex	tissue	other		imputed_exploratory	observed	imputed_supported

@@ -1,0 +1,21 @@
+condition	biosample_name	biosample_type	role	keywords	cage	dnase	atac
+CL:0000100	motor neuron	in_vitro_differentiated_cells	matched	CL:0000540;glutamatergic neuron;motor neuron	imputed_exploratory	imputed_supported	observed
+CL:0000679	glutamatergic neuron	primary_cell	matched	CL:0000540;glutamatergic neuron;motor neuron	imputed_exploratory	observed	imputed_supported
+NTR:0000474	ecto neural progenitor cell	unspecified	related		imputed_exploratory	observed	imputed_supported
+UBERON:0000955_CL:0000540	brain neuron	primary_cell	matched	CL:0000540;glutamatergic neuron;motor neuron	observed	imputed_supported	imputed_supported
+UBERON:0000955_CL:0002590	smooth muscle cell of the brain vasculature	primary_cell	related		observed	observed	imputed_supported
+UBERON:0000955_CL:2000043	brain pericyte	primary_cell	related		imputed_exploratory	observed	imputed_supported
+UBERON:0001874	putamen	tissue	related		observed	observed	imputed_supported
+UBERON:0001897	dorsal plus ventral thalamus	tissue	related		observed	imputed_exploratory	imputed_exploratory
+UBERON:0002240	spinal cord	tissue	related		observed	observed	imputed_supported
+CL:0011022	fibroblast of skin of back	primary_cell	other		imputed_exploratory	observed	imputed_supported
+EFO:0001200	MCF 10A	cell_line	other		imputed_exploratory	observed	imputed_supported
+EFO:0005709	HTR8/SVneo	cell_line	other		imputed_exploratory	observed	imputed_supported
+EFO:0010837	GM19043	cell_line	other		imputed_exploratory	imputed_supported	observed
+UBERON:0000178_CL:0000775	blood neutrophil	primary_cell	other		observed	imputed_supported	imputed_supported
+UBERON:0000178_CL:0002061	blood T-helper 9 cell	primary_cell	other		imputed_exploratory	observed	imputed_supported
+UBERON:0002048_CL:0002593	smooth muscle cell of the internal thoracic artery	primary_cell	other		observed	imputed_exploratory	imputed_exploratory
+UBERON:0002113_CL:1000507	kidney tubule cell	primary_cell	other		imputed_exploratory	observed	imputed_supported
+UBERON:0002370_CL:0000900	naive thymus-derived CD8-positive, alpha-beta T cell	primary_cell	other		imputed_exploratory	observed	imputed_supported
+UBERON:0005270	renal cortex interstitium	tissue	other		imputed_exploratory	observed	imputed_supported
+UBERON:0006322	inferior rectus extraocular muscle	tissue	other		observed	imputed_exploratory	imputed_exploratory
