@@ -112,6 +112,29 @@ exits with status 1 when the run would fail, for example when no measured varian
    trackpilot ask --preview "predict every variant from scores.tsv.gz and measured.csv, report to report.html"
    ```
 
+   *Optional: a language service for requests the local rules do not understand.* `trackpilot ask --llm "..."` lets
+   a service you configure read the request instead. It is used only when `--llm` is given, and any service that
+   speaks the OpenAI-compatible chat-completions protocol works, including one on your own computer (no extra
+   package is installed). Only the sentence, with every file and folder name replaced by an alias (`FILE1`,
+   `FILE2`, ...), and the definitions of the options are sent: no file name, table, label or report leaves your
+   computer. The service's reading goes through the same checks as the local rules, so it can name only commands,
+   options and files that exist, and `ask` still runs nothing without `--run`. If the service cannot be reached,
+   refuses the key, times out or answers with something unusable, nothing is run: `ask` says why and shows what the
+   local rules make of the request.
+
+   ```bash
+   trackpilot config init --url https://api.example.com/v1 --model MODEL_NAME   # key from TRACKPILOT_LLM_API_KEY
+   trackpilot config init --url http://localhost:11434/v1 --model qwen2.5 --no-key   # or a local server, no key
+   trackpilot config check                                    # one short request: answers? how fast?
+   trackpilot ask --llm "上回那批分数和新测的结果，帮我看看能不能合在一起用：scores.tsv.gz、measured.csv"
+   ```
+
+   The configuration (`trackpilot config show` prints where it is; `TRACKPILOT_CONFIG` sets another place) holds
+   the address, the model, the timeout and the *name* of the environment variable with the key, never the key
+   itself; the key never appears in output, run records or reports. It cannot be `ALPHAGENOME_API_KEY`: the
+   language service and the scoring service are kept apart. `tests/test_llm.py` runs every case against a mock
+   service.
+
 **Inputs**
 
 - *Predictions*: a TSV with one row per variant and track, columns `variant_id`, `track_name`, `raw_score` and
@@ -179,7 +202,8 @@ so install the one for the model you use.
 
 ```
 src/trackpilot/      the package: core.py (method), io.py (input), validation.py (input checks), cli.py (commands),
-                     report.py, record.py (run record), demo.py, alphagenome.py; examples/ (the demo's two files)
+                     report.py, record.py (run record), demo.py, alphagenome.py; operations.py, intent.py and
+                     dispatch.py (trackpilot ask), config.py and llm.py (ask --llm); examples/ (the demo's two files)
 tests/               unit tests; test_reproduce.py checks the package against the paper's frozen runs (local data);
                      test_compat.py checks the outputs on the example against those of version 0.1.0 (tests/data/)
 examples/            make_example.py, which writes the synthetic example to src/trackpilot/examples/

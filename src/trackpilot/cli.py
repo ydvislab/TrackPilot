@@ -8,8 +8,10 @@
   trackpilot score-alphagenome --region chr11:5227000-5228000 -o predictions.tsv.gz    (needs ALPHAGENOME_API_KEY)
   trackpilot score-alphagenome --model 2 --condition EFO:0002067 --region chr11:5227000-5228000 -o predictions.tsv.gz
   trackpilot score-alphagenome --model 2 --list-conditions -o conditions.tsv
-  trackpilot ask "check scores.tsv and measured.tsv" [--preview | --run]   one sentence (Chinese or English) to a
-                      command above: shows the standard command, runs it only with --run
+  trackpilot ask "check scores.tsv and measured.tsv" [--preview | --run] [--llm]   one sentence (Chinese or English)
+                      to a command above: shows the standard command, runs it only with --run
+  trackpilot config init --url https://api.example.com/v1 --model NAME [--key-env VAR | --no-key]   the optional
+                      language service for ask --llm; trackpilot config show; trackpilot config check
 """
 from __future__ import annotations
 
@@ -244,9 +246,68 @@ def demo_cmd(a):
 
 def ask_cmd(a):
     from .dispatch import ask
-    code = ask(" ".join(a.request), mode="preview" if a.preview else "run" if a.run else "show")
+    code = ask(" ".join(a.request), mode="preview" if a.preview else "run" if a.run else "show", llm=a.llm)
     if code:
         raise SystemExit(code)
+
+
+def _show_config(cfg, path):
+    from .config import key_state
+    llm = cfg["llm"]
+    print(f"configuration: {path}")
+    print(f"  service: {llm['url']} (OpenAI-compatible chat completions)")
+    print(f"  model:   {llm['model']}")
+    if llm["key_env"]:
+        print(f"  key:     read from the environment variable {llm['key_env']} ({key_state(llm)}); the key itself is "
+              "never stored")
+    else:
+        print("  key:     none (no key is sent)")
+    print(f"  timeout: {llm['timeout']:g} s")
+
+
+def config_cmd(a):
+    from .config import DEFAULT_KEY_ENV, DEFAULT_TIMEOUT, ConfigError, config_path, load_config, save_config
+    try:
+        if a.action == "init":
+            if not a.url or not a.model:
+                raise ConfigError("config init needs --url and --model, e.g. trackpilot config init --url "
+                                  "https://api.example.com/v1 --model NAME")
+            if a.no_key and a.key_env:
+                raise ConfigError("give --key-env or --no-key, not both")
+            llm = dict(url=a.url, model=a.model, key_env="" if a.no_key else (a.key_env or DEFAULT_KEY_ENV),
+                       timeout=DEFAULT_TIMEOUT if a.timeout is None else a.timeout)
+            path = save_config(llm, overwrite=a.overwrite)
+            print(f"wrote {path}")
+            cfg = load_config(path)
+            _show_config(cfg, path)
+            if cfg["llm"]["key_env"]:
+                print(f"next: set {cfg['llm']['key_env']} to your key in the shell, then run trackpilot config check")
+            else:
+                print("next: trackpilot config check")
+            return
+        given = [f for f, v in [("--url", a.url), ("--model", a.model), ("--key-env", a.key_env),
+                                ("--no-key", a.no_key), ("--timeout", a.timeout), ("--overwrite", a.overwrite)] if v]
+        if given:
+            raise ConfigError(f"{', '.join(given)} only go with trackpilot config init")
+        path = config_path()
+        cfg = load_config(path)
+        if cfg is None:
+            raise ConfigError(f"no language service is configured ({path} does not exist); write it with "
+                              "trackpilot config init --url ADDRESS --model NAME")
+        if a.action == "show":
+            _show_config(cfg, path)
+            return
+        from .llm import ServiceError, check_connection
+        try:
+            seconds, reply = check_connection(cfg["llm"])
+        except ServiceError as e:
+            print(f"trackpilot config check: connection failed ({e.kind}): {e.en}", file=sys.stderr)
+            raise SystemExit(3) from None
+        print(f"connection OK: {cfg['llm']['url']}, model {cfg['llm']['model']}, answered in {seconds:.1f} s "
+              f"({reply!r})")
+    except ConfigError as e:
+        print(f"trackpilot config: {e}", file=sys.stderr)
+        raise SystemExit(1) from None
 
 
 def build_parser():
@@ -310,7 +371,23 @@ def build_parser():
     mode = k.add_mutually_exclusive_group()
     mode.add_argument("--preview", action="store_true", help="show only the standard command (or what is missing)")
     mode.add_argument("--run", action="store_true", help="run the command after showing it")
+    k.add_argument("--llm", action="store_true", help="read the request with the language service set up by "
+                   "trackpilot config instead of the local rules; only the sentence (file and folder names replaced "
+                   "by aliases) and the option definitions are sent, and the reading is checked as the local rules' is")
     k.set_defaults(func=ask_cmd)
+    c = sub.add_parser("config", help="the optional language service for ask --llm: init writes the settings (never "
+                       "the key), show prints them, check sends one short test request")
+    c.add_argument("action", choices=["init", "show", "check"], help="init: write the settings; show: print them; "
+                   "check: send one short request and report whether the service answers (and how fast)")
+    c.add_argument("--url", help="init: the service address, e.g. https://api.example.com/v1 or "
+                   "http://localhost:11434/v1 (OpenAI-compatible chat completions)")
+    c.add_argument("--model", help="init: the model name the service knows")
+    c.add_argument("--key-env", default=None, help="init: the NAME of the environment variable that holds the key "
+                   "(default TRACKPILOT_LLM_API_KEY; never ALPHAGENOME_API_KEY). The key itself is never stored")
+    c.add_argument("--no-key", action="store_true", help="init: the service needs no key (e.g. a local server)")
+    c.add_argument("--timeout", type=float, default=None, help="init: seconds to wait for an answer (default 30)")
+    c.add_argument("--overwrite", action="store_true", help="init: replace an existing configuration")
+    c.set_defaults(func=config_cmd)
     return ap
 
 

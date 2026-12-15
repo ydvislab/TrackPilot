@@ -350,7 +350,7 @@ def _analysis(plan, ops, root):
     for dest, (v, by, flag) in it.options.items():
         o = op.option(dest)
         if o is None:
-            if by == "flag":
+            if by in ("flag", "service"):              # a flag, or the language service: refused, never ignored
                 others = [c for c, x in ops.items() if x.option(dest) and c != cmd]
                 plan.problems.append(_(lang, f"{flag} 不是 trackpilot {cmd} 的选项"
                                        + (f"（它属于 {', '.join(others)}）" if others else ""),
@@ -379,6 +379,17 @@ def _analysis(plan, ops, root):
                                + f" Its options: {', '.join(o.name for o in op.options if not o.positional)}"))
     for flag in it.missing_values:
         plan.problems.append(_(lang, f"{flag} 后面缺少值", f"{flag} needs a value"))
+    ins = {os.path.normcase(os.path.abspath(str(values[d]))) for d in ("predictions", "labels", "measured", "pool")
+           if d in values}
+    for d in ("out", "posterior", "unmatched", "report", "record"):     # never write over an input table
+        if d not in values:
+            continue
+        path = str(values[d])
+        if os.path.normcase(os.path.abspath(path)) in ins or d in ("out", "posterior") and os.path.isfile(path) and \
+                sniff(path) in ("predictions", "labels"):
+            plan.problems.append(_(lang, f"{path} 是输入表，不能作为输出（会被覆盖）：请给输出另起一个文件名",
+                                   f"{path} is an input table and would be overwritten as an output: give the output "
+                                   "another name"))
     plan.command = cmd
     if plan.problems:
         plan.status = "error"
@@ -847,7 +858,7 @@ def render(plan: Plan, mode="show") -> str:
                                                                 for c in plan.help_commands))
         if plan.sources:
             out.append(_(lang, "依据的文件：", "Read from: ") + ", ".join(plan.sources))
-        out += [_(lang, "提示：", "Note: ") + p for p in plan.problems]
+        out += [_(lang, "提示：", "Note: ") + p for p in plan.problems + plan.notes]
         return "\n".join(out)
     if plan.problems:
         out.append(_(lang, "无法确定要运行的命令，没有运行任何命令：", "The request cannot be run as it is; nothing was run:"))
@@ -877,16 +888,52 @@ def execute(plan: Plan) -> int:
     return 0
 
 
-def ask(text, mode="show", root=None) -> int:
+def _service_configured():
+    from .config import ConfigError, load_config
+    try:
+        return load_config() is not None
+    except ConfigError:
+        return False
+
+
+def ask(text, mode="show", root=None, llm=False) -> int:
     """trackpilot ask: show (default), preview or run the command one sentence asks for. Returns the exit status:
     0 when shown, answered or run without error, 2 when something must be added first or the request cannot be run,
-    else the command's own status."""
+    3 when the language service (llm=True) could not be used, else the command's own status.
+
+    With llm=True the sentence is read by the configured language service (llm.py) instead of the local rules; its
+    reading goes through the same checks. If the service cannot be used, nothing is run: ask says why and shows the
+    local rules' reading of the request."""
     it = parse(text)
-    if it.preview:
+    plan = failure = None
+    if llm:
+        from .llm import plan_with_service
+        plan, failure = plan_with_service(text, it, root)
+    if plan is None:
+        plan = resolve(it, root)
+        if not llm and it.action is None and _service_configured():
+            plan.notes.append(_(it.lang, "本地规则没有看懂这句话。已经配置了语言服务，可以加 --llm 让它来理解：只发送这句话（文件名换成代号）"
+                                "和参数定义，理解结果同样经过核对。",
+                                "the local rules did not understand this request. A language service is configured: "
+                                "add --llm to let it read the request (only the sentence, with file names replaced by "
+                                "aliases, and the option definitions are sent; its reading is checked the same way)."))
+    if plan.intent.preview:
         mode = "preview"            # the sentence itself asks for the command only (it wins over --run)
-    elif it.run and mode == "show":
+    elif plan.intent.run and mode == "show":
         mode = "run"                # --run written inside the sentence
-    plan = resolve(it, root)
+    if failure is not None:
+        lang = it.lang
+        print(_(lang, "语言服务不可用：", "The language service could not be used: ") + failure.text(lang), flush=True)
+        print(_(lang, "没有运行任何命令。下面是本地规则对这句话的理解，只供参考，没有运行：",
+                "Nothing was run. This is how the local rules read the request, for reference only; it was not run:"),
+              flush=True)
+        text = render(plan, "preview" if mode == "preview" else "show")
+        if plan.status == "ready" and mode != "preview":
+            text = text.rsplit("\n", 1)[0] + "\n" + _(lang, "要运行：直接运行上面的标准命令，或去掉 --llm 再问一次。",
+                                                    "To run it: run the standard command above, or ask again without "
+                                                    "--llm.")
+        print(text, flush=True)
+        return 3
     stream = sys.stderr if mode == "run" and plan.status == "ready" else sys.stdout
     print(render(plan, mode), file=stream, flush=True)
     if plan.status == "answer":
