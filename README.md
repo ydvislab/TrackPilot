@@ -100,6 +100,40 @@ exits with status 1 when the run would fail, for example when no measured varian
    label-free default, a ranking score in standardised track units (`checked_source` says which branch was used).
    The check was tested with the paper's earlier base model; the frozen method stays near the default by itself
    when no track follows the assay.
+3. **`trackpilot ask "..."`** turns one request, in Chinese or English, into one of these commands with local
+   rules (no language service): checking files (`validate`), choosing variants (`suggest`), predicting (`predict`),
+   or explaining an option or a column of an existing report. It prints the standard command, the inputs it found
+   and every argument (stated or default), and runs nothing unless `--run` is given; `--preview` prints the command
+   only. When a file, a column or the goal is unclear, or several files could fit, it asks for that piece and picks
+   none. The printed command reruns the same thing without `ask`.
+
+   ```bash
+   trackpilot ask "帮我检查 scores.tsv.gz 和 measured.csv 能不能一起用"
+   trackpilot ask --preview "predict every variant from scores.tsv.gz and measured.csv, report to report.html"
+   ```
+
+   *Optional: a language service for requests the local rules do not understand.* `trackpilot ask --llm "..."` lets
+   a service you configure read the request instead. It is used only when `--llm` is given, and any service that
+   speaks the OpenAI-compatible chat-completions protocol works, including one on your own computer (no extra
+   package is installed). Only the sentence, with every file and folder name replaced by an alias (`FILE1`,
+   `FILE2`, ...), and the definitions of the options are sent: no file name, table, label or report leaves your
+   computer. The service's reading goes through the same checks as the local rules, so it can name only commands,
+   options and files that exist, and `ask` still runs nothing without `--run`. If the service cannot be reached,
+   refuses the key, times out or answers with something unusable, nothing is run: `ask` says why and shows what the
+   local rules make of the request.
+
+   ```bash
+   trackpilot config init --url https://api.example.com/v1 --model MODEL_NAME   # key from TRACKPILOT_LLM_API_KEY
+   trackpilot config init --url http://localhost:11434/v1 --model qwen2.5 --no-key   # or a local server, no key
+   trackpilot config check                                    # one short request: answers? how fast?
+   trackpilot ask --llm "上回那批分数和新测的结果，帮我看看能不能合在一起用：scores.tsv.gz、measured.csv"
+   ```
+
+   The configuration (`trackpilot config show` prints where it is; `TRACKPILOT_CONFIG` sets another place) holds
+   the address, the model, the timeout and the *name* of the environment variable with the key, never the key
+   itself; the key never appears in output, run records or reports. It cannot be `ALPHAGENOME_API_KEY`: the
+   language service and the scoring service are kept apart. `tests/test_llm.py` runs every case against a mock
+   service. [docs/ask_llm.md](docs/ask_llm.md) shows the prompt as sent, in Chinese and English, and the checks.
 
 **Inputs**
 
@@ -168,7 +202,8 @@ so install the one for the model you use.
 
 ```
 src/trackpilot/      the package: core.py (method), io.py (input), validation.py (input checks), cli.py (commands),
-                     report.py, record.py (run record), demo.py, alphagenome.py; examples/ (the demo's two files)
+                     report.py, record.py (run record), demo.py, alphagenome.py; operations.py, intent.py and
+                     dispatch.py (trackpilot ask), config.py and llm.py (ask --llm); examples/ (the demo's two files)
 tests/               unit tests; test_reproduce.py checks the package against the paper's frozen runs (local data);
                      test_compat.py checks the outputs on the example against those of version 0.1.0 (tests/data/)
 examples/            make_example.py, which writes the synthetic example to src/trackpilot/examples/
@@ -177,6 +212,7 @@ pilot/data/ ...      downloaded data, predictions and per-run results (not track
 results/v3/          tracked tables behind the paper's numbers, tables and figures (development and held-out runs)
 results/a1/          tracked summary tables of the earlier base model's pre-registered tests (Supplementary Table S1)
 paper/               manuscript, supplement, figure and table scripts, LaTeX bundle (TrackPilot-LaTeX.zip)
+docs/ask_llm.md      trackpilot ask --llm: what is sent (the prompt), what comes back, how it is checked
 docs/internal/       pre-registrations and analysis specifications (Chinese), each committed before its runs
 ```
 
