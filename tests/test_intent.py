@@ -212,12 +212,25 @@ def test_roles_from_the_words_next_to_each_file(here):
 
 
 def test_parse_reads_no_file(monkeypatch):
-    """intent.py only turns text into a structure: it opens, lists and tests no file."""
-    def refuse(*a, **k):
-        raise AssertionError("intent.parse touched the file system")
-    for mod, name in [(builtins, "open"), (os, "listdir"), (os.path, "exists"), (os.path, "isfile")]:
-        monkeypatch.setattr(mod, name, refuse)
-    it = parse("用 'my scores.tsv' 和 measured.csv 预测所有变异，锚点 K562，保存到 out.tsv")
+    """intent.py only turns text into a structure: it opens, lists and tests no file. (The list of operations is read
+    from the argparse parser first; building that parser is the standard library's business, not parse's.)"""
+    import traceback
+    ops = operations()
+    calls = []
+
+    def refuse(name):
+        def call(*a, **k):
+            calls.append(f"{name}{a[:1]} from\n" + "".join(traceback.format_stack(limit=8)[:-1]))
+            raise AssertionError(f"intent.parse touched the file system ({name})")
+        return call
+    with monkeypatch.context() as m:              # undone before pytest reports, which needs the file system
+        for mod, name in [(builtins, "open"), (os, "listdir"), (os.path, "exists"), (os.path, "isfile")]:
+            m.setattr(mod, name, refuse(name))
+        try:
+            it = parse("用 'my scores.tsv' 和 measured.csv 预测所有变异，锚点 K562，保存到 out.tsv", ops)
+        except AssertionError:
+            it = None
+    assert not calls, "\n".join(calls)
     assert it.action == "predict" and [f.text for f in it.files] == ["my scores.tsv", "measured.csv", "out.tsv"]
     assert it.to_dict()["options"]["anchor"][0] == "K562"
 
