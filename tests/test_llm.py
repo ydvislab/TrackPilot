@@ -451,3 +451,40 @@ def test_base_install_needs_nothing_new():
         for lib in ("requests", "httpx", "openai", "anthropic", "subprocess", "ALPHAGENOME_API_KEY\")"):
             assert f"import {lib}" not in src
         assert "os.environ.get(\"ALPHAGENOME" not in src
+
+
+# ---- the prompt: its examples, Chinese and English, and the document that shows it ------------------------------------
+def test_every_example_of_the_prompt_passes_the_checks():
+    import re
+    from trackpilot.intent import FileRef
+    from trackpilot.llm import EXAMPLES, TARGETS, TERMS, to_intent
+    from trackpilot.operations import operations
+    ops = operations()
+    langs = set()
+    for request, answer in EXAMPLES:
+        local = parse(request)
+        langs.add(local.lang)
+        refs = {a: FileRef(a) for a in re.findall(r"FILE\d+", request)}
+        it, problems = to_intent(answer, local, refs)
+        assert problems == [] and it.action == answer["action"], request
+        assert sorted(f.text for f in it.files) == sorted(f["alias"] for f in answer.get("files", [])), request
+        if it.action in TARGETS:
+            assert all(ops[it.action].option(d) for d in it.options), request
+        assert len(it.topics) == len(answer.get("topics", [])), request
+    assert langs == {"zh", "en"}
+    assert {k for k, _, _ in TERMS} <= {o.dest for c in TARGETS for o in ops[c].options}
+
+
+def test_the_request_can_be_seen_without_sending(capsys):
+    from trackpilot.llm import main as show
+    assert show(["帮我检查", "scores.tsv", "和", "measured.csv", "能不能一起用"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("# Nothing was sent.") and '"request": "帮我检查 FILE1 和 FILE2 能不能一起用"' in out
+    assert "measured.csv" not in out and "锚点" in out and '"dest": "check_p"' in out
+
+
+def test_the_document_shows_the_prompt_as_sent():
+    from trackpilot.llm import system_prompt
+    doc = open(os.path.join(os.path.dirname(__file__), "..", "docs", "ask_llm.md"), encoding="utf-8").read()
+    fixed = system_prompt().split("\n\nCommands, the file roles each takes")[0]
+    assert fixed in doc, "docs/ask_llm.md is out of step with the prompt: run python docs/ask_llm.py"

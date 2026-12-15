@@ -133,7 +133,7 @@ exits with status 1 when the run would fail, for example when no measured varian
    the address, the model, the timeout and the *name* of the environment variable with the key, never the key
    itself; the key never appears in output, run records or reports. It cannot be `ALPHAGENOME_API_KEY`: the
    language service and the scoring service are kept apart. `tests/test_llm.py` runs every case against a mock
-   service.
+   service. [docs/ask_llm.md](docs/ask_llm.md) shows the prompt as sent, in Chinese and English, and the checks.
 
 **Inputs**
 
@@ -212,6 +212,7 @@ pilot/data/ ...      downloaded data, predictions and per-run results (not track
 results/v3/          tracked tables behind the paper's numbers, tables and figures (development and held-out runs)
 results/a1/          tracked summary tables of the earlier base model's pre-registered tests (Supplementary Table S1)
 paper/               manuscript, supplement, figure and table scripts, LaTeX bundle (TrackPilot-LaTeX.zip)
+docs/ask_llm.md      trackpilot ask --llm: what is sent (the prompt), what comes back, how it is checked
 docs/internal/       pre-registrations and analysis specifications (Chinese), each committed before its runs
 ```
 

@@ -25,7 +25,7 @@ import urllib.request
 from urllib.parse import urlparse
 
 from .config import LOCAL_HOSTS, ConfigError, load_config
-from .intent import COLUMNS, INPUT_ROLES, OUTPUT_ROLES, WANTS, FileRef, Intent
+from .intent import COLUMNS, INPUT_ROLES, OUTPUT_ROLES, WANTS, FileRef, Intent, parse
 from .operations import operations
 
 ACTIONS = ("validate", "suggest", "predict", "analyze", "explain_option", "explain_report", "help", "unsupported")
@@ -34,10 +34,10 @@ TARGETS = ("validate", "suggest", "predict")
 FILE_ARGS = set(ROLES)                               # arguments whose value is a file: given as files, not options
 NOT_OPTIONS = {"run", "preview", "func", "parser", "request"}
 
-SYSTEM = """You turn one request about the TrackPilot command-line tool into JSON. You never run anything.
-The request may be in Chinese or English. File names in it were replaced by aliases FILE1, FILE2, ...; folder names by
-FOLDER1, FOLDER2, ...
-Answer with one JSON object and nothing else, with these keys:
+RULES = """You turn one request about the TrackPilot command-line tool into JSON. You never run anything.
+The request may be in Chinese or English (or both). File names in it were replaced by aliases FILE1, FILE2, ...;
+folder names by FOLDER1, FOLDER2, ... The tool, not you, writes every message the user sees, in the user's language:
+answer with one JSON object and nothing else, with these keys:
   "action": one of validate, suggest, predict, analyze, explain_option, explain_report, help, unsupported.
      validate: check the input files without running an analysis. suggest: choose the variants to measure.
      predict: predict every variant from measured ones. analyze: an analysis whose goal the request does not state.
@@ -49,12 +49,64 @@ Answer with one JSON object and nothing else, with these keys:
      for choosing a further round), pool (the variants that can be measured), out (the main output file),
      posterior (the table of track weights), report (the HTML report), record (the JSON run record),
      unmatched (where validate writes the ids it cannot match), or null when the request does not say.
-  "options": {DEST: VALUE} for the options the request states, DEST from the list below. Leave out the rest.
-  "topics": for a question, the option DESTs or column names it is about.
+  "options": {DEST: VALUE} for the options the request states, DEST from the list at the end. Leave out the rest.
+  "topics": for a question, the option DESTs or report columns it is about.
+  "commands": for a question about options, the commands it names (validate, suggest, predict).
   "wants": outputs the request asks for without a file name: any of "report", "record", "posterior".
-  "preview": true when the request asks only to see the command.
+  "preview": true when the request asks only to see the command, not to run it.
 Use only the aliases, actions, roles and DESTs given here; never invent a file, an option or a value. When something
-is unclear, leave it out: the tool asks the user for it."""
+is unclear, leave it out: the tool asks the user for it. Write numbers as digits (八个, eight -> 8)."""
+
+TERMS = [   # (role or DEST, Chinese words, English words)
+    ("predictions", "预测表、分数表、打分结果、模型预测", "predictions, scores, score table"),
+    ("labels", "测量表、测量值、实验结果、效应值、标签", "measurements, measured effects, labels"),
+    ("measured", "已经测过的、上一轮测的（为再选一轮）", "already measured, the first round (to choose more)"),
+    ("pool", "候选、可以测的变异", "pool, candidates, the variants that can be measured"),
+    ("out", "保存到、输出到、结果写到、面板写到", "save to, write to, output"),
+    ("posterior", "后验表、轨道权重", "posterior, track weights"),
+    ("report", "报告", "report"),
+    ("record", "运行记录", "run record"),
+    ("k", "选几个、挑 N 个、N 个变异", "N variants, a panel of N"),
+    ("anchor", "锚点、细胞类型、细胞系", "anchor, cell type, cell line"),
+    ("exclude", "排除、去掉", "exclude, leave out"),
+    ("check_p", "检验阈值、P 值阈值", "check threshold, P threshold"),
+]
+
+EXAMPLES = [   # (the request as sent, the answer); test_llm checks that each answer passes the tool's checks
+    ("帮我检查 FILE1 和 FILE2 能不能一起用",
+     {"action": "validate", "files": [{"alias": "FILE1", "role": "predictions"},
+                                      {"alias": "FILE2", "role": "labels"}]}),
+    ("pick eight variants to measure from FILE1 for K562 cells and save the panel to FILE2",
+     {"action": "suggest", "files": [{"alias": "FILE1", "role": "predictions"}, {"alias": "FILE2", "role": "out"}],
+      "options": {"k": 8, "anchor": "K562"}}),
+    ("第一轮测了 FILE2，再从 FILE1 里挑 5 个，不要 dermis 的轨道",
+     {"action": "suggest", "files": [{"alias": "FILE1", "role": "predictions"},
+                                     {"alias": "FILE2", "role": "measured"}],
+      "options": {"k": 5, "exclude": "dermis"}}),
+    ("use FILE1 and the measurements in FILE2 to predict every variant, with a report",
+     {"action": "predict", "files": [{"alias": "FILE1", "role": "predictions"},
+                                     {"alias": "FILE2", "role": "labels"}], "wants": ["report"]}),
+    ("用 FILE1 和 FILE2 预测所有变异，结果写到 FILE3，只给我命令",
+     {"action": "predict", "files": [{"alias": "FILE1", "role": "predictions"}, {"alias": "FILE2", "role": "labels"},
+                                     {"alias": "FILE3", "role": "out"}], "preview": True}),
+    ("帮我分析一下 FILE1", {"action": "analyze", "files": [{"alias": "FILE1", "role": "predictions"}]}),
+    ("predict 的检验阈值是什么意思", {"action": "explain_option", "topics": ["check_p"], "commands": ["predict"]}),
+    ("what does checked_source mean in FILE1",
+     {"action": "explain_report", "files": [{"alias": "FILE1", "role": "report"}], "topics": ["checked_source"]}),
+    ("score chr11:5227000-5228000 with AlphaGenome", {"action": "unsupported"}),
+]
+
+
+def system_prompt(ops=None):
+    """The system message: the rules, the words for each role and option, worked examples, and the commands and their
+    options as the parser defines them (so the service sees the options of this version of TrackPilot)."""
+    terms = "\n".join(f"  {k}: {zh} / {en}" for k, zh, en in TERMS)
+    examples = "\n".join(f"  {json.dumps({'request': r}, ensure_ascii=False)}\n  -> {json.dumps(a, ensure_ascii=False)}"
+                         for r, a in EXAMPLES)
+    return (RULES + "\n\nWords for the roles and options, Chinese / English:\n" + terms
+            + "\n\nExamples (request -> answer):\n" + examples
+            + "\n\nCommands, the file roles each takes, and their options:\n"
+            + json.dumps(option_table(ops), ensure_ascii=False, default=str))
 
 
 class ServiceError(Exception):
@@ -142,8 +194,7 @@ def build_request(text, local, root=None, ops=None):
     sent = text
     for name, alias in sorted(pairs, key=lambda p: len(p[0]), reverse=True):
         sent = _replace(sent, name, alias)
-    system = SYSTEM + "\n\nCommands, the file roles each takes, and their options:\n" + \
-        json.dumps(option_table(ops), ensure_ascii=False, default=str)
+    system = system_prompt(ops)
     user = json.dumps({"request": sent, "files": list(files)}, ensure_ascii=False)
     return [{"role": "system", "content": system}, {"role": "user", "content": user}], files, sent
 
@@ -310,6 +361,7 @@ def to_intent(obj, local, files, ops=None):
                                 list(ref.readings)))
     known = set(dest_flag) | set(flag_dest) | set(COLUMNS)
     it.topics = [t for t in (obj.get("topics") or []) if isinstance(t, str) and t in known]
+    it.commands = [c for c in (obj.get("commands") or []) if c in TARGETS] or list(local.commands)
     it.wants = [w for w in (obj.get("wants") or []) if w in WANTS]
     it.preview = it.preview or local.preview or bool(obj.get("preview"))
     return it, problems
@@ -347,3 +399,21 @@ def plan_with_service(text, local, root=None, cfg=None, ops=None):
                        f"rules' reading is. Only the option definitions and this sentence were sent: \"{sent}\""
                        + (f" ({names_en}; the real file names were not sent)" if files else "") + "."))
     return plan, None
+
+
+def main(argv=None):
+    """python -m trackpilot.llm "request": print what trackpilot ask --llm would send for it. Nothing is sent."""
+    import sys
+    text = " ".join(sys.argv[1:] if argv is None else argv).strip()
+    if not text:
+        print('usage: python -m trackpilot.llm "the request" (prints what ask --llm would send; sends nothing)')
+        return 2
+    messages, files, sent = build_request(text, parse(text))
+    print("# Nothing was sent. trackpilot ask --llm would send these two messages (and the model name):")
+    for m in messages:
+        print(f"\n--- {m['role']} ---\n{m['content']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
