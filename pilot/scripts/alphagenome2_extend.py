@@ -39,6 +39,9 @@ import alphagenome2_score as s  # noqa: E402   the frozen Siraj script: helpers 
 
 N_PANEL, MAX_GROUP, MAX_RELATED, MIN_OTHER = 20, 6, 6, 8
 CHECK_TOL, BUDGET_H = 1e-3, 36.0
+CHUNK = 64   # variants per score_variants request (added 2026-12-15 during the neuron run: a call holding every
+             # variant of a large region was retried whole whenever one variant hit the per-minute quota, and
+             # regions above about 250 variants never finished; batching only, scores unchanged, spec section 10)
 MOUSE = ["RET", "UC88", "TCF7L2", "ZFAND3", "ZRSh-13", "ZRSh-13h2"]      # as pilot/scripts/v3_paper.py
 DATASETS = {"kircher": dict(variants="data/variants_grch38.tsv", mode="ism"),
             "mouse": dict(variants="data/kircher_mouse/proxy_variants_alphagenome.tsv", mode="ism"),
@@ -142,15 +145,20 @@ def score_ism(dna, row, condition, workers, ism=None):
     return tidy(scores, condition, 3 * (ism.end - ism.start), f"{row.region} {condition}")
 
 
-def score_list(dna, row, condition, workers, snvs):
-    """snvs: rows with chrom, pos (1-based), ref, alt."""
+def score_list(dna, row, condition, workers, snvs, chunk=None):
+    """snvs: rows with chrom, pos (1-based), ref, alt. Requested in batches of `chunk` variants (default CHUNK), each
+    retried on its own; every variant is scored separately either way, so the table does not depend on the batches."""
     from alphagenome.data import genome
     _, interval = window(row)
     vs = [genome.Variant(chromosome=r.chrom, position=int(r.pos), reference_bases=r.ref, alternate_bases=r.alt)
           for r in snvs.itertuples()]
-    scores = s.with_retry(lambda: dna.score_variants(intervals=interval, variants=vs, conditions=[condition] * len(vs),
-                                                     variant_scorers=s.scorers(), progress_bar=False,
-                                                     max_workers=workers), f"{row.region} {condition}")
+    chunk = chunk or CHUNK
+    scores = []
+    for i in range(0, len(vs), chunk):
+        part = vs[i:i + chunk]
+        scores += s.with_retry(lambda part=part: dna.score_variants(
+            intervals=interval, variants=part, conditions=[condition] * len(part), variant_scorers=s.scorers(),
+            progress_bar=False, max_workers=workers), f"{row.region} {condition} variants {i + 1}-{i + len(part)}")
     return tidy(scores, condition, len(vs), f"{row.region} {condition}")
 
 

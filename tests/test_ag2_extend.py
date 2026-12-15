@@ -195,10 +195,27 @@ def test_neuron_variants(ext, monkeypatch):
 
     fake.calls.clear()
     x.cmd_run(A(dataset="neuron", parallel=2, workers=5))
-    assert sorted(fake.calls) == sorted(("variants", c) for c in panel.condition)
     n = int(reg.set_index("region").snvs[region])
+    batches = -(-int(reg.set_index("region").calls_variants[region]) // x.CHUNK)
+    assert sorted(fake.calls) == sorted([("variants", c) for c in panel.condition] * batches)
     element = v[v.pred_element == region].element.iloc[0]
     X, y, matched, related = load(element, x.NEURON_VARIANTS, x.out_dir("neuron"), version="AG2")
     assert X.shape[1] == observed_tracks(panel) and len(X) <= n
     assert int(matched.sum()) > 0 and int(related.sum()) > 0
     assert set(scenarios(X, matched, related)) == {"all", "hide_exact", "hide_matched"}
+
+
+def test_neuron_batches_give_the_same_table(ext):
+    """Requesting a region's variants in batches gives the table of one request holding them all."""
+    x, fake, tmp = ext
+    write_conditions(x)
+    x.cmd_select(A(dataset="neuron"))
+    reg, v = x.regions("neuron", "test")
+    row = reg.sort_values("region").iloc[0]
+    snvs = v[v.region == row.region][["chrom", "pos", "ref", "alt"]].drop_duplicates().sort_values(["pos", "alt"])
+    cond = pd.read_csv(x.panel_path("neuron"), sep="\t").condition.iloc[0]
+    whole = x.score_list(fake, row, cond, 5, snvs, chunk=len(snvs))
+    fake.calls.clear()
+    batched = x.score_list(fake, row, cond, 5, snvs, chunk=7)
+    assert len(fake.calls) == -(-len(snvs) // 7) > 1
+    pd.testing.assert_frame_equal(whole.reset_index(drop=True), batched.reset_index(drop=True))
