@@ -1,4 +1,5 @@
-"""Unit tests on the synthetic example (examples/make_example.py) and on properties of the method."""
+"""Unit tests on the synthetic example (examples/make_example.py writes it to src/trackpilot/examples) and on
+properties of the method."""
 import os
 
 import numpy as np
@@ -9,7 +10,7 @@ from scipy.stats import spearmanr
 from trackpilot import TrackPilot, match_tracks, read_labels, read_predictions
 from trackpilot.cli import main
 
-EX = os.path.join(os.path.dirname(__file__), "..", "examples")
+EX = os.path.join(os.path.dirname(__file__), "..", "src", "trackpilot", "examples")
 PRED = os.path.join(EX, "example_predictions.tsv.gz")
 MEAS = os.path.join(EX, "example_measurements.tsv")
 

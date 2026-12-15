@@ -1,7 +1,10 @@
 """Command-line interface.
 
-  trackpilot suggest  PREDICTIONS -k 8 --anchor K562 [--pool pool.txt] [-o panel.tsv]
+  trackpilot demo     [-o trackpilot-demo]       the example, offline: validate, suggest, predict and a report
+  trackpilot validate PREDICTIONS [LABELS] --anchor K562    check the inputs without running anything
+  trackpilot suggest  PREDICTIONS -k 8 --anchor K562 [--pool pool.txt] [-o panel.tsv] [--record run.json]
   trackpilot predict  PREDICTIONS LABELS --anchor K562 [-o predictions.tsv] [--posterior tracks.tsv] [--report r.html]
+                      [--record run.json]
   trackpilot score-alphagenome --region chr11:5227000-5228000 -o predictions.tsv.gz    (needs ALPHAGENOME_API_KEY)
   trackpilot score-alphagenome --model 2 --condition EFO:0002067 --region chr11:5227000-5228000 -o predictions.tsv.gz
   trackpilot score-alphagenome --model 2 --list-conditions -o conditions.tsv
@@ -17,7 +20,21 @@ import pandas as pd
 
 from . import __version__
 from .core import ANCHOR, SIGNAL_P, TrackPilot
-from .io import OUTPUTS, match_tracks, read_labels, read_predictions, split_list
+from .io import OUTPUTS, match_tracks, read_labels, read_predictions, read_table, split_list
+from .validation import Issue, check_anchor, check_ids, check_labels, file_format, summarize_predictions, \
+    validate
+
+
+def _say(issues, file=None):
+    for i in issues:
+        print(i.text(), file=file or sys.stderr)
+
+
+def _stop(issues, what):
+    """Print the errors that stop a command and exit with status 1."""
+    _say(issues)
+    print(f"trackpilot {what}: stopped (see the errors above; trackpilot validate checks the inputs)", file=sys.stderr)
+    raise SystemExit(1)
 
 
 def _common(sp):
@@ -30,35 +47,97 @@ def _common(sp):
     sp.add_argument("--anchor-prior", type=float, default=0.95, help="prior mass of the anchor (paper: 0.95)")
 
 
-def _pilot(a):
+def _pilot(a, what):
     t0 = time.time()
-    X, meta = read_predictions(a.predictions, split_list(a.outputs))
+    outputs = split_list(a.outputs)
+    try:
+        table = read_table(a.predictions)
+        X, meta = read_predictions(table, outputs)
+    except Exception:
+        rep = validate(a.predictions, outputs=outputs)      # the reason, with the next step
+        if rep.errors:
+            _stop(rep.errors, what)
+        raise
     anchor = match_tracks(meta, split_list(a.anchor), split_list(a.anchor_biosamples))
     exclude = match_tracks(meta, split_list(a.exclude)) if a.exclude else None
-    tp = TrackPilot(X, anchor if anchor.any() else None, exclude, anchor_prior=a.anchor_prior)
+    no_hit = bool(a.anchor or a.anchor_biosamples) and not anchor.any()
+    base, issues = check_anchor(X, meta, a.anchor, a.anchor_biosamples, a.exclude, a.anchor_prior,
+                                _tracks_all(table, outputs) if no_hit else None, outputs)
+    if [i for i in issues if i.level == "error"]:
+        _stop(issues, what)
+    try:
+        tp = TrackPilot(X, anchor if anchor.any() else None, exclude, anchor_prior=a.anchor_prior)
+    except Exception:
+        rep = validate(a.predictions, outputs=outputs, anchor=a.anchor, anchor_biosamples=a.anchor_biosamples,
+                       exclude=a.exclude, anchor_prior=a.anchor_prior)
+        if rep.errors:
+            _stop(rep.errors, what)
+        raise
     T = len(tp.tracks)
     msg = f"{len(tp.variants)} variants, {T} tracks in {len(np.unique(tp.families[:T]))} families"
     msg += (f"; anchor = mean of {tp.n_anchor_tracks} matched tracks" if tp.n_anchor_tracks else
-            f"; no anchor ({'no track matches --anchor' if a.anchor or a.anchor_biosamples else 'no --anchor given'}):"
-            " equal prior weight on each track family")
+            f"; no anchor ({base['reason']}): equal prior weight on each track family")
     print(msg, file=sys.stderr)
-    return tp, meta, t0
+    _say([i for i in issues if i.level != "note"])
+    info = dict(file=a.predictions, **file_format(a.predictions), **summarize_predictions(table, X, outputs),
+                n_tracks_used=T, n_tracks_left_out=len(tp.dropped), n_excluded=base["n_excluded"])
+    return tp, meta, t0, dict(predictions=info, anchor=base)
+
+
+def _tracks_all(table, outputs):
+    """The tracks of every output type of a long table (to tell why an --anchor keyword matched nothing)."""
+    if "raw_score" in table and "output_type" in table and outputs and not table.output_type.isin(outputs).all():
+        return table.drop_duplicates(["output_type", "track_name"])
+    return None
+
+
+def _labels(path, column, variants, predictions, what, duplicates="error"):
+    """Check a label file against the predictions; stop on errors, print warnings. Returns (summary, matching)."""
+    summary, issues, y = check_labels(path, column, duplicates)
+    if y is None:
+        _stop([i for i in issues if i.level == "error"], what)
+    matching, more = check_ids(variants, y, predictions, path, few_warning=what == "predict")
+    issues += more
+    if [i for i in issues if i.level == "error"]:
+        _stop([i for i in issues if i.level == "error"], what)
+    _say([i for i in issues if i.level == "warning"])
+    return summary, matching
 
 
 def suggest(a):
-    tp, _, t0 = _pilot(a)
+    tp, _, t0, info = _pilot(a, "suggest")
     pool = None
     if a.pool:
         pool = [v for v in pd.read_csv(a.pool, sep="\t", header=None)[0].astype(str) if v != "variant_id"]
-    measured = read_labels(a.measured) if a.measured else None
+        known = set(tp.variants.astype(str))
+        missing = [v for v in pool if v not in known]
+        if missing:
+            _stop([Issue("error", a.pool, f"{len(missing)} of {len(pool)} variant ids are not in {a.predictions}",
+                         "remove them from the pool or check the id format", missing[:5])], "suggest")
+    measured = None
+    if a.measured:
+        info["labels"], info["matching"] = _labels(a.measured, None, tp.variants, a.predictions, "suggest",
+                                                   duplicates="warning")
+        if info["matching"]["n_unmatched"]:
+            _stop([Issue("error", a.measured, f"{info['matching']['n_unmatched']} measured variant(s) are not in "
+                         f"{a.predictions}", "remove them from the file or check the id format",
+                         info["matching"]["unmatched"][:5])], "suggest")
+        measured = read_labels(a.measured)
     panel = tp.suggest(a.k, pool, measured)
     out = pd.DataFrame(dict(order=np.arange(1, len(panel) + 1), variant_id=panel))
     out.to_csv(a.out or sys.stdout, sep="\t", index=False)
+    if a.record:
+        from .record import build_record, write_record
+        inputs = dict(predictions=info["predictions"], measured=info.get("labels"),
+                      pool=dict(file=a.pool) if a.pool else None)
+        write_record(a.record, build_record(a, "suggest", inputs, dict(panel=a.out, record=a.record),
+                                            dict(panel=list(map(str, panel)), anchor=info["anchor"]["baseline"])))
     print(f"pilot panel of {len(panel)} variants ({time.time() - t0:.1f}s)", file=sys.stderr)
 
 
 def predict(a):
-    tp, meta, t0 = _pilot(a)
+    tp, meta, t0, info = _pilot(a, "predict")
+    info["labels"], info["matching"] = _labels(a.labels, a.column, tp.variants, a.predictions, "predict")
     y = read_labels(a.labels, a.column)
     y = y[y.index.isin(tp.variants)]
     fit = tp.fit(y)
@@ -74,9 +153,20 @@ def predict(a):
     post = posterior_table(tp, fit, meta)
     if a.posterior:
         post.to_csv(a.posterior, sep="\t", index=False, float_format="%.6g")
+    column = info["labels"]["column"]
+    info["check"] = dict(p=p, threshold=a.check_p, fallback=bool(fallback), checked_source=out.checked_source.iloc[0])
+    info["note"] = getattr(a, "note", "")
+    if a.record:
+        from .record import build_record, write_record
+        results = dict(applicability_check_p=p, check_p=a.check_p, checked_source=out.checked_source.iloc[0],
+                       n_variants=len(out), n_measured=int(y.notna().sum()), leading_hypothesis=fit.map_hypothesis)
+        info["record"] = build_record(a, "predict", dict(predictions=info["predictions"], labels=info["labels"]),
+                                      dict(predictions=a.out, posterior=a.posterior, report=a.report,
+                                           record=a.record), results, column, info["note"])
+        write_record(a.record, info["record"])
     if a.report:
         from .report import write_report
-        write_report(a.report, tp, fit, post, out)
+        write_report(a.report, tp, fit, post, out, context=info)
     verdict = ("the labels fit no track better than shuffled labels: prediction_checked is the label-free default, a "
                "ranking score in standardised track units, not a calibrated effect" if fallback
                else "the labels fit the tracks better than shuffled labels: prediction_checked is the posterior average")
@@ -134,17 +224,47 @@ def score_alphagenome(a):
     print(f"wrote {len(df)} rows to {a.out}", file=sys.stderr)
 
 
-def main(argv=None):
+def validate_cmd(a):
+    rep = validate(a.predictions, a.labels, column=a.column, anchor=a.anchor, anchor_biosamples=a.anchor_biosamples,
+                   exclude=a.exclude, outputs=split_list(a.outputs), anchor_prior=a.anchor_prior)
+    print(rep.format())
+    if a.unmatched and rep.matching:
+        pd.DataFrame(dict(variant_id=rep.matching["unmatched"])).to_csv(a.unmatched, sep="\t", index=False)
+        print(f"wrote the {len(rep.matching['unmatched'])} unmatched variant ids to {a.unmatched}")
+    if not rep.ok:
+        raise SystemExit(1)
+
+
+def demo_cmd(a):
+    from .demo import run_demo
+    run_demo(a.out, overwrite=a.overwrite)
+
+
+def build_parser():
     ap = argparse.ArgumentParser(prog="trackpilot", description="Choose which genomic foundation-model tracks to "
                                  "trust for a cell type from a few measured variants.")
     ap.add_argument("--version", action="version", version=f"trackpilot {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    d = sub.add_parser("demo", help="run the bundled example offline: validate, suggest, predict and an HTML report")
+    d.add_argument("-o", "--out", default="trackpilot-demo", help="folder for the demo's files (default: "
+                   "trackpilot-demo); it must not hold files yet, unless --overwrite is given")
+    d.add_argument("--overwrite", action="store_true", help="replace the demo's files in an existing folder")
+    d.set_defaults(func=demo_cmd)
+    v = sub.add_parser("validate", help="check the input files and the options, without running anything")
+    _common(v)
+    v.add_argument("labels", nargs="?", default=None, help="measured effects to check against the predictions "
+                   "(optional)")
+    v.add_argument("--column", default=None, help="label column (default: effect, else the second column)")
+    v.add_argument("--unmatched", default="", help="write the labelled variant ids not found in the predictions here")
+    v.set_defaults(func=validate_cmd)
     s = sub.add_parser("suggest", help="choose the pilot panel: the variants to measure")
     _common(s)
     s.add_argument("-k", type=int, default=8, help="panel size (paper: 8)")
     s.add_argument("--pool", default="", help="file of variant ids that can be measured (default: all)")
     s.add_argument("--measured", default="", help="labels already measured (variant_id, effect): suggest k more")
     s.add_argument("-o", "--out", default="")
+    s.add_argument("--record", default="", help="write a run record (JSON: versions, parameters, inputs, outputs, "
+                   "the command to reproduce the run) here")
     s.set_defaults(func=suggest)
     p = sub.add_parser("predict", help="posterior over tracks and predictions for every variant")
     _common(p)
@@ -153,6 +273,8 @@ def main(argv=None):
     p.add_argument("-o", "--out", default="", help="predictions per variant (default: stdout)")
     p.add_argument("--posterior", default="", help="write the posterior over tracks here")
     p.add_argument("--report", default="", help="write an HTML report here")
+    p.add_argument("--record", default="", help="write a run record (JSON: versions, parameters, random seed, inputs, "
+                   "outputs, the command to reproduce the run) here")
     p.add_argument("--check-p", type=float, default=SIGNAL_P, help="applicability check: fall back to the default "
                    f"when the permutation P exceeds this (paper: {SIGNAL_P}; 0.2 is stricter, for assays that may be "
                    "weak)")
@@ -172,7 +294,11 @@ def main(argv=None):
                    "imputed_exploratory); default: observed tracks only, as in the paper's primary analysis")
     g.add_argument("--workers", type=int, default=None, help="--model 2: parallel 10-bp ISM requests (default 5)")
     g.set_defaults(func=score_alphagenome, parser=g)
-    a = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    a = build_parser().parse_args(argv)
     a.func(a)
 
 
