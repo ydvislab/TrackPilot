@@ -8,6 +8,8 @@
   trackpilot score-alphagenome --region chr11:5227000-5228000 -o predictions.tsv.gz    (needs ALPHAGENOME_API_KEY)
   trackpilot score-alphagenome --model 2 --condition EFO:0002067 --region chr11:5227000-5228000 -o predictions.tsv.gz
   trackpilot score-alphagenome --model 2 --list-conditions -o conditions.tsv
+  trackpilot ask "check scores.tsv and measured.tsv" [--preview | --run]   one sentence (Chinese or English) to a
+                      command above: shows the standard command, runs it only with --run
 """
 from __future__ import annotations
 
@@ -240,6 +242,13 @@ def demo_cmd(a):
     run_demo(a.out, overwrite=a.overwrite)
 
 
+def ask_cmd(a):
+    from .dispatch import ask
+    code = ask(" ".join(a.request), mode="preview" if a.preview else "run" if a.run else "show")
+    if code:
+        raise SystemExit(code)
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="trackpilot", description="Choose which genomic foundation-model tracks to "
                                  "trust for a cell type from a few measured variants.")
@@ -294,6 +303,14 @@ def build_parser():
                    "imputed_exploratory); default: observed tracks only, as in the paper's primary analysis")
     g.add_argument("--workers", type=int, default=None, help="--model 2: parallel 10-bp ISM requests (default 5)")
     g.set_defaults(func=score_alphagenome, parser=g)
+    k = sub.add_parser("ask", help="one sentence, in Chinese or English, to the matching command: checking files, "
+                       "explaining an option or a report, suggest or predict; shows the command and runs nothing "
+                       "unless --run is given")
+    k.add_argument("request", nargs="+", help="the request, in quotes (e.g. \"check scores.tsv and measured.tsv\")")
+    mode = k.add_mutually_exclusive_group()
+    mode.add_argument("--preview", action="store_true", help="show only the standard command (or what is missing)")
+    mode.add_argument("--run", action="store_true", help="run the command after showing it")
+    k.set_defaults(func=ask_cmd)
     return ap
 
 

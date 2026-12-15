@@ -100,6 +100,17 @@ exits with status 1 when the run would fail, for example when no measured varian
    label-free default, a ranking score in standardised track units (`checked_source` says which branch was used).
    The check was tested with the paper's earlier base model; the frozen method stays near the default by itself
    when no track follows the assay.
+3. **`trackpilot ask "..."`** turns one request, in Chinese or English, into one of these commands with local
+   rules (no language service): checking files (`validate`), choosing variants (`suggest`), predicting (`predict`),
+   or explaining an option or a column of an existing report. It prints the standard command, the inputs it found
+   and every argument (stated or default), and runs nothing unless `--run` is given; `--preview` prints the command
+   only. When a file, a column or the goal is unclear, or several files could fit, it asks for that piece and picks
+   none. The printed command reruns the same thing without `ask`.
+
+   ```bash
+   trackpilot ask "帮我检查 scores.tsv.gz 和 measured.csv 能不能一起用"
+   trackpilot ask --preview "predict every variant from scores.tsv.gz and measured.csv, report to report.html"
+   ```
 
 **Inputs**
 
