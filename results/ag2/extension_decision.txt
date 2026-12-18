@@ -1,0 +1,14 @@
+== PRIMARY (observed tracks of the panel): 80 neuron regions, frozen method V3, repeats 0-19
+B1 neurons, unprofiled, k=8: TrackPilot - default = -0.0032, one-sided 95% lower bound -0.0154 (> -0.02?), 34/80 regions better -> HOLDS   [80 regions]
+DECISION: V4 HOLDS ON ALPHAGENOME 2.
+
+== SECONDARY (all tracks, imputed ones included; not part of the decision): 80 neuron regions, frozen method V3, repeats 0-19
+B1 neurons, unprofiled, k=8: TrackPilot - default = -0.0017, one-sided 95% lower bound -0.0130 (> -0.02?), 37/80 regions better -> HOLDS   [80 regions]
+
+== MIXED NEURON SET, observed tracks (the 334 parts scored before the API change put back; descriptive, not part of the decision)
+B1-style neurons, unprofiled, k=8: TrackPilot - default = -0.0021, one-sided 95% lower bound -0.0146 (> -0.02?), 36/80 regions better -> HOLDS   [80 regions]
+  same rows, single-version set: -0.0032; mixed minus single-version mean rho at k=8: +0.0009 (defaults -0.0002)
+
+== MIXED NEURON SET, all tracks, imputed ones included (the 334 parts scored before the API change put back; descriptive, not part of the decision)
+B1-style neurons, unprofiled, k=8: TrackPilot - default = -0.0008, one-sided 95% lower bound -0.0118 (> -0.02?), 36/80 regions better -> HOLDS   [80 regions]
+  same rows, single-version set: -0.0017; mixed minus single-version mean rho at k=8: +0.0008 (defaults -0.0001)

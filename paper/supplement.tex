@@ -259,6 +259,8 @@ at $k=8$ by 0.011 in the unprofiled scenario and by at most 0.007 in the others 
 
 \section*{S3 AlphaGenome 2}
 
+\subsection*{S3.1 The 63 Siraj test loci}
+
 AlphaGenome 2 appeared after the AlphaGenome predictions of the main text were made. We asked whether the frozen
 method, with no parameter changed, still held on the 63 Siraj test loci with it. The specification
 (\texttt{docs/internal/ag2\_generalisation\_zh.md}), the scoring script (\texttt{pilot/scripts/alphagenome2\_score.py}),
@@ -300,6 +302,55 @@ by the time the API took; the two models' absolute accuracies are therefore not 
 data were used to train both models. AlphaGenome 2 offers a single cross-validation checkpoint, so the
 training-exposure analysis of the main text was not repeated. Only the Siraj test loci were scored.
 
+\subsection*{S3.2 The Kircher, mouse-cell and neuron test units}
+
+With the Siraj tests decided, the three prediction sources still covered different assays: AlphaGenome all four,
+Enformer all four, AlphaGenome 2 only Siraj. This extension scores the remaining three datasets with AlphaGenome 2, on
+the same held-out units, splits and repeats, so that every source covers every assay. No parameter of the method was
+changed and the Siraj tests were not rerun. The specification (\texttt{docs/internal/ag2\_extension\_zh.md}), the
+scoring script (\texttt{pilot/scripts/alphagenome2\_extend.py}), the analysis
+(\texttt{paper/ag2\_extension\_results.py}) and an offline test with a simulated client
+(\texttt{tests/test\_ag2\_extend.py}) were committed before any prediction of these datasets was requested, and the
+condition panels before any of their test units was scored. The extension was decided after the Siraj results were
+known, which no freezing can undo.
+
+\textbf{Condition panels.} One panel per dataset, by the rule of Section~S3.1 applied to each dataset's own keywords
+(Table~S23): all eligible conditions whose name contains a keyword of the assayed cells (at most six per keyword
+group, drawn at random), for the neurons the related list as well, and the rest drawn at random, to $N=20$ as for
+Siraj. This gave 25 conditions for Kircher (17 matched), 20 for the mouse cells (10 matched) and 20 for the
+neurons (3 matched, 6 related), with 49, 32 and 32 observed tracks (Table~\ref{tab:ag2xpanel}). Related names are
+matched as substrings, so \textit{brain} also selected a vascular smooth-muscle and a pericyte condition for the
+neuronal panel; the panel was kept as drawn.
+
+\textbf{Scoring.} Kircher and the mouse cells were scored by in-silico mutagenesis over each region, as Siraj was.
+The neuronal variants are scattered over their regions, so scoring them by mutagenesis would have meant nine times
+as many variants and about 35~h, beyond the budget of 36~h fixed in the specification; they were scored one variant
+at a time instead, with the same scorer and the same 1-Mb window. The prescribed check of the two request styles
+failed: over 240 scores of one development region they agreed to 0.0025, not to the 0.001 the specification asked
+for. Both styles are deterministic and their per-track Spearman correlations were 0.998--0.9996, so the limit had
+been set without knowing that the service answers the two styles slightly differently; the author kept per-variant
+scoring, as frozen, since every neuronal variant is then scored the same way and the comparisons are all within one
+source and dataset. Requests cover 64 variants each, which returns the same scores as one request per region
+(checked on 1,936 scores) and keeps a region's largest requests inside the service's quota.
+
+\textbf{A change in the service's output.} Between 23:25 and 23:29 on 14 December 2026 the service began to answer
+identical requests with slightly different scores; client, code and request were unchanged, and the earlier version
+cannot be retrieved. Siraj, Kircher and the mouse cells were each scored entirely before that point, the neurons
+across it. The 334 neuronal parts written before it were therefore rescored, and the decision was taken on the
+rescored set alone, before any neuronal result was seen. Old and new agree to 0.046 in the worst score, with Pearson
+correlations of at least 0.995 (Table~\ref{tab:ag2xapi}). Putting the old parts back changes the mean correlation at
+$k=8$ by 0.001 and leaves B1 holding (Table~\ref{tab:ag2xtests}).
+
+\textbf{Results.} All requests succeeded: 25, 20 and 20 conditions on 11, 5 and 80 regions. B1 held, with the
+observed tracks and with the imputed ones added (Table~\ref{tab:ag2xtests}). Table~\ref{tab:ag2xmodels} sets the
+three sources side by side on the same units and Table~\ref{tab:ag2xk} gives accuracy against $k$.
+
+\textbf{Limitations.} Each panel holds 32--49 observed tracks, against 1,018 AlphaGenome and 1,322 Enformer tracks,
+so the sources' absolute correlations are not comparable; only their gains are. The mouse assays are scored from
+human sequence and human proxy conditions, as with AlphaGenome. Eleven Kircher and five mouse regions carry no test.
+Training-window exposure is not assessed, as in Section~S3.1. The service's output is not fixed in time, so the
+deposited scores are those the analysis used.
+
 \input{supp_ag2}
 
 \section*{S4 Reproducing the analyses}
@@ -313,14 +364,17 @@ tables \texttt{results/v3/by\_unit.tsv} and \texttt{summary.tsv}); the further a
 \texttt{pilot/scripts/run\_v3\_extra.sh} (\texttt{v3\_extra.py} and \texttt{cross\_locus\_v3.py}) and
 \texttt{paper/v3\_extra\_results.py}; AlphaGenome 2 (Section~S3):
 \texttt{pilot/scripts/alphagenome2\_score.py} (with the user's own API key), \texttt{v3\_paper.py run siraj\_ag2} and
-\texttt{siraj\_ag2\_all}, and \texttt{paper/ag2\_results.py} (the tracked tables in \texttt{results/ag2}); tables and
+\texttt{siraj\_ag2\_all}, and \texttt{paper/ag2\_results.py} (the tracked tables in \texttt{results/ag2}); the
+extension of Section~S3.2: \texttt{pilot/scripts/alphagenome2\_extend.py}, \texttt{v3\_paper.py run} on
+\texttt{kircher\_ag2}, \texttt{mouse\_ag2}, \texttt{neuron\_ag2} and their \texttt{\_all} versions,
+\texttt{pilot/scripts/ag2\_neuron\_mixed.py} and \texttt{paper/ag2\_extension\_results.py}; tables and
 figures: \texttt{paper/make\_supplement.py} and \texttt{paper/make\_all\_figures.sh}; the track counts of
 Section~S5: \texttt{paper/track\_rules.py} (\texttt{results/v3/track\_rules.tsv}).\par}
 
 \section*{S5 Matched and related tracks}
 
 The scenarios of the main text are defined by two metadata rules applied to every track before masking
-(Table~S18). Matched tracks, or proxy tracks where the assayed cells have no exact match, are those whose biosample
+(Table~S23). Matched tracks, or proxy tracks where the assayed cells have no exact match, are those whose biosample
 or track name contains one of the keywords of the assayed cells. Related tracks, defined for Siraj and the neurons
 only, are the remaining tracks whose biosample name is exactly one of a list fixed before evaluation. The rules
 were written from the track metadata, without labels; the AlphaGenome 2 lists are those of its conditions

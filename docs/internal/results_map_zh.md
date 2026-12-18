@@ -39,11 +39,12 @@
 | 5 | 其他选点：随机、预测效应最大、一轮选点 | v3 推断 | 测试单元 | ✔ | Table 2、3.4 | Table S6 |
 | 6 | 少标签回归：岭回归、LASSO、重新拟合默认预测 | 不涉及 TrackPilot | 测试单元 | ✔ | Table 2、3.5 | Table S6 |
 | 7 | 消融：基础模型、分别去掉三个组件 | v3 及其消融 | 测试单元 | ✔ | Table 2、3.5、Fig. 3 | Table S5、S6 |
-| 8 | 留出 fold 检查点、Enformer、小鼠细胞 | v3 | 测试单元，或从未进入开发的数据 | ✔ | 3.6 | Table S5、S7 |
+| 8 | 留出 fold 检查点、Enformer、小鼠细胞 | v3 | 测试单元，或从未进入开发的数据 | ✔（Enformer 的 Siraj 于 2026-12-14 补齐为全部 63 个测试位点） | 3.6 | Table S5、S7 |
 | 9 | 逐位点差异 | v3 | Siraj 测试单元 | ✔ | — | Fig. S1 |
 | 10 | 开发记录：35 种配置 | 候选配置 | 开发单元 | ✔ | Methods “Model development” | Table S2、S3 |
 | 11 | 基础模型早先的检验 | 基础模型（早先的运行） | 全部单元 | ✔ | Methods “Model development” 一句 | Table S1 |
 | 24 | AlphaGenome 2：事先规定的检验 A1–A4，全部成立；描述性对比 AlphaGenome 1 | v3（冻结，不改参数） | Siraj 63 个测试位点，22 个条件，47 条实测轨道 | ✔（2026-12-13） | 摘要、引言、Methods “Predictions”和“Held-out data and tests”、Table 1 最后三行、3.6 第一段、讨论（新模型一段）、局限、Data availability | 第 S3 节，Table S14–S17（`paper/supp_ag2.tex`，由 `make_supplement.py` 从 `results/ag2/` 生成；2026-12-13 S2 加入补跑的 Table S8–S13 后，由 S8–S11 后移） |
+| 25 | AlphaGenome 2 扩展：Kircher、小鼠细胞、神经元，事先规定的检验 B1（同 V4）成立；三个来源在四项实验上并列 | v3（冻结，不改参数） | Kircher 11 个区域、小鼠细胞 5 个区域、神经元 80 个区域；每个数据集一个 20–25 个条件的面板，32–49 条实测轨道 | ✔（2026-12-18） | Methods “Predictions”和“Held-out data and tests”、3.6 第三段、讨论、局限、Data availability | 第 S3.2 节，Table S18–S22（`paper/ag2_extension_results.py` → `results/ag2/extension_*`、`three_models.tsv`、`neuron_api_change.tsv`；轨道规则表因此由 S18 变为 S23） |
 
 ### 补跑的结果（均为 v3；2026-12-13 写入论文）
 
@@ -83,5 +84,6 @@
 - 原评估：`pilot/scripts/v3_paper.py` → `results/v3/summary.tsv`、`by_unit.tsv`（`paper/v3_results.py`）
 - 补跑：`pilot/scripts/v3_extra.py`、`cross_locus_v3.py`（`run_v3_extra.sh`）→ `paper/v3_extra_results.py`
   → `results/v3/*.tsv`
+- AlphaGenome 2 扩展：`pilot/scripts/alphagenome2_extend.py`、`v3_paper.py run kircher_ag2/mouse_ag2/neuron_ag2`（及 `_all`）、`pilot/scripts/ag2_neuron_mixed.py` → `paper/ag2_extension_results.py` → `results/ag2/`
 - 表格：`paper/make_supplement.py` → `paper/table1.tex`、`table2.tex`、`supp_tables.tex`（表中数字都由脚本生成，
   不手工输入）

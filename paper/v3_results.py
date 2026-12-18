@@ -38,12 +38,35 @@ def wil(x):
     return wilcoxon(x, alternative="greater").pvalue if len(x) >= 2 else np.nan
 
 
+def keep_other_datasets(new, name):
+    """Keep the rows of datasets that the table already holds and whose run output is no longer in IN.
+
+    The per-element runs of pilot/results/v3_paper are large and were deleted after they had been summarised here, so
+    a rerun sees only the datasets scored last. Their rows are replaced; every other dataset keeps the rows it has, and
+    which ones those are is printed. Delete the table to build it from the runs alone.
+    """
+    path = os.path.join(OUT, name)
+    if not os.path.exists(path):
+        return new
+    old = pd.read_csv(path, sep="\t")
+    cols = list(old.columns)   # keep the column order of the table, so that a rerun changes rows and not layout
+    old = old[~old.dataset.isin(set(new.dataset))]
+    if len(old):
+        print(f"{name}: kept {len(old)} rows of {', '.join(sorted(old.dataset.unique()))} (no run output in {IN})")
+    out = pd.concat([new, old], ignore_index=True).sort_values("dataset", kind="stable", ignore_index=True)
+    assert set(out.columns) == set(cols), f"{name}: columns differ from the table on disk"
+    return out[cols]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     units, rows = [], []
     for f in sorted(glob.glob(os.path.join(IN, "*.tsv.gz"))):
         d = pd.read_csv(f, sep="\t")
         ds = d.dataset.iloc[0]
+        if "_ag2" in ds or ds.endswith("_onedevice"):
+            continue   # AlphaGenome 2: paper/ag2_results.py and paper/ag2_extension_results.py -> results/ag2;
+            # siraj_enf_onedevice is the Enformer device cross-check of docs/internal/enformer_siraj63_zh.md
         x = os.path.join(EXTRA, os.path.basename(f))
         if os.path.exists(x):
             d = pd.concat([d, pd.read_csv(x, sep="\t")], ignore_index=True)
@@ -68,10 +91,12 @@ def main():
                           f"{key}_better": int((diff > 0).sum()), f"{key}_p": wil(diff)})
             r["harm005"] = int(((g.rho - g.default) < -0.05).sum())
             rows.append(r)
-    pd.concat(units).to_csv(os.path.join(OUT, "by_unit.tsv"), sep="\t", index=False, float_format="%.5f")
-    s = pd.DataFrame(rows)
+    u, s = pd.concat(units), pd.DataFrame(rows)
+    u, s = (keep_other_datasets(x, name) for x, name in [(u, "by_unit.tsv"), (s, "summary.tsv")])
+    u.to_csv(os.path.join(OUT, "by_unit.tsv"), sep="\t", index=False, float_format="%.5f")
     s.to_csv(os.path.join(OUT, "summary.tsv"), sep="\t", index=False, float_format="%.5g")
-    print(f"wrote {OUT}/by_unit.tsv, {OUT}/summary.tsv ({len(s)} rows)")
+    print(f"wrote {OUT}/by_unit.tsv, {OUT}/summary.tsv ({len(s)} rows, "
+          f"{s.dataset.nunique()} datasets: {', '.join(sorted(s.dataset.unique()))})")
 
 
 if __name__ == "__main__":

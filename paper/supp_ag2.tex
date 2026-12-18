@@ -138,3 +138,241 @@ unprofiled & 1 & 0.381 & 0.374 & 0.368 & 0.363 & $-$0.006 ($-$0.023 to +0.010) &
 \end{longtable}}
 \begin{tnotes}Default: the label-free default of the scenario; random and largest effects: other panels with \tp{}'s inference; $\Delta$: \tp{} minus default with its 95\% bootstrap interval over loci; best track as in Table~\ref{tab:ag2models}. Source: \texttt{results/ag2/summary.tsv}.\end{tnotes}
 \bigskip
+
+\begin{table}[H]
+\caption{AlphaGenome 2 condition panels of the Kircher, mouse-cell and neuron test units, chosen from metadata by the rule fixed before scoring (Section~S3.2), and their candidate tracks.}\label{tab:ag2xpanel}
+{\tablebody
+\begin{tabularx}{\textwidth}{@{}P{2.6cm}Lrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Observed tracks} & \\ \cmidrule(lr){3-5} Role & Conditions (biosample) & CAGE & DNase & ATAC & Imputed \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Kircher, 11 regions: 25 conditions}} \\
+Matched & HEK293; HEK293T; HepG2; K562; HeLa-S3; SK-N-SH; SK-MEL-5; LNCaP clone FGC; brain astrocyte; cerebral cortex astrocyte; cerebellum astrocyte; skin of body dark melanocyte; skin of body light melanocyte; skin of body epidermal melanocyte; skin of body foreskin melanocyte; spinal cord astrocyte; hippocampal formation hippocampal astrocyte & 16 & 15 & 3 & 102 \\
+Other, drawn at random & neural progenitor cell; NCI-H929; blood central memory CD4-positive, alpha-beta T cell; testis; lung pulmonary artery endothelial cell; mitral valve; inferior rectus extraocular muscle; cruciate ligament of knee & 8 & 6 & 1 & 49 \\
+\quad All & & 24 & 21 & 4 & 151 \\
+\groupgap
+\multicolumn{6}{@{}l}{\textit{Mouse cells, 5 regions: 20 conditions}} \\
+Matched & progenitor cell of endocrine pancreas; fibroblast of skin of back; SK-N-SH; SK-N-DZ; fibroblast of skin of scalp; fibroblast of skin of right biceps; islet precursor cell; heart fibroblast of cardiac tissue; conjunctiva fibroblast; placenta fibroblast of villous mesenchyme & 4 & 12 & 0 & 64 \\
+Other, drawn at random & neural progenitor cell; MCF-7; LHCN-M2; HG02571; blood T-helper 17 cell; throat; hair follicle stem cell of epidermis; pulmonary valve; renal cortex interstitium; inferior parietal cortex & 6 & 7 & 3 & 64 \\
+\quad All & & 10 & 19 & 3 & 128 \\
+\groupgap
+\multicolumn{6}{@{}l}{\textit{Neurons, 80 regions: 20 conditions}} \\
+Matched & motor neuron; glutamatergic neuron; brain neuron & 2 & 1 & 1 & 20 \\
+Related & ecto neural progenitor cell; smooth muscle cell of the brain vasculature; brain pericyte; putamen; dorsal plus ventral thalamus; spinal cord & 8 & 6 & 0 & 34 \\
+Other, drawn at random & fibroblast of skin of back; MCF 10A; HTR8/SVneo; GM19043; blood neutrophil; blood T-helper 9 cell; smooth muscle cell of the internal thoracic artery; kidney tubule cell; naive thymus-derived CD8-positive, alpha-beta T cell; renal cortex interstitium; inferior rectus extraocular muscle & 6 & 7 & 1 & 74 \\
+\quad All & & 16 & 14 & 2 & 128 \\
+\bottomrule
+\end{tabularx}}
+\begin{tnotes}One panel per dataset, each with its own matched conditions; the related list is defined for the neurons only, as with AlphaGenome. Observed tracks are the candidates of the primary analysis; imputed tracks were added only in the secondary analysis. Sources: \texttt{docs/internal/ag2\_conditions\_\{kircher,mouse,neuron\}.tsv}, \texttt{results/ag2/extension\_tracks.tsv}.\end{tnotes}
+\end{table}
+
+\begin{table}[H]
+\caption{Test B1 of the frozen method with AlphaGenome 2 on the 80 neuron test regions, specified before any prediction of these datasets (20 repeats).}\label{tab:ag2xtests}
+{\tablebody
+\begin{tabularx}{\textwidth}{@{}llrrll@{}}
+\toprule
+Test & Comparison & Mean & LB & Better & Result \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Observed tracks (primary; the decision)}} \\
+B1 & unprofiled, $k=8$ & $-$0.003 & $-$0.015 & 34/80 & holds \\
+\cmidrule(l){2-6}
+ & \multicolumn{5}{@{}l}{Decision: V4 holds on AlphaGenome 2} \\
+\groupgap
+\multicolumn{5}{@{}l}{\textit{All tracks, imputed ones included (secondary)}} \\
+B1 & unprofiled, $k=8$ & $-$0.002 & $-$0.013 & 37/80 & holds \\
+\groupgap
+\multicolumn{5}{@{}l}{\textit{Mixed set, observed tracks (descriptive)}} \\
+B1 style & unprofiled, $k=8$ & $-$0.002 & $-$0.015 & 36/80 & holds \\
+\groupgap
+\multicolumn{5}{@{}l}{\textit{Mixed set, all tracks (descriptive)}} \\
+B1 style & unprofiled, $k=8$ & $-$0.001 & $-$0.012 & 36/80 & holds \\
+\bottomrule
+\end{tabularx}}
+\begin{tnotes}B1 repeats V4 of the main text: the one-sided 95\% bootstrap lower bound (LB) of the mean difference over regions must exceed the non-inferiority margin $-0.02$. Kircher and the mouse cells carry no test, as with AlphaGenome. The mixed set puts back the 334 neuron parts scored before the API output changed (Section~S3.2, Table~\ref{tab:ag2xapi}); it is descriptive. Source: \texttt{results/ag2/extension\_decision.txt}.\end{tnotes}
+\end{table}
+
+\begin{table}[H]
+\caption{The Kircher, mouse-cell and neuron test units with AlphaGenome, Enformer and AlphaGenome 2; mean Spearman $\rho$ over units, 20 repeats.}\label{tab:ag2xmodels}
+{\tablebody
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Model & Scenario & Default & \tp{}, $k=8$ & Gain & Best track \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Kircher, 11 regions}} \\
+AlphaGenome & profiled & 0.408 & 0.442 & +0.034 & 0.474 \\
+ & unprofiled & 0.302 & 0.390 & +0.089 & 0.464 \\
+Enformer & profiled & 0.343 & 0.375 & +0.031 & 0.421 \\
+ & unprofiled & 0.220 & 0.341 & +0.121 & 0.412 \\
+AlphaGenome 2, 49 observed tracks & profiled & 0.432 & 0.466 & +0.034 & 0.481 \\
+ & unprofiled & 0.269 & 0.355 & +0.086 & 0.397 \\
+AlphaGenome 2, all 200 tracks & profiled & 0.441 & 0.472 & +0.031 & 0.498 \\
+ & unprofiled & 0.317 & 0.371 & +0.055 & 0.419 \\
+\groupgap
+\multicolumn{6}{@{}l}{\textit{Mouse cells, 5 regions}} \\
+AlphaGenome & profiled & 0.232 & 0.280 & +0.048 & 0.340 \\
+ & unprofiled & 0.246 & 0.266 & +0.020 & 0.340 \\
+Enformer & profiled & 0.190 & 0.246 & +0.056 & 0.308 \\
+ & unprofiled & 0.193 & 0.236 & +0.043 & 0.308 \\
+AlphaGenome 2, 32 observed tracks & profiled & 0.199 & 0.288 & +0.089 & 0.326 \\
+ & unprofiled & 0.263 & 0.256 & $-$0.007 & 0.317 \\
+AlphaGenome 2, all 160 tracks & profiled & 0.217 & 0.284 & +0.066 & 0.334 \\
+ & unprofiled & 0.272 & 0.259 & $-$0.013 & 0.328 \\
+\groupgap
+\multicolumn{6}{@{}l}{\textit{Neurons, 80 regions}} \\
+AlphaGenome & profiled & 0.071 & 0.067 & $-$0.004 & 0.436 \\
+ & related-only & 0.056 & 0.053 & $-$0.003 & 0.435 \\
+ & unprofiled & 0.049 & 0.053 & +0.004 & 0.433 \\
+Enformer & profiled & 0.070 & 0.055 & $-$0.015 & 0.445 \\
+ & related-only & 0.051 & 0.046 & $-$0.004 & 0.445 \\
+ & unprofiled & 0.054 & 0.046 & $-$0.008 & 0.444 \\
+AlphaGenome 2, 32 observed tracks & profiled & 0.069 & 0.059 & $-$0.010 & 0.311 \\
+ & related-only & 0.064 & 0.059 & $-$0.005 & 0.300 \\
+ & unprofiled & 0.041 & 0.037 & $-$0.003 & 0.264 \\
+AlphaGenome 2, all 160 tracks & profiled & 0.075 & 0.062 & $-$0.013 & 0.345 \\
+ & related-only & 0.067 & 0.057 & $-$0.009 & 0.334 \\
+ & unprofiled & 0.043 & 0.042 & $-$0.002 & 0.306 \\
+\bottomrule
+\end{tabular*}}
+\begin{tnotes}The same units, splits and repeats for every model. AlphaGenome: all CAGE, DNase and ATAC tracks of human biosamples (1,018); Enformer: 1,322 such tracks; AlphaGenome 2: the panels of Table~\ref{tab:ag2xpanel}. Gain: \tp{} minus the default. Best track: the single track chosen with all held-out labels, a reference no method can use. Descriptive: the candidate tracks differ in number and kind. Sources: \texttt{results/v3/by\_unit.tsv}, \texttt{results/ag2/three\_models.tsv}.\end{tnotes}
+\end{table}
+
+{\tablebody
+\begin{longtable}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\caption{Accuracy against the number of measured variants $k$ with AlphaGenome 2 on the Kircher, mouse-cell and neuron test units (20 repeats; mean over units).}\label{tab:ag2xk}\\
+\toprule
+ & & \multicolumn{4}{c}{Mean Spearman $\rho$} & & \\
+\cmidrule(lr){3-6}
+Scenario & $k$ & Default & \tp{} & Random & Largest effects & $\Delta$ (95\% interval) & Best track \\
+\midrule
+\endfirsthead
+\caption[]{(continued)}\\
+\toprule
+ & & \multicolumn{4}{c}{Mean Spearman $\rho$} & & \\
+\cmidrule(lr){3-6}
+Scenario & $k$ & Default & \tp{} & Random & Largest effects & $\Delta$ (95\% interval) & Best track \\
+\midrule
+\endhead
+\multicolumn{8}{@{}l}{\textit{Kircher, 11 regions: 49 observed tracks (primary)}} \\
+profiled & 1 & 0.432 & 0.444 & 0.435 & 0.423 & +0.012 ($-$0.002 to +0.038) & 0.481 \\
+ & 2 & 0.432 & 0.453 & 0.435 & 0.418 & +0.021 ($-$0.003 to +0.059) &  \\
+ & 4 & 0.432 & 0.459 & 0.435 & 0.430 & +0.027 ($-$0.002 to +0.070) &  \\
+ & 8 & 0.432 & 0.466 & 0.437 & 0.437 & +0.034 ($-$0.002 to +0.077) &  \\
+ & 16 & 0.432 & 0.474 & 0.444 & 0.445 & +0.042 (+0.003 to +0.090) &  \\
+\blockgap
+unprofiled & 1 & 0.269 & 0.331 & 0.301 & 0.298 & +0.062 (+0.001 to +0.173) & 0.397 \\
+ & 2 & 0.269 & 0.327 & 0.311 & 0.306 & +0.058 (\phantom{+}0.000 to +0.158) &  \\
+ & 4 & 0.269 & 0.343 & 0.318 & 0.331 & +0.074 ($-$0.010 to +0.207) &  \\
+ & 8 & 0.269 & 0.355 & 0.331 & 0.339 & +0.086 ($-$0.003 to +0.218) &  \\
+ & 16 & 0.269 & 0.370 & 0.339 & 0.357 & +0.101 (+0.014 to +0.234) &  \\
+\groupgap
+\multicolumn{8}{@{}l}{\textit{Kircher, 11 regions: all 200 tracks, imputed ones included (secondary)}} \\
+profiled & 1 & 0.441 & 0.450 & 0.443 & 0.431 & +0.010 ($-$0.010 to +0.037) & 0.498 \\
+ & 2 & 0.441 & 0.461 & 0.443 & 0.427 & +0.021 ($-$0.002 to +0.055) &  \\
+ & 4 & 0.441 & 0.465 & 0.443 & 0.437 & +0.025 ($-$0.003 to +0.063) &  \\
+ & 8 & 0.441 & 0.472 & 0.444 & 0.443 & +0.031 (\phantom{+}0.000 to +0.071) &  \\
+ & 16 & 0.441 & 0.480 & 0.450 & 0.449 & +0.040 (+0.005 to +0.082) &  \\
+\blockgap
+unprofiled & 1 & 0.317 & 0.333 & 0.310 & 0.301 & +0.017 ($-$0.019 to +0.080) & 0.419 \\
+ & 2 & 0.317 & 0.350 & 0.322 & 0.307 & +0.033 ($-$0.009 to +0.101) &  \\
+ & 4 & 0.317 & 0.364 & 0.328 & 0.331 & +0.047 ($-$0.004 to +0.125) &  \\
+ & 8 & 0.317 & 0.372 & 0.345 & 0.339 & +0.055 ($-$0.001 to +0.137) &  \\
+ & 16 & 0.317 & 0.383 & 0.351 & 0.363 & +0.066 (+0.009 to +0.145) &  \\
+\groupgap
+\multicolumn{8}{@{}l}{\textit{Mouse cells, 5 regions: 32 observed tracks (primary)}} \\
+profiled & 1 & 0.199 & 0.255 & 0.207 & 0.198 & +0.056 ($-$0.003 to +0.155) & 0.326 \\
+ & 2 & 0.199 & 0.251 & 0.214 & 0.193 & +0.053 ($-$0.013 to +0.161) &  \\
+ & 4 & 0.199 & 0.275 & 0.220 & 0.191 & +0.076 (+0.002 to +0.201) &  \\
+ & 8 & 0.199 & 0.288 & 0.238 & 0.209 & +0.089 (+0.006 to +0.231) &  \\
+ & 16 & 0.199 & 0.299 & 0.270 & 0.271 & +0.100 (+0.011 to +0.253) &  \\
+\blockgap
+unprofiled & 1 & 0.263 & 0.254 & 0.253 & 0.251 & $-$0.010 ($-$0.022 to +0.001) & 0.317 \\
+ & 2 & 0.263 & 0.251 & 0.243 & 0.249 & $-$0.012 ($-$0.029 to +0.010) &  \\
+ & 4 & 0.263 & 0.245 & 0.239 & 0.249 & $-$0.019 ($-$0.033 to \phantom{+}0.000) &  \\
+ & 8 & 0.263 & 0.256 & 0.242 & 0.257 & $-$0.007 ($-$0.031 to +0.018) &  \\
+ & 16 & 0.263 & 0.279 & 0.255 & 0.258 & +0.015 ($-$0.023 to +0.053) &  \\
+\groupgap
+\multicolumn{8}{@{}l}{\textit{Mouse cells, 5 regions: all 160 tracks, imputed ones included (secondary)}} \\
+profiled & 1 & 0.217 & 0.259 & 0.222 & 0.214 & +0.041 ($-$0.021 to +0.144) & 0.334 \\
+ & 2 & 0.217 & 0.267 & 0.227 & 0.210 & +0.050 ($-$0.029 to +0.176) &  \\
+ & 4 & 0.217 & 0.266 & 0.235 & 0.208 & +0.049 ($-$0.018 to +0.171) &  \\
+ & 8 & 0.217 & 0.284 & 0.248 & 0.216 & +0.066 ($-$0.005 to +0.202) &  \\
+ & 16 & 0.217 & 0.297 & 0.277 & 0.267 & +0.079 (+0.001 to +0.225) &  \\
+\blockgap
+unprofiled & 1 & 0.272 & 0.254 & 0.251 & 0.241 & $-$0.018 ($-$0.034 to $-$0.002) & 0.328 \\
+ & 2 & 0.272 & 0.245 & 0.245 & 0.243 & $-$0.027 ($-$0.053 to $-$0.009) &  \\
+ & 4 & 0.272 & 0.251 & 0.241 & 0.249 & $-$0.021 ($-$0.032 to $-$0.010) &  \\
+ & 8 & 0.272 & 0.259 & 0.247 & 0.256 & $-$0.013 ($-$0.029 to $-$0.001) &  \\
+ & 16 & 0.272 & 0.273 & 0.261 & 0.268 & +0.001 ($-$0.022 to +0.024) &  \\
+\groupgap
+\multicolumn{8}{@{}l}{\textit{Neurons, 80 regions: 32 observed tracks (primary)}} \\
+profiled & 1 & 0.069 & 0.068 & 0.069 & 0.070 & \phantom{+}0.000 ($-$0.005 to +0.004) & 0.311 \\
+ & 2 & 0.069 & 0.065 & 0.068 & 0.067 & $-$0.004 ($-$0.011 to +0.004) &  \\
+ & 4 & 0.069 & 0.064 & 0.063 & 0.065 & $-$0.005 ($-$0.015 to +0.006) &  \\
+ & 8 & 0.069 & 0.059 & 0.059 & 0.068 & $-$0.010 ($-$0.022 to +0.004) &  \\
+ & 16 & 0.069 & 0.055 & 0.056 & 0.061 & $-$0.014 ($-$0.030 to +0.003) &  \\
+\blockgap
+related-only & 1 & 0.064 & 0.064 & 0.063 & 0.064 & \phantom{+}0.000 ($-$0.004 to +0.004) & 0.300 \\
+ & 2 & 0.064 & 0.062 & 0.062 & 0.058 & $-$0.002 ($-$0.008 to +0.005) &  \\
+ & 4 & 0.064 & 0.064 & 0.058 & 0.057 & \phantom{+}0.000 ($-$0.013 to +0.014) &  \\
+ & 8 & 0.064 & 0.058 & 0.055 & 0.057 & $-$0.005 ($-$0.019 to +0.010) &  \\
+ & 16 & 0.064 & 0.049 & 0.049 & 0.050 & $-$0.015 ($-$0.032 to +0.005) &  \\
+\blockgap
+unprofiled & 1 & 0.041 & 0.042 & 0.039 & 0.030 & +0.001 ($-$0.008 to +0.011) & 0.264 \\
+ & 2 & 0.041 & 0.045 & 0.036 & 0.033 & +0.004 ($-$0.008 to +0.017) &  \\
+ & 4 & 0.041 & 0.043 & 0.035 & 0.032 & +0.002 ($-$0.010 to +0.015) &  \\
+ & 8 & 0.041 & 0.037 & 0.038 & 0.043 & $-$0.003 ($-$0.018 to +0.012) &  \\
+ & 16 & 0.041 & 0.034 & 0.037 & 0.034 & $-$0.007 ($-$0.023 to +0.009) &  \\
+\groupgap
+\multicolumn{8}{@{}l}{\textit{Neurons, 80 regions: all 160 tracks, imputed ones included (secondary)}} \\
+profiled & 1 & 0.075 & 0.070 & 0.075 & 0.072 & $-$0.005 ($-$0.011 to \phantom{+}0.000) & 0.345 \\
+ & 2 & 0.075 & 0.069 & 0.072 & 0.067 & $-$0.006 ($-$0.012 to +0.001) &  \\
+ & 4 & 0.075 & 0.064 & 0.067 & 0.069 & $-$0.012 ($-$0.021 to $-$0.002) &  \\
+ & 8 & 0.075 & 0.062 & 0.063 & 0.069 & $-$0.013 ($-$0.026 to \phantom{+}0.000) &  \\
+ & 16 & 0.075 & 0.060 & 0.061 & 0.064 & $-$0.016 ($-$0.033 to +0.002) &  \\
+\blockgap
+related-only & 1 & 0.067 & 0.064 & 0.066 & 0.064 & $-$0.003 ($-$0.007 to +0.002) & 0.334 \\
+ & 2 & 0.067 & 0.064 & 0.064 & 0.060 & $-$0.002 ($-$0.009 to +0.005) &  \\
+ & 4 & 0.067 & 0.062 & 0.060 & 0.058 & $-$0.004 ($-$0.016 to +0.009) &  \\
+ & 8 & 0.067 & 0.057 & 0.055 & 0.059 & $-$0.009 ($-$0.023 to +0.007) &  \\
+ & 16 & 0.067 & 0.052 & 0.049 & 0.050 & $-$0.015 ($-$0.032 to +0.005) &  \\
+\blockgap
+unprofiled & 1 & 0.043 & 0.042 & 0.037 & 0.031 & $-$0.001 ($-$0.009 to +0.007) & 0.307 \\
+ & 2 & 0.043 & 0.043 & 0.036 & 0.033 & \phantom{+}0.000 ($-$0.010 to +0.010) &  \\
+ & 4 & 0.043 & 0.042 & 0.035 & 0.032 & $-$0.001 ($-$0.012 to +0.011) &  \\
+ & 8 & 0.043 & 0.042 & 0.038 & 0.042 & $-$0.002 ($-$0.015 to +0.013) &  \\
+ & 16 & 0.043 & 0.035 & 0.036 & 0.035 & $-$0.008 ($-$0.022 to +0.009) &  \\
+\bottomrule
+\end{longtable}}
+\begin{tnotes}Columns as in Table~\ref{tab:ag2k}. Source: \texttt{results/ag2/extension\_summary.tsv}.\end{tnotes}
+\bigskip
+
+\begin{table}[H]
+\caption{The neuron requests repeated after the AlphaGenome 2 service changed its output: the 334 parts written before the change against their rescored versions (Section~S3.2).}\label{tab:ag2xapi}
+{\tablebody
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrr@{}}
+\toprule
+Region & Parts & Written & Max $|$diff$|$ & Mean $|$diff$|$ & Pearson & Min track $\rho$ \\
+\midrule
+KOSR001 & 20 & 12-14 14:00 & 0.0238 & 0.00115 & 0.99537 & 0.9273 \\
+KOSR002 & 20 & 12-14 14:09 & 0.0157 & 0.00079 & 0.99698 & 0.9638 \\
+KOSR003 & 20 & 12-14 14:28 & 0.0252 & 0.00115 & 0.99606 & 0.9611 \\
+KOSR006 & 20 & 12-14 14:38 & 0.0234 & 0.00121 & 0.99568 & 0.9426 \\
+KOSR014 & 20 & 12-14 14:49 & 0.0217 & 0.00090 & 0.99489 & 0.8825 \\
+KOSR015 & 20 & 12-14 15:01 & 0.0314 & 0.00149 & 0.99755 & 0.9248 \\
+KOSR016 & 20 & 12-14 21:50 & 0.0344 & 0.00211 & 0.99880 & 0.9487 \\
+KOSR017 & 20 & 12-14 21:55 & 0.0198 & 0.00106 & 0.99734 & 0.8937 \\
+KOSR020 & 20 & 12-14 22:00 & 0.0245 & 0.00119 & 0.99740 & 0.9660 \\
+KOSR022 & 20 & 12-14 22:08 & 0.0380 & 0.00110 & 0.99802 & 0.9156 \\
+KOSR023 & 20 & 12-14 22:35 & 0.0214 & 0.00089 & 0.99831 & 0.9587 \\
+KOSR024 & 20 & 12-14 22:45 & 0.0459 & 0.00116 & 0.99760 & 0.9455 \\
+KOSR025 & 20 & 12-14 22:52 & 0.0232 & 0.00054 & 0.99938 & 0.9758 \\
+KOSR026 & 20 & 12-14 23:20 & 0.0111 & 0.00004 & 0.99982 & 0.9989 \\
+KOSR028 & 20 & 12-14 23:30 & 0.0000 & 0.00000 & 1.00000 & 1.0000 \\
+KOSR029 & 20 & 12-14 23:40 & 0.0000 & 0.00000 & 1.00000 & 1.0000 \\
+KOSR030 & 14 & 12-14 23:53 & 0.0000 & 0.00000 & 1.00000 & 1.0000 \\
+\midrule
+All & 334 & & 0.0459 & 0.00087 & 0.99489 & 0.8825 \\
+\bottomrule
+\end{tabular*}}
+\begin{tnotes}One row per region. Part: one region and condition, 544--1,936 scores. Written: local time of the first part of the region, 2026. The last three columns compare the two versions over the scores of the region (Pearson and the smallest per-track Spearman correlation). KOSR028--030 were written after the change and are identical. The paper's results use the rescored version throughout. Source: \texttt{results/ag2/neuron\_api\_change.tsv}.\end{tnotes}
+\end{table}

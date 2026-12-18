@@ -26,6 +26,9 @@ from ag2_results import MARGIN, boot, per_unit, summary  # noqa: E402   the Sira
 IN = "pilot/results/v3_paper"
 OUT = "results/ag2"
 DATASETS = ["kircher", "mouse", "neuron"]
+# the neuron set with the 334 parts scored before the API change put back (section 10 of the specification): a
+# descriptive comparison with neuron_ag2, which alone decides B1
+MIXED = ["neuron_mixed"]
 
 
 def b1(u, name):
@@ -61,9 +64,10 @@ def track_counts(ds):
 def main():
     os.makedirs(OUT, exist_ok=True)
     lines, summ, units = [], [], {}
-    for ds in DATASETS:
+    for ds in DATASETS + MIXED:
         for tracks, suffix in [("observed", ""), ("all", "_all")]:
-            path = os.path.join(IN, f"{ds}_ag2{suffix}.tsv.gz")
+            name = f"{ds}_ag2{suffix}" if ds in DATASETS else f"neuron_ag2_mixed{suffix}"
+            path = os.path.join(IN, f"{name}.tsv.gz")
             if os.path.exists(path):
                 units[ds, tracks] = u = per_unit(path)
                 summ.append(summary(u, f"{ds}/{tracks}").assign(dataset=ds))
@@ -77,6 +81,16 @@ def main():
                 lines.append("DECISION: " + ("V4 HOLDS ON ALPHAGENOME 2." if ok else
                                              "V4 NOT SUPPORTED ON ALPHAGENOME 2."))
             lines.append("")
+    for tracks in ["observed", "all"]:
+        if ("neuron_mixed", tracks) in units and ("neuron", tracks) in units:
+            m, s = units["neuron_mixed", tracks], units["neuron", tracks]
+            k8 = [g[(g.scenario == "hide_matched") & (g.method == "pilot") & (g.k == 8)] for g in (s, m)]
+            label = "observed tracks" if tracks == "observed" else "all tracks, imputed ones included"
+            lines += [f"== MIXED NEURON SET, {label} (the 334 parts scored before the API change put back;"
+                      " descriptive, not part of the decision)", b1(m, f"mixed/{tracks}")[1].replace("B1 ", "B1-style "),
+                      f"  same rows, single-version set: {(k8[0].rho - k8[0].default).mean():+.4f}; mixed minus "
+                      f"single-version mean rho at k=8: {k8[1].rho.mean() - k8[0].rho.mean():+.4f} "
+                      f"(defaults {k8[1].default.mean() - k8[0].default.mean():+.4f})", ""]
     if lines:
         open(os.path.join(OUT, "extension_decision.txt"), "w").write("\n".join(lines))
         print("\n".join(lines))

@@ -81,6 +81,10 @@ DATASETS = {
     "mouse_ag2_all": ("data/kircher_mouse/proxy_variants_alphagenome.tsv", "predictions/mouse_ag2", "AG2_ALL", "mouse", False),
     "neuron_ag2": ("data/ag2/neuron_proxy_variants.tsv", "predictions/neuron_ag2", "AG2", "neuron", False),
     "neuron_ag2_all": ("data/ag2/neuron_proxy_variants.tsv", "predictions/neuron_ag2", "AG2_ALL", "neuron", False),
+    # descriptive comparison: the 334 parts scored before the API change put back (ag2_extension_zh.md, section 10)
+    "neuron_ag2_mixed": ("data/ag2/neuron_proxy_variants.tsv", "predictions/neuron_ag2_mixed", "AG2", "neuron", False),
+    "neuron_ag2_mixed_all": ("data/ag2/neuron_proxy_variants.tsv", "predictions/neuron_ag2_mixed", "AG2_ALL", "neuron",
+                             False),
 }
 MOUSE = ["RET", "UC88", "TCF7L2", "ZFAND3", "ZRSh-13", "ZRSh-13h2"]
 
