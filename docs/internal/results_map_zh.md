@@ -39,7 +39,7 @@
 | 5 | 其他选点：随机、预测效应最大、一轮选点 | v3 推断 | 测试单元 | ✔ | Table 2、3.4 | Table S6 |
 | 6 | 少标签回归：岭回归、LASSO、重新拟合默认预测 | 不涉及 TrackPilot | 测试单元 | ✔ | Table 2、3.5 | Table S6 |
 | 7 | 消融：基础模型、分别去掉三个组件 | v3 及其消融 | 测试单元 | ✔ | Table 2、3.5、Fig. 3 | Table S5、S6 |
-| 8 | 留出 fold 检查点、Enformer、小鼠细胞 | v3 | 测试单元，或从未进入开发的数据 | ✔（Enformer 的 Siraj 于 2026-12-14 补齐为全部 63 个测试位点） | 3.6 | Table S5、S7 |
+| 8 | 留出 fold 检查点、Enformer、小鼠细胞 | v3 | 测试单元，或从未进入开发的数据 | ✔（Enformer 的 Siraj 于 2026-12-14 补齐为全部 63 个测试位点；表 S8、S9 的描述性分析于 2026-12-18 补跑） | 3.6 | Table S5、S7 |
 | 9 | 逐位点差异 | v3 | Siraj 测试单元 | ✔ | — | Fig. S1 |
 | 10 | 开发记录：35 种配置 | 候选配置 | 开发单元 | ✔ | Methods “Model development” | Table S2、S3 |
 | 11 | 基础模型早先的检验 | 基础模型（早先的运行） | 全部单元 | ✔ | Methods “Model development” 一句 | Table S1 |

@@ -2,7 +2,8 @@
 and paper/v3_results.py). Post hoc and descriptive.
 
 Inputs (local only): pilot/results/v3_paper/<dataset>.tsv.gz, pilot/results/v3_extra/<dataset>.tsv.gz and diag/;
-results/v3/by_unit.tsv
+results/v3/by_unit.tsv. A dataset whose run is not on the machine is skipped and its rows in the table are kept as
+they stand (write_table), so rerunning one dataset changes that dataset's rows and nothing else.
 Outputs (tracked; Siraj-derived rows under CC-BY-NC 4.0), in results/v3/:
   coda_choice.txt          prior weight kap of the CODA-style baseline, chosen on the development units: the largest
                            mean Spearman correlation of its single track at k = 8 (mean of the profiled and unprofiled
@@ -26,6 +27,38 @@ import pandas as pd
 P3, PX, OUT = "pilot/results/v3_paper", "pilot/results/v3_extra", "results/v3"
 B = 10000
 KAPPAS = [0, 3, 10, 30]
+
+
+def run_output(ds):
+    """The per-element run of a dataset, or None where it is not on this machine."""
+    f = os.path.join(P3, f"{ds}.tsv.gz")
+    return pd.read_csv(f, sep="\t") if os.path.exists(f) else None
+
+
+def write_table(rows, name, fmt="%.5f", key="dataset"):
+    """Write a derived table, keeping the rows of the datasets this run cannot recompute.
+
+    The per-element runs are local only (Section S4) and those of a dataset may no longer be on the machine, while
+    the table in results/v3 is the tracked record of them. So a rerun replaces the rows it recomputed, keeps the
+    rest as they stand, in the order and the columns of the table on disk, and says which ones it kept.
+    """
+    new, path = pd.DataFrame(rows), os.path.join(OUT, name)
+    old = pd.read_csv(path, sep="\t") if os.path.exists(path) else None
+    if not len(new):
+        print(f"{name}: kept as it stands (nothing to recompute it from)")
+        return
+    if old is None or key not in old.columns or key not in new.columns:
+        new.to_csv(path, sep="\t", index=False, float_format=fmt)
+        return
+    cols, have = list(old.columns), set(new[key])
+    parts = [new[new[key] == g] if g in have else old[old[key] == g] for g in old[key].drop_duplicates()]
+    parts.append(new[~new[key].isin(set(old[key]))])
+    out = pd.concat([p for p in parts if len(p)], ignore_index=True)
+    assert set(out.columns) == set(cols), f"{name}: columns differ from the table on disk"
+    kept = sorted(set(old[key]) - have)
+    if kept:
+        print(f"{name}: kept {', '.join(map(str, kept))} (no run output in {PX} or {P3})")
+    out[cols].to_csv(path, sep="\t", index=False, float_format=fmt)
 
 
 def boot(x, key):
@@ -70,7 +103,7 @@ def quartiles(U):
             rows.append(dict(scenario=scen, quartile=i, units=len(h), gap=h.gap.mean(), default=h.default.mean(),
                              trackpilot=h.rho.mean(), gain=h.gain.mean(), gain_lo=lo, gain_hi=hi,
                              better=int((h.gain > 0).sum())))
-    pd.DataFrame(rows).to_csv(os.path.join(OUT, "quartiles.tsv"), sep="\t", index=False, float_format="%.5f")
+    write_table(rows, "quartiles.tsv", key="scenario")
 
 
 def lines_without_tracks():
@@ -78,7 +111,9 @@ def lines_without_tracks():
     px = v.groupby("element").agg(proxy=("biosample_is_proxy", "first"), cell=("mpra_cell_line", "first"))
     rows = []
     for ds, model in [("kircher", "AlphaGenome"), ("kircher_enf", "Enformer")]:
-        d = pd.read_csv(os.path.join(P3, f"{ds}.tsv.gz"), sep="\t")
+        d = run_output(ds)
+        if d is None:
+            continue
         d = d[d.element.map(px.proxy).fillna(False).astype(bool)]
         e = d.groupby(["element", "scenario", "method", "k"]).rho.mean().reset_index()
         e["region"] = e.element.map(lambda x: "TERT (glioblastoma)" if x.startswith("TERT") else x)
@@ -93,8 +128,7 @@ def lines_without_tracks():
                              tp_unprofiled=g[("hide_matched", "pilot", 8)],
                              random_unprofiled=g[("hide_matched", "random", 8)],
                              best_track=g[("hide_matched", "best_track", 0)]))
-    pd.DataFrame(rows).to_csv(os.path.join(OUT, "lines_without_tracks.tsv"), sep="\t", index=False,
-                              float_format="%.5f")
+    write_table(rows, "lines_without_tracks.tsv", key="model")
 
 
 def diag(ds):
@@ -123,7 +157,7 @@ def direction():
                     r.update({f"{m}_{k}": w[(m, k)].mean(), f"{m}_{k}_minus_default": diff.mean(),
                               f"{m}_{k}_lo": lo, f"{m}_{k}_hi": hi})
             rows.append(r)
-    pd.DataFrame(rows).to_csv(os.path.join(OUT, "direction.tsv"), sep="\t", index=False, float_format="%.5f")
+    write_table(rows, "direction.tsv")
 
 
 def applicability():
@@ -133,8 +167,10 @@ def applicability():
         d = diag(ds)
         if d is None:
             continue
+        r = run_output(ds)
+        if r is None:
+            continue
         p = d[d.metric == "p_check"].set_index(["element", "scenario", "repeat"]).value.rename("p")
-        r = pd.read_csv(os.path.join(P3, f"{ds}.tsv.gz"), sep="\t")
         tp = r[(r.method == "pilot") & (r.k == 8)].set_index(["element", "scenario", "repeat"])
         dflt = r[r.method == "default"].set_index(["element", "scenario", "repeat"]).rho.rename("default")
         x = tp[["unit", "rho"]].join(dflt).join(p).reset_index()
@@ -151,7 +187,7 @@ def applicability():
                                  checked_minus_unchecked=c_u.mean(), cu_lo=lo1, cu_hi=hi1,
                                  checked_minus_default=c_d.mean(), cd_lo=lo2, cd_hi=hi2,
                                  unchecked_minus_default=(u.rho - u.default).mean()))
-    pd.DataFrame(rows).to_csv(os.path.join(OUT, "applicability.tsv"), sep="\t", index=False, float_format="%.5f")
+    write_table(rows, "applicability.tsv")
 
 
 def eig_cover():
@@ -165,13 +201,15 @@ def eig_cover():
             first, low = g[g.k == 0].value, g[g.k == 16].value
             rows.append(dict(dataset=ds, scenario=scen, method=m, first_median=first.median(), first_min=first.min(),
                              lowest_median=low.median(), lowest_min=low.min()))
-    pd.DataFrame(rows).to_csv(os.path.join(OUT, "eig_cover.tsv"), sep="\t", index=False, float_format="%.4f")
+    write_table(rows, "eig_cover.tsv", fmt="%.4f")
 
 
 def worst_units(U):
     rows = []
     for ds in ["siraj", "kircher", "neuron"]:
-        r = pd.read_csv(os.path.join(P3, f"{ds}.tsv.gz"), sep="\t")
+        r = run_output(ds)
+        if r is None:
+            continue
         e = r[((r.method == "pilot") & (r.k == 8)) | (r.method == "default")]
         e = e.groupby(["unit", "element", "scenario", "method"]).rho.mean().unstack("method")
         e["d"] = e.pilot - e.default
@@ -182,7 +220,7 @@ def worst_units(U):
                              worst_unit_name=g.loc[g.d.idxmin(), "unit"], below_005=int((g.d < -0.05).sum()),
                              elements=len(ge), worst_element=ge.d.min(), worst_element_name=ge.d.idxmin()[1],
                              elements_below_005=int((ge.d < -0.05).sum())))
-    pd.DataFrame(rows).to_csv(os.path.join(OUT, "worst_units.tsv"), sep="\t", index=False, float_format="%.5f")
+    write_table(rows, "worst_units.tsv")
 
 
 if __name__ == "__main__":
