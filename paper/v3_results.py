@@ -2,7 +2,9 @@
 pilot/scripts/run_v3_extra.sh).
 
 Inputs (local only, they hold measured effects): pilot/results/v3_paper/<dataset>.tsv.gz and, where present, the
-further methods of the same runs in pilot/results/v3_extra/<dataset>.tsv.gz (same units, pools and held-out variants)
+further methods of the same runs in pilot/results/v3_extra/<dataset>.tsv.gz (same units, pools and held-out variants).
+A dataset or a method this run does not produce keeps the rows the table already holds (keep_other_datasets), so
+rerunning part of the pipeline changes that part and nothing else.
 Outputs (tracked; Siraj-derived rows under CC-BY-NC 4.0):
   results/v3/by_unit.tsv   mean Spearman correlation per unit (locus or region), scenario, method and k, averaged over
                            repeats and over the cell types or experiments of the unit, with the unit's label-free default
@@ -39,20 +41,25 @@ def wil(x):
 
 
 def keep_other_datasets(new, name):
-    """Keep the rows of datasets that the table already holds and whose run output is no longer in IN.
+    """Keep the rows this run did not produce, by dataset and by method.
 
-    The per-element runs of pilot/results/v3_paper are large and were deleted after they had been summarised here, so
-    a rerun sees only the datasets scored last. Their rows are replaced; every other dataset keeps the rows it has, and
-    which ones those are is printed. Delete the table to build it from the runs alone.
+    The per-element runs of pilot/results/v3_paper and v3_extra are large and were deleted after they had been
+    summarised here, so a rerun sees only what has been scored again. The table is the record of the rest. Rows are
+    therefore replaced per dataset *and method*: a dataset scored again without its further analyses (v3_extra is
+    absent, so no eig, coda, uniform, ... rows) keeps those methods as they stand instead of losing them. What was
+    kept is printed. Delete the table to build it from the runs alone.
     """
     path = os.path.join(OUT, name)
     if not os.path.exists(path):
         return new
     old = pd.read_csv(path, sep="\t")
     cols = list(old.columns)   # keep the column order of the table, so that a rerun changes rows and not layout
-    old = old[~old.dataset.isin(set(new.dataset))]
+    key = [c for c in ("dataset", "method") if c in old.columns and c in new.columns]
+    old = old[~pd.MultiIndex.from_frame(old[key]).isin(pd.MultiIndex.from_frame(new[key].drop_duplicates()))]
     if len(old):
-        print(f"{name}: kept {len(old)} rows of {', '.join(sorted(old.dataset.unique()))} (no run output in {IN})")
+        n = old.groupby("dataset").method.nunique()
+        print(f"{name}: kept {len(old)} rows this run did not produce: "
+              + ", ".join(f"{ds} ({c} method{'s' if c > 1 else ''})" for ds, c in n.items()))
     out = pd.concat([new, old], ignore_index=True).sort_values("dataset", kind="stable", ignore_index=True)
     assert set(out.columns) == set(cols), f"{name}: columns differ from the table on disk"
     return out[cols]

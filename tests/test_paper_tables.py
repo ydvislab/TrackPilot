@@ -21,17 +21,32 @@ def table(path, rows):
 
 def test_keep_other_datasets_replaces_one_and_keeps_the_rest(tmp_path, monkeypatch):
     monkeypatch.setattr(vr, "OUT", str(tmp_path))
-    table(tmp_path / "summary.tsv", [dict(dataset="siraj", scenario="all", rho=0.4),
-                                     dict(dataset="siraj_enf", scenario="all", rho=0.3)])
-    out = vr.keep_other_datasets(pd.DataFrame([dict(dataset="siraj_enf", scenario="all", rho=0.9)]), "summary.tsv")
-    assert list(out.columns) == ["dataset", "scenario", "rho"]      # the columns of the table on disk
+    table(tmp_path / "summary.tsv", [dict(dataset="siraj", scenario="all", method="pilot", rho=0.4),
+                                     dict(dataset="siraj_enf", scenario="all", method="pilot", rho=0.3)])
+    out = vr.keep_other_datasets(
+        pd.DataFrame([dict(dataset="siraj_enf", scenario="all", method="pilot", rho=0.9)]), "summary.tsv")
+    assert list(out.columns) == ["dataset", "scenario", "method", "rho"]   # the columns of the table on disk
     assert out.loc[out.dataset == "siraj", "rho"].iloc[0] == 0.4    # kept: its run is no longer on the machine
     assert out.loc[out.dataset == "siraj_enf", "rho"].iloc[0] == 0.9
 
 
+def test_keep_other_datasets_keeps_a_method_this_run_did_not_produce(tmp_path, monkeypatch):
+    """Rerunning v3_paper.py for a dataset whose v3_extra run is not on the machine must not drop its further
+    methods: they are in the table and nowhere else."""
+    monkeypatch.setattr(vr, "OUT", str(tmp_path))
+    table(tmp_path / "summary.tsv", [dict(dataset="siraj", scenario="all", method="pilot", rho=0.4),
+                                     dict(dataset="siraj", scenario="all", method="eig", rho=0.3),
+                                     dict(dataset="siraj", scenario="all", method="coda_map@3", rho=0.2)])
+    new = pd.DataFrame([dict(dataset="siraj", scenario="all", method="pilot", rho=0.9)])
+    out = vr.keep_other_datasets(new, "summary.tsv")
+    assert sorted(out.method) == ["coda_map@3", "eig", "pilot"]
+    assert out.loc[out.method == "pilot", "rho"].iloc[0] == 0.9     # recomputed
+    assert out.loc[out.method == "eig", "rho"].iloc[0] == 0.3       # kept: its run is not on the machine
+
+
 def test_keep_other_datasets_builds_the_table_where_there_is_none(tmp_path, monkeypatch):
     monkeypatch.setattr(vr, "OUT", str(tmp_path))
-    new = pd.DataFrame([dict(dataset="siraj_enf", scenario="all", rho=0.9)])
+    new = pd.DataFrame([dict(dataset="siraj_enf", scenario="all", method="pilot", rho=0.9)])
     assert vr.keep_other_datasets(new, "summary.tsv").equals(new)
 
 
