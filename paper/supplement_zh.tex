@@ -152,6 +152,33 @@ $P$：按单元的单侧 Wilcoxon 符号秩检验。\end{tnotes}
 
 \input{supp_tables}
 
+\subsection*{S2.2 面板测量值上的测量噪声}
+
+\textbf{为什么做。}在本文的评估中，面板的测量值与留出标签来自同一次饱和突变实验，因此方法拿到的是它所订购的每个变异
+的已发表数值。而一个订购八个变异的实验室要重新测量它们，这些测量各自带有误差。
+
+\textbf{做了什么。}方法收到的每个被测变异的数值，改为重抽自以已发表效应为中心的正态分布，标准差取该变异自报的标准误
+（Siraj 位点上中位数为 0.179，约为元件内效应起伏的 0.39 倍）；评估标签保持不动。分析在该误差的 0.5、1 和 2 倍下各重复
+一次，每个元件每次重复只抽一次，三种情景和每一个 $k$ 共用：实验室只测一次。面板是逐个选择的，因此重抽后的数值同时左右
+着下一个测哪一个变异，与实验室中的情形一致。0 倍即第 S2 节的分析，并逐行复现它；若不复现，
+\texttt{paper/v3\_noise\_results.py} 会报错停止。
+
+\textbf{结果。}在自报误差下，$k=8$ 的平均增益在有图谱、仅相关和无图谱三种情景下分别从 0.031、0.049 和 0.074 降到
+0.028、0.045 和 0.066，即保留了 89\%--92\%，而且每个区间仍然不含零；误差加倍时保留 63\%--76\%（图~\ref{fig:noise}）。
+定向面板比随机面板损失更小：误差加倍时，同样大小的随机面板在三种情景下都降到无标签默认预测之下（$-0.010$ 至
+$-0.002$），而 \tp{} 仍在其上，于是"选点"带来的优势从 0.022--0.049 扩大到 0.029--0.063——测量越不准，测哪几个变异
+越重要，而不是越不重要。
+
+\textbf{局限。}事后分析，描述性。Siraj 是这里唯一在变异表中逐变异给出标准误的数据集：Kircher 2019 没有给，神经元和
+小鼠的表中这一列全为零，因此无法在它们上面重复此分析。重抽的误差在变异之间独立且服从正态，而一次重复实验的误差未必
+如此。
+
+\begin{figure}[H]
+\caption{面板上的测量噪声（63 个 Siraj 检验位点，20 次重复）：当方法收到的每个被测变异的数值按该变异自报的标准误重抽
+时，相对无标签默认预测的平均增益随已测变异个数的变化。色带：未加误差时该增益的逐点 95\% 单元 bootstrap 区间。
+来源：\texttt{paper/make\_figures.py}，数据来自 \texttt{results/v3/noise.tsv}。}
+\end{figure}
+
 \section*{S3 AlphaGenome 2}
 
 \subsection*{S3.1 63 个 Siraj 检验位点}
@@ -238,7 +265,7 @@ B1 仍然成立（表~\ref{tab:ag2xtests}）。
 \texttt{v3\_eval.py run/summary/select}；留出检验：\texttt{v3\_eval.py test}；正文和 S2 节的全部留出结果：
 \texttt{pilot/scripts/v3\_paper.py}（运行）与 \texttt{paper/v3\_results.py}（纳入版本管理的表
 \texttt{results/v3/by\_unit.tsv} 和 \texttt{summary.tsv}）；S2 节的进一步分析：\texttt{pilot/scripts/run\_v3\_extra.sh}
-（\texttt{v3\_extra.py} 与 \texttt{cross\_locus\_v3.py}）和 \texttt{paper/v3\_extra\_results.py}；AlphaGenome 2
+（\texttt{v3\_extra.py} 与 \texttt{cross\_locus\_v3.py}）和 \texttt{paper/v3\_extra\_results.py}；第 S2.2 节的测量噪声：\texttt{pilot/scripts/v3\_noise.py run siraj} 与 \texttt{paper/v3\_noise\_results.py}；AlphaGenome 2
 （S3 节）：\texttt{pilot/scripts/alphagenome2\_score.py}（需使用者自己的 API 密钥）、\texttt{v3\_paper.py run siraj\_ag2}
 与 \texttt{siraj\_ag2\_all}，以及 \texttt{paper/ag2\_results.py}（\texttt{results/ag2} 中纳入版本管理的表）；S3.2 节的
 扩展：\texttt{pilot/scripts/alphagenome2\_extend.py}、在 \texttt{kircher\_ag2}、\texttt{mouse\_ag2}、

@@ -101,9 +101,12 @@ default was weak, mean changes were negligible.
 \caption{Track accuracy and pilot selection. (a) Spearman correlation of each of 1,018 AlphaGenome tracks
 with the measured effects of the 1,353 \textit{IRF4} enhancer substitutions in SK-MEL-28; 24\% are negative
 (red). Blue: the seven proxy tracks (six melanocyte, one SK-MEL-5). Dashed: the all-available-track mean,
-proxies included (about 0.35), and the proxy mean (about 0.65). (b) The sequential benchmark: prior weights
-for the tracks and the matched anchor, selection by disagreement, measurement and update, then posterior
-averaging.}
+proxies included (about 0.35), and the proxy mean (about 0.65). (b) The method: prior weights for the tracks
+and the matched anchor, selection by disagreement, measurement and update, then posterior averaging. The two
+loops are the two ways of ordering the measurements, and differ in what each encloses: the dashed loop turns
+inside step \protect\cnum{2}, so all $k$ variants are chosen before anything is measured (one round); the
+solid loop passes through step \protect\cnum{3}, so each choice follows the measurement of the one before it
+($k$ rounds, the sequential benchmark).}
 \label{fig:overview}
 \end{figure*}
 
@@ -476,8 +479,10 @@ system, so it should be checked in a new one.
 
 \subsection{Limitations}
 
-The panels are retrospective and inherit reporter noise, and performance in new patient-derived lines
-remains to be measured. Earlier base-model diagnostics included some later test units, and homologous
+The panels are retrospective: the measurements the method is given and the held-out labels come from one
+experiment. Redrawing each measurement with its reported standard error left 89--92\% of the $k=8$ Siraj
+gain, and 63--76\% at twice that error, while a random panel fell below the default (Section~S2.2,
+Fig.~S2). Performance in new patient-derived lines remains to be measured. Earlier base-model diagnostics included some later test units, and homologous
 sequence can remain after fold exclusion. The AlphaGenome 2 panels hold 20--25 conditions, training-window exposure is unassessed, and the
 service changed its output mid-run by up to 0.046 in a score, with no way to retrieve the earlier
 version (Section~S3.2). The benchmarks cover single substitutions in

@@ -136,9 +136,12 @@ default was weak, mean changes were negligible.
 \caption{Track accuracy and pilot selection. (a) Spearman correlation of each of 1,018 AlphaGenome tracks
 with the measured effects of the 1,353 \textit{IRF4} enhancer substitutions in SK-MEL-28; 24\% are negative
 (red). Blue: the seven proxy tracks (six melanocyte, one SK-MEL-5). Dashed: the all-available-track mean,
-proxies included (about 0.35), and the proxy mean (about 0.65). (b) The sequential benchmark: prior weights
-for the tracks and the matched anchor, selection by disagreement, measurement and update, then posterior
-averaging.\\[2pt]{\color{zhtext}轨道准确度与试点选择。(a) 1,018 条 AlphaGenome 轨道各自与 SK-MEL-28 中 1,353 个 \textit{IRF4} 增强子替换的实测效应的 Spearman 相关；24\% 为负（红色）。蓝色：7 条代理轨道（6 条黑素细胞，1 条 SK-MEL-5）。虚线：全部可用轨道的平均（含代理轨道，约 0.35）和代理轨道的平均（约 0.65）。(b) 逐个选择的基准流程：轨道和匹配锚点的先验权重，按分歧选点，测量并更新，最后做后验平均。}}
+proxies included (about 0.35), and the proxy mean (about 0.65). (b) The method: prior weights for the tracks
+and the matched anchor, selection by disagreement, measurement and update, then posterior averaging. The two
+loops are the two ways of ordering the measurements, and differ in what each encloses: the dashed loop turns
+inside step \protect\cnum{2}, so all $k$ variants are chosen before anything is measured (one round); the
+solid loop passes through step \protect\cnum{3}, so each choice follows the measurement of the one before it
+($k$ rounds, the sequential benchmark).\\[2pt]{\color{zhtext}轨道准确度与试点选择。(a) 1,018 条 AlphaGenome 轨道各自与 SK-MEL-28 中 1,353 个 \textit{IRF4} 增强子替换的实测效应的 Spearman 相关；24\% 为负（红色）。蓝色：7 条代理轨道（6 条黑素细胞，1 条 SK-MEL-5）。虚线：全部可用轨道的平均（含代理轨道，约 0.35）和代理轨道的平均（约 0.65）。(b) 方法流程：轨道和匹配锚点的先验权重，按分歧选点，测量并更新，最后做后验平均。两条环线是安排测量的两种方式，区别在于各自圈住了哪一段：虚线只在步骤 2 内部打转，即在测量任何变异之前就把全部 $k$ 个选定（单轮）；实线穿过步骤 3，即每一次选点都发生在上一个变异测完之后（$k$ 轮，逐个选择的基准流程）。}}
 \label{fig:overview}
 \end{figure*}
 
@@ -680,15 +683,17 @@ system, so it should be checked in a new one.
 
 \subsection{Limitations\texorpdfstring{\ \ {\normalfont\mdseries\color{zhtext}局限性}}{ 局限性}}
 
-\binum{46}The panels are retrospective and inherit reporter noise, and performance in new patient-derived lines
-remains to be measured. Earlier base-model diagnostics included some later test units, and homologous
+\binum{46}The panels are retrospective: the measurements the method is given and the held-out labels come from one
+experiment. Redrawing each measurement with its reported standard error left 89--92\% of the $k=8$ Siraj
+gain, and 63--76\% at twice that error, while a random panel fell below the default (Section~S2.2,
+Fig.~S2). Performance in new patient-derived lines remains to be measured. Earlier base-model diagnostics included some later test units, and homologous
 sequence can remain after fold exclusion. The AlphaGenome 2 panels hold 20--25 conditions, training-window exposure is unassessed, and the
 service changed its output mid-run by up to 0.046 in a score, with no way to retrieve the earlier
 version (Section~S3.2). The benchmarks cover single substitutions in
 short elements, the endpoint is the rank of signed reporter effects, and absolute Siraj correlations
 remain moderate at $k=8$.
 
-{\zhon 面板是回顾性的，继承了报告基因实验的噪声；在新的患者来源细胞系中的表现仍有待测量。早期对基础模型的诊断包括了部分后来的测试单元，而折排除之后仍可能残留同源序列。AlphaGenome 2 的面板只有 20--25 个条件，没有评估训练窗口暴露；而且该服务在运行过程中改变过输出，单个得分最多相差 0.046，且无法再取回先前的版本（补充第 S3.2 节）。基准只覆盖短元件中的单碱基替换，终点是带符号报告基因效应的排序，而且 $k=8$ 时 Siraj 的绝对相关仍属中等。\par}
+{\zhon 面板是回顾性的：交给方法的测量值与留出标签来自同一次实验。按各变异自报的标准误重抽这些测量值后，$k=8$ 时 Siraj 的增益仍保留 89\%--92\%，误差加倍时保留 63\%--76\%，而随机面板已降到默认预测之下（补充第 S2.2 节，补充图 S2）。在新的患者来源细胞系中的表现仍有待测量。早期对基础模型的诊断包括了部分后来的测试单元，而折排除之后仍可能残留同源序列。AlphaGenome 2 的面板只有 20--25 个条件，没有评估训练窗口暴露；而且该服务在运行过程中改变过输出，单个得分最多相差 0.046，且无法再取回先前的版本（补充第 S3.2 节）。基准只覆盖短元件中的单碱基替换，终点是带符号报告基因效应的排序，而且 $k=8$ 时 Siraj 的绝对相关仍属中等。\par}
 \bipar
 
 \section{Conclusion\texorpdfstring{\ \ {\normalfont\mdseries\color{zhtext}结论}}{ 结论}}

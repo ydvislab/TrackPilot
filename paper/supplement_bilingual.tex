@@ -377,11 +377,72 @@ at $k=8$ by 0.011 in the unprofiled scenario and by at most 0.007 in the others 
 
 \input{supp_tables}
 
+\subsection*{S2.2 Measurement noise on the panel\texorpdfstring{\ \ {\normalfont\mdseries\color{zhtext}面板测量值上的测量噪声}}{ 面板测量值上的测量噪声}}
+
+\binum{13}\textbf{Why.} In the evaluation the panel's measurements and the held-out labels come from one saturation
+experiment, so the method is handed the published value of every variant it orders. A laboratory that orders eight
+variants measures them anew, and those measurements carry an error of their own.
+
+{\zhon \textbf{为什么做。}在本文的评估中，面板的测量值与留出标签来自同一次饱和突变实验，因此方法拿到的是它所订购的每个变异
+的已发表数值。而一个订购八个变异的实验室要重新测量它们，这些测量各自带有误差。\par}
+\bipar
+
+\binum{14}\textbf{What was done.} The value the method receives for each variant it measures was redrawn from a normal
+distribution centred on the published effect, with the standard error reported for that variant (median 0.179 on the
+Siraj loci, about 0.39 of the spread of effects within an element); the evaluation labels were left untouched. The
+analysis was repeated at 0.5, 1 and 2 times that error, with one draw per element and repeat, shared by the three
+scenarios and every $k$: the laboratory measures once. The panel is sequential, so the redrawn values also steer
+which variant is measured next, as they would in a laboratory. Level 0 is the analysis of Section~S2 and reproduces
+it row for row; \texttt{paper/v3\_noise\_results.py} stops if it does not.
+
+{\zhon \textbf{做了什么。}方法收到的每个被测变异的数值，改为重抽自以已发表效应为中心的正态分布，标准差取该变异自报的标准误
+（Siraj 位点上中位数为 0.179，约为元件内效应起伏的 0.39 倍）；评估标签保持不动。分析在该误差的 0.5、1 和 2 倍下各重复
+一次，每个元件每次重复只抽一次，三种情景和每一个 $k$ 共用：实验室只测一次。面板是逐个选择的，因此重抽后的数值同时左右
+着下一个测哪一个变异，与实验室中的情形一致。0 倍即第 S2 节的分析，并逐行复现它；若不复现，
+\texttt{paper/v3\_noise\_results.py} 会报错停止。\par}
+\bipar
+
+\binum{15}\textbf{Results.} At the reported error the mean gain at $k=8$ fell from 0.031, 0.049 and 0.074 to 0.028, 0.045 and
+0.066 in the profiled, related-only and unprofiled scenarios, so 89--92\% of it survived and every interval still
+excluded zero; at twice the error 63--76\% survived (Fig.~\ref{fig:noise}). The targeted panel lost less than a
+random one. At twice the error a random panel of the same size fell below the label-free default in all three
+scenarios ($-0.010$ to $-0.002$) while \tp{} stayed above it, so the advantage of choosing the variants grew from
+0.022--0.049 to 0.029--0.063: when measurements are noisy, which variants are measured matters more, not less.
+
+{\zhon \textbf{结果。}在自报误差下，$k=8$ 的平均增益在有图谱、仅相关和无图谱三种情景下分别从 0.031、0.049 和 0.074 降到
+0.028、0.045 和 0.066，即保留了 89\%--92\%，而且每个区间仍然不含零；误差加倍时保留 63\%--76\%（图~\ref{fig:noise}）。
+定向面板比随机面板损失更小：误差加倍时，同样大小的随机面板在三种情景下都降到无标签默认预测之下（$-0.010$ 至
+$-0.002$），而 \tp{} 仍在其上，于是"选点"带来的优势从 0.022--0.049 扩大到 0.029--0.063——测量越不准，测哪几个变异
+越重要，而不是越不重要。\par}
+\bipar
+
+\binum{16}\textbf{Limitations.} Post hoc and descriptive. Siraj is the only dataset here whose variant table reports a
+standard error per variant: Kircher 2019 reports none and the neuron and mouse tables carry a column of zeros, so
+the analysis could not be repeated on them. The redrawn error is independent across variants and normal, which the
+error of a repeat experiment need not be.
+
+{\zhon \textbf{局限。}事后分析，描述性。Siraj 是这里唯一在变异表中逐变异给出标准误的数据集：Kircher 2019 没有给，神经元和
+小鼠的表中这一列全为零，因此无法在它们上面重复此分析。重抽的误差在变异之间独立且服从正态，而一次重复实验的误差未必
+如此。\par}
+\bipar
+
+\begin{figure}[H]
+\centering
+\includegraphics{figures/fig_s2_noise.pdf}
+\caption{Measurement noise on the panel (63 Siraj test loci, 20 repeats): the mean gain over the label-free default
+against the number of measured variants, when the value the method receives for each variant it measures is redrawn
+with the standard error reported for that variant. Band: pointwise 95\% unit bootstrap interval of the gain without
+added error. Source: \texttt{paper/make\_figures.py} from \texttt{results/v3/noise.tsv}.\\[2pt]{\color{zhtext}面板上的测量噪声（63 个 Siraj 检验位点，20 次重复）：当方法收到的每个被测变异的数值按该变异自报的标准误重抽
+时，相对无标签默认预测的平均增益随已测变异个数的变化。色带：未加误差时该增益的逐点 95\% 单元 bootstrap 区间。
+来源：\texttt{paper/make\_figures.py}，数据来自 \texttt{results/v3/noise.tsv}。}}
+\label{fig:noise}
+\end{figure}
+
 \section*{S3 AlphaGenome 2\texorpdfstring{\ \ {\normalfont\mdseries\color{zhtext}AlphaGenome 2}}{ AlphaGenome 2}}
 
 \subsection*{S3.1 The 63 Siraj test loci\texorpdfstring{\ \ {\normalfont\mdseries\color{zhtext}63 个 Siraj 检验位点}}{ 63 个 Siraj 检验位点}}
 
-\binum{13}AlphaGenome 2 appeared after the AlphaGenome predictions of the main text were made. We asked whether the frozen
+\binum{17}AlphaGenome 2 appeared after the AlphaGenome predictions of the main text were made. We asked whether the frozen
 method, with no parameter changed, still held on the 63 Siraj test loci with it. The specification
 (\texttt{docs/internal/ag2\_generalisation\_zh.md}), the scoring script (\texttt{pilot/scripts/alphagenome2\_score.py}),
 the analysis code (\texttt{paper/ag2\_results.py}) and an offline test with a simulated client
@@ -396,7 +457,7 @@ that.
 计时，也都在检验位点被打分之前提交。此后没有任何改动。\par}
 \bipar
 
-\binum{14}\textbf{Scoring.} Client 2.1.0 of \texttt{alphagenome} (\texttt{alphagenome.models.v2}), default checkpoint, human,
+\binum{18}\textbf{Scoring.} Client 2.1.0 of \texttt{alphagenome} (\texttt{alphagenome.models.v2}), default checkpoint, human,
 1-Mb context centred on each 200-bp element, all 600 substitutions, and the recommended CAGE, DNase and ATAC scorers
 (raw scores of the change in $\log_2(1+\text{summed signal})$ over 501~bp), as for AlphaGenome. Each request returns the tracks
 of one condition (a tissue or cell type, named by a compound ontology term), and each track is marked as observed or
@@ -408,7 +469,7 @@ $\log_2(1+\text{信号之和})$ 变化的原始分值），与 AlphaGenome 的�
 以复合本体术语命名）的全部轨道，每条轨道都标明是实测的还是插补的（受支持的或探索性的）。\par}
 \bipar
 
-\binum{15}\textbf{Condition panel.} From metadata only (\texttt{alphagenome2\_score.py conditions} and \texttt{select}).
+\binum{19}\textbf{Condition panel.} From metadata only (\texttt{alphagenome2\_score.py conditions} and \texttt{select}).
 Eligible conditions are human conditions with at least one observed CAGE, DNase or ATAC track (635 of 2,799).
 Matched conditions are all eligible conditions whose biosample name contains K562 or HepG2 (one each). Related
 conditions match the keywords of the Enformer test in their biosample name (HepG2: liver, hepatocyte, HuH-7; K562:
@@ -428,7 +489,7 @@ $t = 66$~s，得 $N=20$，再加上“其他条件至少八个”的下限，共
 AlphaGenome 的同一规则定义。\par}
 \bipar
 
-\binum{16}\textbf{Track sets, tests and decision.} The primary analysis uses the observed tracks of the panel; the secondary
+\binum{20}\textbf{Track sets, tests and decision.} The primary analysis uses the observed tracks of the panel; the secondary
 analysis adds the imputed tracks and is reported without entering the decision. Scenarios, protocol and repeats are
 those of the main text, with the comparisons used for Enformer (random and largest-effect panels; the best single
 track as a reference). Four tests were specified (Table~\ref{tab:ag2tests}). A1 and A2 repeat V2 and V3 of the main
@@ -443,7 +504,7 @@ $P<0.05$. The method was to be declared to hold on AlphaGenome 2 if A1 and A2 he
 A3 或 A4 成立，则宣布该方法在 AlphaGenome 2 上成立。\par}
 \bipar
 
-\binum{17}\textbf{Results.} All 1,386 requests (63 loci $\times$ 22 conditions) succeeded. All four tests held, with both track
+\binum{21}\textbf{Results.} All 1,386 requests (63 loci $\times$ 22 conditions) succeeded. All four tests held, with both track
 sets (Table~\ref{tab:ag2tests}). Table~\ref{tab:ag2models} sets the results beside those of AlphaGenome on the same
 loci, and Table~\ref{tab:ag2k} gives accuracy against $k$.
 
@@ -452,7 +513,7 @@ loci, and Table~\ref{tab:ag2k} gives accuracy against $k$.
 表~\ref{tab:ag2k} 给出准确度随 $k$ 的变化。\par}
 \bipar
 
-\binum{18}\textbf{Limitations.} The panel holds 47 observed tracks, against 1,018 tracks with AlphaGenome, and its size was set
+\binum{22}\textbf{Limitations.} The panel holds 47 observed tracks, against 1,018 tracks with AlphaGenome, and its size was set
 by the time the API took; the two models' absolute accuracies are therefore not directly comparable. K562 and HepG2
 data were used to train both models. AlphaGenome 2 offers a single cross-validation checkpoint, so the
 training-exposure analysis of the main text was not repeated. Only the Siraj test loci were scored.
@@ -464,7 +525,7 @@ training-exposure analysis of the main text was not repeated. Only the Siraj tes
 
 \subsection*{S3.2 The Kircher, mouse-cell and neuron test units\texorpdfstring{\ \ {\normalfont\mdseries\color{zhtext}Kircher、小鼠细胞与神经元检验单元}}{ Kircher、小鼠细胞与神经元检验单元}}
 
-\binum{19}With the Siraj tests decided, the three prediction sources still covered different assays: AlphaGenome all four,
+\binum{23}With the Siraj tests decided, the three prediction sources still covered different assays: AlphaGenome all four,
 Enformer all four, AlphaGenome 2 only Siraj. This extension scores the remaining three datasets with AlphaGenome 2, on
 the same held-out units, splits and repeats, so that every source covers every assay. No parameter of the method was
 changed and the Siraj tests were not rerun. The specification (\texttt{docs/internal/ag2\_extension\_zh.md}), the
@@ -482,7 +543,7 @@ AlphaGenome 2 只有 Siraj。这项扩展用 AlphaGenome 2 给其余三个数据
 则在它们的任何一个检验单元被打分之前提交。这项扩展是在 Siraj 的结果已知之后才决定做的，这一点任何冻结都无法抵消。\par}
 \bipar
 
-\binum{20}\textbf{Condition panels.} One panel per dataset, by the rule of Section~S3.1 applied to each dataset's own keywords
+\binum{24}\textbf{Condition panels.} One panel per dataset, by the rule of Section~S3.1 applied to each dataset's own keywords
 (Table~S23): all eligible conditions whose name contains a keyword of the assayed cells (at most six per keyword
 group, drawn at random), for the neurons the related list as well, and the rest drawn at random, to $N=20$ as for
 Siraj. This gave 25 conditions for Kircher (17 matched), 20 for the mouse cells (10 matched) and 20 for the
@@ -497,7 +558,7 @@ Kircher 25 个条件（17 个匹配）、小鼠细胞 20 个（10 个匹配）�
 周细胞条件；面板按抽到的样子保留，未作调整。\par}
 \bipar
 
-\binum{21}\textbf{Scoring.} Kircher and the mouse cells were scored by in-silico mutagenesis over each region, as Siraj was.
+\binum{25}\textbf{Scoring.} Kircher and the mouse cells were scored by in-silico mutagenesis over each region, as Siraj was.
 The neuronal variants are scattered over their regions, so scoring them by mutagenesis would have meant nine times
 as many variants and about 35~h, beyond the budget of 36~h fixed in the specification; they were scored one variant
 at a time instead, with the same scorer and the same 1-Mb window. The prescribed check of the two request styles
@@ -517,7 +578,7 @@ source and dataset. Requests cover 64 variants each, which returns the same scor
 最大的请求仍在服务的配额之内。\par}
 \bipar
 
-\binum{22}\textbf{A change in the service's output.} Between 23:25 and 23:29 on 14 December 2026 the service began to answer
+\binum{26}\textbf{A change in the service's output.} Between 23:25 and 23:29 on 14 December 2026 the service began to answer
 identical requests with slightly different scores; client, code and request were unchanged, and the earlier version
 cannot be retrieved. Siraj, Kircher and the mouse cells were each scored entirely before that point, the neurons
 across it. The 334 neuronal parts written before it were therefore rescored, and the decision was taken on the
@@ -532,7 +593,7 @@ $k=8$ by 0.001 and leaves B1 holding (Table~\ref{tab:ag2xtests}).
 B1 仍然成立（表~\ref{tab:ag2xtests}）。\par}
 \bipar
 
-\binum{23}\textbf{Results.} All requests succeeded: 25, 20 and 20 conditions on 11, 5 and 80 regions. B1 held, with the
+\binum{27}\textbf{Results.} All requests succeeded: 25, 20 and 20 conditions on 11, 5 and 80 regions. B1 held, with the
 observed tracks and with the imputed ones added (Table~\ref{tab:ag2xtests}). Table~\ref{tab:ag2xmodels} sets the
 three sources side by side on the same units and Table~\ref{tab:ag2xk} gives accuracy against $k$.
 
@@ -541,7 +602,7 @@ three sources side by side on the same units and Table~\ref{tab:ag2xk} gives acc
 的变化。\par}
 \bipar
 
-\binum{24}\textbf{Limitations.} Each panel holds 32--49 observed tracks, against 1,018 AlphaGenome and 1,322 Enformer tracks,
+\binum{28}\textbf{Limitations.} Each panel holds 32--49 observed tracks, against 1,018 AlphaGenome and 1,322 Enformer tracks,
 so the sources' absolute correlations are not comparable; only their gains are. The mouse assays are scored from
 human sequence and human proxy conditions, as with AlphaGenome. Eleven Kircher and five mouse regions carry no test.
 Training-window exposure is not assessed, as in Section~S3.1. The service's output is not fixed in time, so the
@@ -557,14 +618,15 @@ deposited scores are those the analysis used.
 
 \section*{S4 Reproducing the analyses\texorpdfstring{\ \ {\normalfont\mdseries\color{zhtext}复现各项分析}}{ 复现各项分析}}
 
-\binum{25}{\sloppy
+\binum{29}{\sloppy
 The package reproduces every frozen result of the base model (\texttt{pilot/scripts/trackpilot\_reproduce.py},
 \texttt{tests/test\_reproduce.py}, with \texttt{trackpilot.core.BASE}). Development: \texttt{pilot/scripts/v3\_split.py},
 \texttt{v3\_eval.py run/summary/select}; held-out tests: \texttt{v3\_eval.py test}; all held-out results of the main
 text and of Section~S2: \texttt{pilot/scripts/v3\_paper.py} (runs) and \texttt{paper/v3\_results.py} (the tracked
 tables \texttt{results/v3/by\_unit.tsv} and \texttt{summary.tsv}); the further analyses of Section~S2:
 \texttt{pilot/scripts/run\_v3\_extra.sh} (\texttt{v3\_extra.py} and \texttt{cross\_locus\_v3.py}) and
-\texttt{paper/v3\_extra\_results.py}; AlphaGenome 2 (Section~S3):
+\texttt{paper/v3\_extra\_results.py}; the measurement noise of Section~S2.2:
+\texttt{pilot/scripts/v3\_noise.py run siraj} and \texttt{paper/v3\_noise\_results.py}; AlphaGenome 2 (Section~S3):
 \texttt{pilot/scripts/alphagenome2\_score.py} (with the user's own API key), \texttt{v3\_paper.py run siraj\_ag2} and
 \texttt{siraj\_ag2\_all}, and \texttt{paper/ag2\_results.py} (the tracked tables in \texttt{results/ag2}); the
 extension of Section~S3.2: \texttt{pilot/scripts/alphagenome2\_extend.py}, \texttt{v3\_paper.py run} on
@@ -579,7 +641,7 @@ Section~S5: \texttt{paper/track\_rules.py} (\texttt{results/v3/track\_rules.tsv}
 \texttt{v3\_eval.py run/summary/select}；留出检验：\texttt{v3\_eval.py test}；正文和 S2 节的全部留出结果：
 \texttt{pilot/scripts/v3\_paper.py}（运行）与 \texttt{paper/v3\_results.py}（纳入版本管理的表
 \texttt{results/v3/by\_unit.tsv} 和 \texttt{summary.tsv}）；S2 节的进一步分析：\texttt{pilot/scripts/run\_v3\_extra.sh}
-（\texttt{v3\_extra.py} 与 \texttt{cross\_locus\_v3.py}）和 \texttt{paper/v3\_extra\_results.py}；AlphaGenome 2
+（\texttt{v3\_extra.py} 与 \texttt{cross\_locus\_v3.py}）和 \texttt{paper/v3\_extra\_results.py}；第 S2.2 节的测量噪声：\texttt{pilot/scripts/v3\_noise.py run siraj} 与 \texttt{paper/v3\_noise\_results.py}；AlphaGenome 2
 （S3 节）：\texttt{pilot/scripts/alphagenome2\_score.py}（需使用者自己的 API 密钥）、\texttt{v3\_paper.py run siraj\_ag2}
 与 \texttt{siraj\_ag2\_all}，以及 \texttt{paper/ag2\_results.py}（\texttt{results/ag2} 中纳入版本管理的表）；S3.2 节的
 扩展：\texttt{pilot/scripts/alphagenome2\_extend.py}、在 \texttt{kircher\_ag2}、\texttt{mouse\_ag2}、
@@ -591,7 +653,7 @@ Section~S5: \texttt{paper/track\_rules.py} (\texttt{results/v3/track\_rules.tsv}
 
 \section*{S5 Matched and related tracks\texorpdfstring{\ \ {\normalfont\mdseries\color{zhtext}匹配轨道与相关轨道}}{ 匹配轨道与相关轨道}}
 
-\binum{26}The scenarios of the main text are defined by two metadata rules applied to every track before masking
+\binum{30}The scenarios of the main text are defined by two metadata rules applied to every track before masking
 (Table~S23). Matched tracks, or proxy tracks where the assayed cells have no exact match, are those whose biosample
 or track name contains one of the keywords of the assayed cells. Related tracks, defined for Siraj and the neurons
 only, are the remaining tracks whose biosample name is exactly one of a list fixed before evaluation. The rules

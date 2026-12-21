@@ -2,7 +2,8 @@
 root after paper/v3_results.py):
     python paper/make_figures.py
 Inputs: results/v3/summary.tsv, results/v3/by_unit.tsv
-Outputs: paper/figures/fig_curves.pdf (Fig. 3), paper/figures/fig_s1_siraj_by_locus.pdf (Fig. S1)
+Outputs: paper/figures/fig_curves.pdf (Fig. 3), paper/figures/fig_s1_siraj_by_locus.pdf (Fig. S1) and,
+where results/v3/noise.tsv is present, paper/figures/fig_s2_noise.pdf (Fig. S2)
 
 Fig. 3: accuracy minus the label-free default against the number of measured variants k, on the held-out units; one
 panel per scenario of the Siraj test loci and one for the neuron test regions. Fig. S1: the per-locus differences at
@@ -152,12 +153,71 @@ def by_locus(U):
     st.save(fig, "paper/figures/fig_s1_siraj_by_locus.pdf")
 
 
+def noise_curves(N):
+    """Fig. S2: what the gain over the default becomes when the measurements the method receives carry their own
+    error. One panel per scenario of the Siraj test loci; one line per level of added error."""
+    panels = [("all", "Siraj, profiled"), ("hide_exact", "Siraj, related-only"), ("hide_matched", "Siraj, unprofiled")]
+    lines = [(0.0, "the measured value", st.TP, 1.6, "-", True),
+             (0.5, "$+\\,0.5\\times$ its standard error", st.DEFAULT, 1.0, (0, (5.5, 1.8)), False),
+             (1.0, "$+\\,1\\times$", st.DEFAULT, 1.0, (0, (4, 1.5, 1, 1.5)), False),
+             (2.0, "$+\\,2\\times$", st.DEFAULT, 1.0, (0, (1, 1.6)), False)]
+    N = N[(N.dataset == "siraj") & (N.method == "pilot")]
+    W, H = st.TEXT_W, 2.0
+    YB, TOP = 0.58, 0.30
+    HP = H - YB - TOP
+    LEFT, GAP, RIGHT = 0.58, 0.26, 0.10
+    PW = (W - LEFT - RIGHT - 2 * GAP) / 3
+    drawn = list(N.gain) + list(N[N.noise == 0][["gain_lo", "gain_hi"]].to_numpy().ravel())
+    lo, hi = min(drawn) - 0.012, max(drawn) + 0.008
+    fig = plt.figure(figsize=(W, H))
+    for i, (scen, title) in enumerate(panels):
+        x0 = LEFT + i * (PW + GAP)
+        ax = fig.add_axes([x0 / W, YB / H, PW / W, HP / H])
+        st.ygrid(ax)
+        ax.axhline(0, color=st.INK, lw=0.8, zorder=3)
+        g = N[N.scenario == scen]
+        for c, _, color, lw, ls, mark in lines:
+            d = g[g.noise == c].sort_values("k")
+            if mark:
+                ax.fill_between(d.k, d.gain_lo, d.gain_hi, color=st.TP, alpha=0.18, lw=0, zorder=2)
+            ax.plot(d.k, d.gain, color=color, lw=lw, ls=ls, marker="o" if mark else None, ms=3.0,
+                    mec=st.SURFACE, mew=0.5, zorder=5 if mark else 4)
+        ax.set_xscale("log", base=2)
+        ax.set_xlim(0.85, 19)
+        ax.set_xticks([1, 2, 4, 8, 16])
+        ax.set_xticklabels(["1", "2", "4", "8", "16"])
+        ax.minorticks_off()
+        ax.set_ylim(lo, hi)
+        yt = np.round(np.arange(np.ceil(lo / 0.025), np.floor(hi / 0.025) + 1) * 0.025, 3)
+        ax.set_yticks(yt)
+        ax.tick_params(labelsize=FS)
+        if i == 0:
+            ax.set_yticklabels([tick(t) for t in yt])
+            ax.set_ylabel("Gain over the default", fontsize=FS)
+        else:
+            ax.tick_params(axis="y", labelleft=False)
+        ax.set_xlabel("Measured variants $k$", fontsize=FS)
+        st.panel_title(fig, 0.06 if i == 0 else x0, H - 0.13, "abc"[i], title)
+    handles = [Line2D([], [], color=st.TP, lw=1.6, marker="o", ms=3.0, mec=st.SURFACE, mew=0.5),
+               Patch(fc=st.TP, alpha=0.18, lw=0)]
+    handles += [Line2D([], [], color=c, lw=w, ls=l) for _, _, c, w, l, m in lines if not m]
+    labels = [lines[0][1], "95% interval"] + [t for _, t, *_ in lines[1:]]
+    fig.legend(handles, labels, loc="center", bbox_to_anchor=((LEFT + (W - RIGHT)) / 2 / W, 0.10 / H),
+               ncol=len(handles), frameon=False, fontsize=FS, handlelength=1.8, handleheight=0.7, handletextpad=0.4,
+               columnspacing=1.5, borderaxespad=0, borderpad=0)
+    st.save(fig, "paper/figures/fig_s2_noise.pdf")
+
+
 def main():
     st.setup()
     S = pd.read_csv(f"{R}/summary.tsv", sep="\t")
     U = pd.read_csv(f"{R}/by_unit.tsv", sep="\t")
     curves(S)
     by_locus(U)
+    if os.path.exists(f"{R}/noise.tsv"):
+        noise_curves(pd.read_csv(f"{R}/noise.tsv", sep="\t"))
+    else:
+        print(f"skip Fig. S2: {R}/noise.tsv is not here (paper/v3_noise_results.py)")
 
 
 if __name__ == "__main__":
