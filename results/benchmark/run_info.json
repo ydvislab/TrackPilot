@@ -1,0 +1,126 @@
+{
+ "started": "2026-12-14T22:52:54+08:00",
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i9-14900K",
+  "logical_cpus": 32,
+  "ram_gb": 31.7,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.7",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "blas": "scipy-openblas 0.3.34.237.2",
+  "logical_cpus_by_efficiency_class": {
+   "0": 16,
+   "1": 16
+  }
+ },
+ "cpu": {
+  "pinned_logical_cpu": 2,
+  "efficiency_class": 1
+ },
+ "trackpilot": {
+  "version": "0.1.0",
+  "git_head": "b29cb23",
+  "uncommitted_changes_in_src_or_scripts": false,
+  "commands_import": "src/trackpilot of this checkout"
+ },
+ "settings": {
+  "threads": "1",
+  "thread_variables": [
+   "OMP_NUM_THREADS",
+   "OPENBLAS_NUM_THREADS",
+   "MKL_NUM_THREADS"
+  ],
+  "repeats": 3,
+  "kmax": 16,
+  "time_ks": [
+   2,
+   4,
+   8,
+   16
+  ],
+  "k_cli": 8,
+  "check_permutations": 200,
+  "eig_top_n": [
+   100,
+   300
+  ],
+  "eig_grid": 96,
+  "eig300_datasets": [
+   "kircher",
+   "siraj"
+  ],
+  "max_elements": 17,
+  "pools": "random half of the labelled variants, seed [0, repeat] (v3_paper.py)",
+  "elements": {
+   "kircher": [
+    "FOXE1",
+    "GP1BA",
+    "HBB",
+    "HBG1",
+    "IRF4",
+    "LDLR.2",
+    "LDLR",
+    "MSMB",
+    "MYCrs11986220",
+    "MYCrs6983267",
+    "TERT-GBM",
+    "TERT-GAa",
+    "TERT-GSc",
+    "SORT1.2",
+    "SORT1-flip",
+    "SORT1",
+    "TERT-HEK"
+   ],
+   "siraj": [
+    "18_33077912_C_T_wC.HEPG2",
+    "5_52405693_C_A_wC.HEPG2",
+    "1_93426167_G_A_wC.HEPG2",
+    "2_48954905_T_C_wC.K562",
+    "18_43684365_G_C_wC.K562",
+    "7_139875230_C_T_wC.K562",
+    "15_83479349_T_C_wC.K562",
+    "6_127839843_A_C_wC.K562",
+    "16_84228305_C_G_wC.HEPG2",
+    "9_4763368_C_A_wL_Alt_9_4763491_G.HEPG2",
+    "19_1493207_C_T_wC.HEPG2",
+    "6_7143859_C_A_wC.HEPG2",
+    "8_130765818_C_T_wC.HEPG2",
+    "15_55526886_C_T_wC.HEPG2",
+    "10_121010256_A_G_wC.K562",
+    "7_95070487_A_G_wC.K562",
+    "8_42334511_G_C_wC.K562"
+   ],
+   "neuron": [
+    "KOS_tile_33677",
+    "KOS_newcore_307501",
+    "KOS_tile_47209",
+    "KOS_newcore_336374",
+    "KOS_tile_38334",
+    "KOS_newcore_97148",
+    "KOS_tile_23622",
+    "KOS_tile_33674",
+    "KOS_tile_34826",
+    "KOS_tile_43563",
+    "KOS_rdhs_459624",
+    "KOS_tile_47204",
+    "KOS_tile_11777",
+    "KOS_tile_9233",
+    "KOS_rdhs_162666",
+    "KOS_tile_33728",
+    "KOS_tile_10789"
+   ]
+  }
+ },
+ "note": "alphagenome2_extend.py (AlphaGenome 2 scoring, 2 worker processes, mostly waiting on the network) ran on the same machine throughout; Windows power plan Balanced",
+ "machine_busy_share": {
+  "stages": 0.0639,
+  "commands": 0.0614,
+  "one_busy_thread": 0.0312
+ },
+ "wall_seconds": {
+  "stages": 1864.6,
+  "commands": 421.7
+ }
+}

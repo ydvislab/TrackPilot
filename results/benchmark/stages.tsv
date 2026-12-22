@@ -1,0 +1,30 @@
+dataset	stage	method	k	runs	ms_median	ms_p25	ms_p75	ms_min	ms_max	traced_peak_mb_median	traced_peak_mb_max
+kircher	read			51	743.3	469.5	1062	363.9	1077	143.9	224.1
+kircher	pivot			51	398.3	262.3	613.9	194.4	626.5	195	318.1
+kircher	setup			51	483.1	290.9	710.3	189.3	739.6	111.9	152.1
+kircher	select	disc_oneshot	8	51	57.16	39.48	86.59	29.17	89.61	36.69	57
+kircher	select	disc_seq	8	51	55.54	38.71	86.47	28.3	91.9	36.69	57
+kircher	select	eig100_seq	8	51	534.4	357	817.1	258.5	850.9	40.57	62.94
+kircher	select	eig300_seq	8	51	1574	1052	2433	754.9	2544	84.1	130.6
+kircher	fit	disc_oneshot	8	51	10.51	8.799	14.16	6.981	15.28	36.73	57.02
+kircher	check	disc_oneshot	8	51	165.4	164.5	166.9	162.1	169.6	20.54	30.81
+kircher	report	disc_oneshot	8	51	15.91	14.73	18.24	13.98	19.19	19.95	30.58
+neuron	read			51	906.2	529.7	1335	479.6	1970	185.3	399.6
+neuron	pivot			51	494.2	300.2	748.3	274.1	1149	241.8	581.4
+neuron	setup			51	32.73	32.39	33.14	28.46	42.39	6.845	7.437
+neuron	select	disc_oneshot	8	51	4.693	4.537	4.833	4.15	5.169	6.473	6.77
+neuron	select	disc_seq	8	51	4.824	4.733	4.935	4.59	5.154	6.474	6.772
+neuron	select	eig100_seq	8	51	37.59	36.94	39.18	28.63	44.41	7.29	8.676
+neuron	fit	disc_oneshot	8	51	3.969	3.903	4.068	3.793	4.447	2.787	3.072
+neuron	check	disc_oneshot	8	51	165	164.4	166.2	162.2	204.2	3.26	3.501
+neuron	report	disc_oneshot	8	51	12.05	11.82	12.33	11.37	17.15	2.493	2.743
+siraj	read			51	382	380.7	383.6	376.6	389.1	74.93	74.93
+siraj	pivot			51	206.7	206	207.8	204.2	215.9	100.7	100.7
+siraj	setup			51	204.9	203.5	207.2	201	217.8	51.52	51.53
+siraj	select	disc_oneshot	8	51	31.14	30.93	31.36	30.24	34.88	19.25	19.26
+siraj	select	disc_seq	8	51	30.32	29.44	31.11	29.11	33.82	19.25	19.26
+siraj	select	eig100_seq	8	51	277	276.1	279	273.9	295.1	24.26	24.26
+siraj	select	eig300_seq	8	51	808.1	806.2	813.1	801.9	854.7	44.17	44.18
+siraj	fit	disc_oneshot	8	51	7.476	7.352	7.59	7.055	8.08	19.3	19.31
+siraj	check	disc_oneshot	8	51	166.2	165.1	167	162.1	171.4	11.71	11.71
+siraj	report	disc_oneshot	8	51	14.05	13.87	14.36	13.39	15.23	10.94	10.95

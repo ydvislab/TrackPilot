@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.12"]
+        python-version: ["3.11", "3.14"]        # the minimum (pyproject.toml) and the newest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,12 +21,15 @@ jobs:
           pip install -e ".[test]"
       - name: Unit tests (package)
         run: pytest -q
-      - name: Command-line example
-        working-directory: examples
+      - name: Command-line example (the offline demo, then its steps by hand)
         run: |
-          trackpilot suggest example_predictions.tsv.gz -k 8 -o panel.tsv
-          python -c "import pandas as pd; p = pd.read_csv('panel.tsv', sep='\t'); m = pd.read_csv('example_measurements.tsv', sep='\t'); m[m.variant_id.isin(p.variant_id)].to_csv('measured.tsv', sep='\t', index=False)"
-          trackpilot predict example_predictions.tsv.gz measured.tsv -o predictions.tsv --report report.html
+          trackpilot demo -o demo
+          cd demo
+          trackpilot validate example_predictions.tsv.gz measured.tsv
+          trackpilot suggest example_predictions.tsv.gz -k 8 -o panel2.tsv
+          cmp panel.tsv panel2.tsv
+          trackpilot predict example_predictions.tsv.gz measured.tsv -o predictions2.tsv --report report2.html
+          cmp predictions.tsv predictions2.tsv
       - name: Download and check ground truth (Kircher et al. 2019)
         run: python pilot/scripts/download_data.py pilot
       - name: Build variant table

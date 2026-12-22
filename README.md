@@ -17,18 +17,76 @@ This repository contains the TrackPilot package and the code, pre-registrations 
 manuscript *TrackPilot: adapting genomic foundation model predictions with targeted variant measurements*
 (`paper/`).
 
-## Installation
+## Quick start
 
-Python ≥ 3.10.
+Four steps: install, run the example, read its report, then use your own files. The first three run offline and need
+no API key.
+
+### 1. Install
+
+**Python ≥ 3.11.** This one minimum covers the package and its `trackpilot` command, both AlphaGenome extras, the
+tests and the analysis scripts' `requirements.txt`. numpy, pandas and scipy are installed with the package.
 
 ```bash
 git clone https://github.com/ydvislab/TrackPilot
 cd TrackPilot
-pip install -e .                    # package and command-line tool
-pip install -e ".[alphagenome]"     # optional: score regions with AlphaGenome 1 (needs your own API key)
-pip install -e ".[alphagenome2]"    # or with AlphaGenome 2 (Python >= 3.11; needs your own API key)
-pytest                              # unit tests
+pip install -e .                    # the package and the trackpilot command
 ```
+
+`pip install git+https://github.com/ydvislab/TrackPilot` installs the same, without a copy of the repository. The
+example files are installed with the package. Scoring regions with AlphaGenome needs an optional extra and your own
+API key ([below](#scoring-a-region-with-alphagenome)). `pip install -e ".[test]"` and then `pytest` run the unit
+tests.
+
+### 2. Run the example
+
+```bash
+trackpilot demo                     # writes the folder trackpilot-demo/ (another with -o FOLDER)
+```
+
+The example is synthetic: a region of 600 variants with predictions on 120 tracks, and a measured effect for every
+variant (`examples/make_example.py` makes it). The demo copies the two files into `trackpilot-demo/` and runs the four
+steps of an analysis, printing each as the command that does it: check the files (`trackpilot validate`), choose 8
+variants to measure (`trackpilot suggest`), measure them, and predict every variant (`trackpilot predict`). The
+measuring is the one step the demo fakes: it copies the 8 variants' effects from the example's labels. It takes a few
+seconds. It does not overwrite an earlier run: on an existing folder that holds files it stops, unless you add
+`--overwrite` (which replaces only the demo's own files).
+
+### 3. Read the report
+
+Open `trackpilot-demo/report.html` in a browser. Its first section answers three questions:
+
+- **What data was used**: the input files, how many rows, variants and tracks were read and kept, how many measured
+  variants matched the predictions, and the baseline (the tracks matched by `--anchor`, or none).
+- **Which column to read**: `prediction_checked` in `predictions.tsv`. When `checked_source` is
+  `posterior_average`, it equals `prediction`, the calibrated prediction, on the scale of your measurements. When it
+  is `default_ranking_score`, the measurements fit the tracks no better than shuffled ones, and `prediction_checked`
+  is the label-free default: a ranking score in standardised track units, not an effect size.
+- **How far to trust it**: what the applicability check shows and what it cannot show with few measurements. The
+  report gives no accuracy for the unmeasured variants, since that needs measurements the fit did not use.
+
+The other files are `predictions.tsv` (one row per variant), `tracks.tsv` (the posterior weight of every track) and
+`run.json`, the run record: package versions, every parameter with its default written out, the random seed, the
+inputs' and outputs' checksums, and the command that reruns the analysis. It holds no API key or other credential.
+
+### 4. Use your own files
+
+```bash
+trackpilot validate scores.tsv.gz --anchor K562                 # before measuring: the table and the keywords
+trackpilot suggest scores.tsv.gz -k 8 --anchor K562 -o panel.tsv --record suggest.json
+# measure the variants in panel.tsv; write variant_id and effect to measured.tsv
+trackpilot validate scores.tsv.gz measured.tsv --anchor K562    # do the ids match?
+trackpilot predict scores.tsv.gz measured.tsv --anchor K562 -o predictions.tsv --posterior tracks.tsv \
+    --report report.html --record run.json
+```
+
+`trackpilot validate` reads the files exactly as `suggest` and `predict` do and runs nothing. It reports the format it
+recognised (long or wide, comma or tab, compression), the columns it uses, the rows read and kept, the rows that repeat
+a variant and track (averaged, as the run does, with examples of disagreeing values), the tracks that would be left
+out and why, the label column it takes (`effect`, else the second column), how many measured variants match the
+predictions, and what your `--anchor` keywords match. Every problem names the file, the reason and the next step. It
+exits with status 1 when the run would fail, for example when no measured variant is in the predictions;
+`--unmatched FILE` writes the ids that are not found.
 
 ## Usage
 
@@ -42,20 +100,47 @@ pytest                              # unit tests
    label-free default, a ranking score in standardised track units (`checked_source` says which branch was used).
    The check was tested with the paper's earlier base model; the frozen method stays near the default by itself
    when no track follows the assay.
+3. **`trackpilot ask "..."`** turns one request, in Chinese or English, into one of these commands with local
+   rules (no language service): checking files (`validate`), choosing variants (`suggest`), predicting (`predict`),
+   or explaining an option or a column of an existing report. It prints the standard command, the inputs it found
+   and every argument (stated or default), and runs nothing unless `--run` is given; `--preview` prints the command
+   only. When a file, a column or the goal is unclear, or several files could fit, it asks for that piece and picks
+   none. The printed command reruns the same thing without `ask`.
 
-```bash
-cd examples
-trackpilot suggest example_predictions.tsv.gz -k 8 -o panel.tsv
-# measure the 8 variants in panel.tsv; in this example they are taken from example_measurements.tsv:
-python -c "import pandas as pd; p = pd.read_csv('panel.tsv', sep='\t'); m = pd.read_csv('example_measurements.tsv', sep='\t'); m[m.variant_id.isin(p.variant_id)].to_csv('measured.tsv', sep='\t', index=False)"
-trackpilot predict example_predictions.tsv.gz measured.tsv -o predictions.tsv --posterior tracks.tsv --report report.html
-```
+   ```bash
+   trackpilot ask "帮我检查 scores.tsv.gz 和 measured.csv 能不能一起用"
+   trackpilot ask --preview "predict every variant from scores.tsv.gz and measured.csv, report to report.html"
+   ```
+
+   *Optional: a language service for requests the local rules do not understand.* `trackpilot ask --llm "..."` lets
+   a service you configure read the request instead. It is used only when `--llm` is given, and any service that
+   speaks the OpenAI-compatible chat-completions protocol works, including one on your own computer (no extra
+   package is installed). Only the sentence, with every file and folder name replaced by an alias (`FILE1`,
+   `FILE2`, ...), and the definitions of the options are sent: no file name, table, label or report leaves your
+   computer. The service's reading goes through the same checks as the local rules, so it can name only commands,
+   options and files that exist, and `ask` still runs nothing without `--run`. If the service cannot be reached,
+   refuses the key, times out or answers with something unusable, nothing is run: `ask` says why and shows what the
+   local rules make of the request.
+
+   ```bash
+   trackpilot config init --url https://api.example.com/v1 --model MODEL_NAME   # key from TRACKPILOT_LLM_API_KEY
+   trackpilot config init --url http://localhost:11434/v1 --model qwen2.5 --no-key   # or a local server, no key
+   trackpilot config check                                    # one short request: answers? how fast?
+   trackpilot ask --llm "上回那批分数和新测的结果，帮我看看能不能合在一起用：scores.tsv.gz、measured.csv"
+   ```
+
+   The configuration (`trackpilot config show` prints where it is; `TRACKPILOT_CONFIG` sets another place) holds
+   the address, the model, the timeout and the *name* of the environment variable with the key, never the key
+   itself; the key never appears in output, run records or reports. It cannot be `ALPHAGENOME_API_KEY`: the
+   language service and the scoring service are kept apart. `tests/test_llm.py` runs every case against a mock
+   service. [docs/ask_llm.md](docs/ask_llm.md) shows the prompt as sent, in Chinese and English, and the checks.
 
 **Inputs**
 
 - *Predictions*: a TSV with one row per variant and track, columns `variant_id`, `track_name`, `raw_score` and
   optionally `output_type`, `track_strand`, `biosample_name` (the tidy format of AlphaGenome's `tidy_scores`). A wide
-  table (variants × tracks) works too, so any model can be used; the paper also uses Enformer.
+  table (variants × tracks) works too, so any model can be used; the paper also uses Enformer. Files ending in `.csv`
+  or `.csv.gz` are read as comma-separated, all others as tab-separated.
   `trackpilot score-alphagenome` writes this table for a region with AlphaGenome 1 or 2 (see
   [Scoring a region with AlphaGenome](#scoring-a-region-with-alphagenome)).
 - *`--anchor`*: keywords naming your cell type in the track metadata (e.g. `K562`, or `liver;hepatocyte`). The mean
@@ -67,6 +152,8 @@ trackpilot predict example_predictions.tsv.gz measured.tsv -o predictions.tsv --
   some tracks followed the assay; with held-out checkpoints, Enformer or mouse cells, from k = 3.
   `trackpilot suggest ... --measured first_round.tsv` proposes a further round given labels already measured.
 - *Python*: `TrackPilot(X, anchor_mask).suggest(8)`, `.fit(labels).predict()`; see `src/trackpilot/core.py`.
+  `trackpilot.validate("scores.tsv.gz", "measured.tsv", anchor="K562")` returns the checks of `trackpilot validate`
+  (`.ok`, `.issues`, `.format()`, `.to_dict()`).
 
 The parameters are those frozen before the paper's held-out tests (`trackpilot.core.V3`): α = 0.1, β = 0.5, anchor
 prior 0.95, track families at correlation 0.9, slope prior N(√β s, β s²/4) for every hypothesis, asinh transform of
@@ -77,17 +164,22 @@ to read the 34-MB prediction table.
 
 ### Scoring a region with AlphaGenome
 
-`trackpilot score-alphagenome` scores every substitution of a region (1-based, inclusive, GRCh38) by in-silico
+This is the one step that uses an external service. `trackpilot score-alphagenome` scores every substitution of a region (1-based, inclusive, GRCh38) by in-silico
 mutagenesis, with the calls that produced the paper's predictions: 1-Mb context centred on the region, the
 recommended CAGE, DNase and ATAC scorers, default checkpoint, raw scores. It needs your own API key in the
 environment variable `ALPHAGENOME_API_KEY` (read from the environment only, never printed or written; AlphaGenome's
-terms of use apply).
+terms of use apply), and an optional extra:
+
+```bash
+pip install -e ".[alphagenome]"     # AlphaGenome 1, the client version of the paper's predictions
+pip install -e ".[alphagenome2]"    # or AlphaGenome 2
+```
 
 ```bash
 export ALPHAGENOME_API_KEY=...
 # AlphaGenome 1 (pip install -e ".[alphagenome]"): the tracks of every human biosample at once
 trackpilot score-alphagenome --region chr11:5227001-5228000 -o predictions.tsv.gz
-# AlphaGenome 2 (pip install -e ".[alphagenome2]", Python >= 3.11): one condition per request
+# AlphaGenome 2 (pip install -e ".[alphagenome2]"): one condition per request
 trackpilot score-alphagenome --model 2 --list-conditions -o conditions.tsv
 trackpilot score-alphagenome --model 2 --region chr11:5227001-5228000 -o predictions.tsv.gz \
     --condition EFO:0002067 EFO:0001187 UBERON:0002107        # K562, HepG2, liver
@@ -109,14 +201,18 @@ so install the one for the model you use.
 ## Repository layout
 
 ```
-src/trackpilot/      the package: core.py (method), io.py (input), cli.py (commands), report.py, alphagenome.py
-tests/               unit tests; test_reproduce.py checks the package against the paper's frozen runs (local data)
-examples/            synthetic example (make_example.py regenerates it)
+src/trackpilot/      the package: core.py (method), io.py (input), validation.py (input checks), cli.py (commands),
+                     report.py, record.py (run record), demo.py, alphagenome.py; operations.py, intent.py and
+                     dispatch.py (trackpilot ask), config.py and llm.py (ask --llm); examples/ (the demo's two files)
+tests/               unit tests; test_reproduce.py checks the package against the paper's frozen runs (local data);
+                     test_compat.py checks the outputs on the example against those of version 0.1.0 (tests/data/)
+examples/            make_example.py, which writes the synthetic example to src/trackpilot/examples/
 pilot/scripts/       data preparation, scoring and every analysis of the paper (see below)
 pilot/data/ ...      downloaded data, predictions and per-run results (not tracked)
 results/v3/          tracked tables behind the paper's numbers, tables and figures (development and held-out runs)
 results/a1/          tracked summary tables of the earlier base model's pre-registered tests (Supplementary Table S1)
 paper/               manuscript, supplement, figure and table scripts, LaTeX bundle (TrackPilot-LaTeX.zip)
+docs/ask_llm.md      trackpilot ask --llm: what is sent (the prompt), what comes back, how it is checked
 docs/internal/       pre-registrations and analysis specifications (Chinese), each committed before its runs
 ```
 
@@ -145,7 +241,7 @@ predictions regenerated with your own AlphaGenome API key (non-commercial terms;
 it). The shell scripts are POSIX (`sh`); on Windows use Git Bash and set `PY=.venv/Scripts/python.exe`.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate          # Python >= 3.11
 pip install -r requirements.txt && pip install -e .
 export ALPHAGENOME_API_KEY=...
 
@@ -175,7 +271,7 @@ python paper/v3_results.py && python paper/make_supplement.py
 ```
 
 The other analyses follow the usage line at the top of each script in the table above. Enformer scoring uses
-`enformer-pytorch` in a separate environment (see `pilot/scripts/enformer_score.py`).
+`enformer-pytorch` in a separate environment, also on Python ≥ 3.11 (see `pilot/scripts/enformer_score.py`).
 
 ## Data and model terms
 

@@ -6,7 +6,10 @@ offset, plus measurement noise. Family 4's biosample is "fibroblast of lung", so
 family (--anchor fibroblast would also take the dermal fibroblasts); --anchor keratinocyte names a related but wrong
 one (family 5, correlated 0.5 with family 4).
 
-usage: python examples/make_example.py   ->  examples/example_predictions.tsv.gz, examples/example_measurements.tsv
+The two files are installed with the package (src/trackpilot/examples/), so that trackpilot demo runs anywhere.
+
+usage: python examples/make_example.py   ->  src/trackpilot/examples/example_predictions.tsv.gz,
+                                             src/trackpilot/examples/example_measurements.tsv
 """
 import os
 
@@ -30,8 +33,8 @@ for f in range(n_fam):
                                       track_strand=".", biosample_name=names[f], raw_score=0.05 * z)))
 pred = pd.concat(rows, ignore_index=True)
 truth = 0.3 + 0.8 * lat[:, 4] + rng.normal(0, 0.5, n)
-here = os.path.dirname(os.path.abspath(__file__))
+here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "trackpilot", "examples")
 pred.to_csv(os.path.join(here, "example_predictions.tsv.gz"), sep="\t", index=False, float_format="%.5g")
 pd.DataFrame(dict(variant_id=ids, effect=truth)).to_csv(os.path.join(here, "example_measurements.tsv"), sep="\t",
                                                         index=False, float_format="%.5g")
-print(f"wrote {len(pred)} prediction rows and {n} measurements to {here}")
+print(f"wrote {len(pred)} prediction rows and {n} measurements to {os.path.normpath(here)}")
