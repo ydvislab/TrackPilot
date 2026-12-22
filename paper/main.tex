@@ -201,7 +201,9 @@ j^\ast=\arg\max_{j}\ \sum_t w_t\bigl(\mu_{t,j}-\textstyle\sum_{t'}w_{t'}\mu_{t',
 the largest weighted variance across hypothesis means, starting from $\mu_{t,j}=z_{t,j}$ and the prior
 weights. This predictive-mean
 disagreement heuristic is related to Box--Hill model discrimination
-\citep{box1967discrimination,rainforth2024modern}.
+\citep{box1967discrimination,rainforth2024modern}. Choosing instead by expected information gain over the
+100 hypotheses of largest weight changed the mean correlation by at most 0.002 and took 8.6 times as long,
+and over 300 hypotheses 24.8 times (Section~S2.1).
 
 Sequential selection refits after each measurement. One-round selection instead gives each chosen
 variant its current weighted mean as a provisional label and refits the weights and variance scale on
@@ -210,8 +212,10 @@ the transformed scale; the final fit uses the real measurements.
 The Python CLI reads precomputed scores and track metadata. \texttt{trackpilot suggest} returns an
 ordered one-round panel ($k=8$ by default); \texttt{trackpilot predict} returns \texttt{prediction},
 the posterior average scored here, and \texttt{prediction\_checked}, which falls back to the default
-when a permutation check finds no signal in the labels (Section~S2.1). Each step took about 5\,s on one
-CPU core for 1,353 variants and 1,018 tracks.
+when a permutation check finds no signal in the labels (Section~S2.1). On one core and one thread, for a
+locus of 600 substitutions and 1,018 tracks, reading the scores took 1.41\,s and preparing the model
+0.20\,s, once per element; choosing the eight variants then took 35\,ms and the fit with the posterior
+prediction 3\,ms (Section~S2.1).
 
 \subsection{Assays and prediction tracks}
 

@@ -63,6 +63,7 @@
 | 22 | 交叉位点先验 | λ 在开发位点上选；63 个测试位点报告 | ✔（2026-12-13） | 讨论一句 | Table S13 |
 | 23 | 单个位点的最大损失 | 测试单元 | ✔ | 不另写：3.2 已有“无匹配轨道时 k = 8 有 1 个位点下降超过 0.05”，与 `worst_units.tsv` 一致 | — |
 | 26 | 面板测量噪声的稳健性：按自报标准误重抽交给方法的测量值（0/0.5/1/2 倍），评估标签不动 | v3（冻结，不改参数） | Siraj 63 个测试位点（唯一有可用标准误的数据集） | ✔（2026-12-21，事后描述性） | 局限一段 | 第 S2.2 节、Fig. S2（`results/v3/noise.tsv`） |
+| 27 | 选点与整条流程的计算开销；分歧准则与期望信息增益的配对计时 | v3（冻结） | 5 个 Siraj 检验位点、2 种细胞、5 次划分计时；准确度用全部 63 个位点的既有结果 | ✔（2026-12-22 重跑，源文件哈希与本分支一致） | Methods “Pilot panels and software”两句 | 第 S2.1 节（`results/efficiency/siraj_k8`） |
 
 ### 只作内部记录，不写进论文
 
@@ -86,6 +87,7 @@
 - 补跑：`pilot/scripts/v3_extra.py`、`cross_locus_v3.py`（`run_v3_extra.sh`）→ `paper/v3_extra_results.py`
   → `results/v3/*.tsv`
 - 测量噪声（第 S2.2 节）：`pilot/scripts/v3_noise.py run siraj` → `paper/v3_noise_results.py` → `results/v3/noise.tsv` → `paper/make_figures.py` 的 `noise_curves()`
+- 计算开销（第 S2.1 节）：`paper/benchmark_efficiency.py --out results/efficiency/siraj_k8` → `paper/efficiency_table.py results/efficiency/siraj_k8` → 同目录的 `comparison.tsv`、`stages.tsv`、`README.md`
 - AlphaGenome 2 扩展：`pilot/scripts/alphagenome2_extend.py`、`v3_paper.py run kircher_ag2/mouse_ag2/neuron_ag2`（及 `_all`）、`pilot/scripts/ag2_neuron_mixed.py` → `paper/ag2_extension_results.py` → `results/ag2/`
 - 表格：`paper/make_supplement.py` → `paper/table1.tex`、`table2.tex`、`supp_tables.tex`（表中数字都由脚本生成，
   不手工输入）

@@ -129,11 +129,11 @@ u_S\mid t,m,s &\sim N(s\sqrt{\beta}\,z_{t,S},s^2\Sigma_t),\\
 \begin{equation}
 j^\ast=\arg\max_{j}\ \sum_t w_t\bigl(\mu_{t,j}-\textstyle\sum_{t'}w_{t'}\mu_{t',j}\bigr)^2,
 \end{equation}
-即各假设均值的加权方差最大的变异，起点为 $\mu_{t,j}=z_{t,j}$ 和先验权重。这个“预测均值分歧”启发式与 Box--Hill 模型判别有关 \citep{box1967discrimination,rainforth2024modern}。
+即各假设均值的加权方差最大的变异，起点为 $\mu_{t,j}=z_{t,j}$ 和先验权重。这个“预测均值分歧”启发式与 Box--Hill 模型判别有关 \citep{box1967discrimination,rainforth2024modern}。改用期望信息增益、在权重最大的 100 个假设上选点，平均相关最多改变 0.002，而选点耗时为其 8.6 倍；在 300 个假设上为 24.8 倍（补充第 S2.1 节）。
 
 逐个选择在每次测量后重新拟合。单轮选择则给每个选中的变异赋予当前的加权均值作为临时标签，并在变换尺度上重新拟合权重和方差尺度；最终拟合使用真实测量值。
 
-Python 命令行工具读取预先算好的分数和轨道元数据。\texttt{trackpilot suggest} 返回一个有序的单轮面板（默认 $k=8$）；\texttt{trackpilot predict} 返回 \texttt{prediction}（本文评估的后验平均）和 \texttt{prediction\_checked}（当置换检验在标签中找不到信号时退回默认预测；补充第 S2.1 节）。对 1,353 个变异和 1,018 条轨道，每一步在单个 CPU 核上约需 5\,秒。
+Python 命令行工具读取预先算好的分数和轨道元数据。\texttt{trackpilot suggest} 返回一个有序的单轮面板（默认 $k=8$）；\texttt{trackpilot predict} 返回 \texttt{prediction}（本文评估的后验平均）和 \texttt{prediction\_checked}（当置换检验在标签中找不到信号时退回默认预测；补充第 S2.1 节）。在单核单线程下，对一个含 600 个替换的位点和 1,018 条轨道，读取分数耗时 1.41\,秒、模型准备 0.20\,秒，两者每个元件只做一次；此后选出 8 个变异耗时 35\,毫秒，拟合与后验预测 3\,毫秒（补充第 S2.1 节）。
 
 \subsection{实验数据与预测轨道}
 

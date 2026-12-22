@@ -137,6 +137,15 @@ $P$：按单元的单侧 Wilcoxon 符号秩检验。\end{tnotes}
 轨道（权重 $\kappa$；MODEL SELECTOR 用均匀先验），面板按期望信息增益选取，返回最可能的那条轨道或后验平均。它们与 \tp{}
 的差距在有匹配轨道时最大，因为它们并不使用匹配轨道（表~S6）。
 
+\textbf{选点的开销。}在五个检验位点、两种细胞、五次划分上计时，每种方法每个情景 50 个面板，单核单线程，不计解释器
+启动，常驻内存每毫秒采样一次（\texttt{paper/benchmark\_efficiency.py}；该次运行记录了机器、各库版本，以及每一个
+可能影响结果的源文件的 SHA-256）。读取一个位点的分数并构建矩阵耗时 1.41\,秒、峰值 607\,MiB，模型准备 0.20\,秒，
+两者每个元件只做一次；此后选出 8 个变异耗时 35\,毫秒，拟合与后验预测 3.2\,毫秒，权重表与 HTML 报告 6.3\,毫秒，
+内存约 160\,MiB。在同一划分内配对比较：改用期望信息增益、在后验权重最大的 100 个假设上选点，耗时为分歧准则的
+8.6 倍（四分位 8.2--8.8，150 对面板），在 300 个假设上为 24.8 倍（23.8--25.7）；而两种准则在全部 63 个检验位点、
+三种情景上的平均相关最多相差 0.0016。这个倍数比较的是这两种实现的选点步骤，不是整条流程，而且没有对两者的准确度
+做等效性检验。
+
 \textbf{增益来自何处。}在 Siraj 检验位点上，增益与“默认预测和用评估标签挑出的最佳单轨道之间的差距”有关：差距最大的那
 四分之一位点上增益为 0.092--0.200，差距最小的那四分之一上为 $-0.002$ 至 0.014（表~S10）。
 
@@ -265,7 +274,7 @@ B1 仍然成立（表~\ref{tab:ag2xtests}）。
 \texttt{v3\_eval.py run/summary/select}；留出检验：\texttt{v3\_eval.py test}；正文和 S2 节的全部留出结果：
 \texttt{pilot/scripts/v3\_paper.py}（运行）与 \texttt{paper/v3\_results.py}（纳入版本管理的表
 \texttt{results/v3/by\_unit.tsv} 和 \texttt{summary.tsv}）；S2 节的进一步分析：\texttt{pilot/scripts/run\_v3\_extra.sh}
-（\texttt{v3\_extra.py} 与 \texttt{cross\_locus\_v3.py}）和 \texttt{paper/v3\_extra\_results.py}；第 S2.2 节的测量噪声：\texttt{pilot/scripts/v3\_noise.py run siraj} 与 \texttt{paper/v3\_noise\_results.py}；AlphaGenome 2
+（\texttt{v3\_extra.py} 与 \texttt{cross\_locus\_v3.py}）和 \texttt{paper/v3\_extra\_results.py}；第 S2.2 节的测量噪声：\texttt{pilot/scripts/v3\_noise.py run siraj} 与 \texttt{paper/v3\_noise\_results.py}；第 S2.1 节的开销：\texttt{paper/benchmark\_efficiency.py} 与 \texttt{paper/efficiency\_table.py}（\texttt{results/efficiency/siraj\_k8}）；AlphaGenome 2
 （S3 节）：\texttt{pilot/scripts/alphagenome2\_score.py}（需使用者自己的 API 密钥）、\texttt{v3\_paper.py run siraj\_ag2}
 与 \texttt{siraj\_ag2\_all}，以及 \texttt{paper/ag2\_results.py}（\texttt{results/ag2} 中纳入版本管理的表）；S3.2 节的
 扩展：\texttt{pilot/scripts/alphagenome2\_extend.py}、在 \texttt{kircher\_ag2}、\texttt{mouse\_ag2}、

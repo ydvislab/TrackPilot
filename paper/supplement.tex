@@ -239,6 +239,18 @@ metadata, a prior favouring tracks that agree with the all-track mean (weight $\
 and panels chosen by expected information gain, and return the most probable track or the posterior average. Their
 shortfall against \tp{} was largest with matched tracks, which they do not use (Table~S6).
 
+\textbf{Cost of choosing the panel.} Timed on five test loci, two cell types and five splits, 50 panels per method
+and scenario, on one core with one thread, the interpreter's start-up excluded and the resident set sampled every
+millisecond (\texttt{paper/benchmark\_efficiency.py}; the run records the machine, the library versions and a
+SHA-256 of every source that can affect the result). Reading a locus's scores and building the matrix took 1.41\,s
+at a peak of 607\,MiB and preparing the model 0.20\,s, both once per element; after that, choosing the eight
+variants took 35\,ms, the fit with the posterior prediction 3.2\,ms and the weight table with the HTML report
+6.3\,ms, at about 160\,MiB. Paired within a split, choosing by expected information gain over the 100 hypotheses of
+largest posterior weight took 8.6 times as long as the disagreement criterion (quartiles 8.2--8.8, 150 pairs) and
+over 300 hypotheses 24.8 times (23.8--25.7), while the two criteria differed by at most 0.0016 in mean correlation
+over the 63 test loci and three scenarios. The ratio is of the selection step of these implementations, not of a
+whole analysis, and no equivalence test of the accuracies was made.
+
 \textbf{Where the gain is.} Across the Siraj test loci the gain was associated with the gap between the default and
 the best single track chosen with evaluation labels: it was 0.092--0.200 in the quarter of loci with the largest gap and $-0.002$ to 0.014 in the quarter
 with the smallest (Table~S10).
@@ -399,7 +411,8 @@ text and of Section~S2: \texttt{pilot/scripts/v3\_paper.py} (runs) and \texttt{p
 tables \texttt{results/v3/by\_unit.tsv} and \texttt{summary.tsv}); the further analyses of Section~S2:
 \texttt{pilot/scripts/run\_v3\_extra.sh} (\texttt{v3\_extra.py} and \texttt{cross\_locus\_v3.py}) and
 \texttt{paper/v3\_extra\_results.py}; the measurement noise of Section~S2.2:
-\texttt{pilot/scripts/v3\_noise.py run siraj} and \texttt{paper/v3\_noise\_results.py}; AlphaGenome 2 (Section~S3):
+\texttt{pilot/scripts/v3\_noise.py run siraj} and \texttt{paper/v3\_noise\_results.py}; the cost of Section~S2.1:
+\texttt{paper/benchmark\_efficiency.py} and \texttt{paper/efficiency\_table.py} (\texttt{results/efficiency/siraj\_k8}); AlphaGenome 2 (Section~S3):
 \texttt{pilot/scripts/alphagenome2\_score.py} (with the user's own API key), \texttt{v3\_paper.py run siraj\_ag2} and
 \texttt{siraj\_ag2\_all}, and \texttt{paper/ag2\_results.py} (the tracked tables in \texttt{results/ag2}); the
 extension of Section~S3.2: \texttt{pilot/scripts/alphagenome2\_extend.py}, \texttt{v3\_paper.py run} on
