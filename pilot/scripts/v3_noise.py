@@ -4,8 +4,10 @@ In the paper's evaluation the panel's measurements and the evaluation labels com
 experiment, so the method is handed the published value of every variant it orders. A laboratory that orders
 eight variants measures them anew, and those measurements carry an error of their own. Here the value the
 method receives for a variant it measures is redrawn from N(y, (c*se)^2), with the standard error reported for
-that variant; the evaluation labels are untouched. The panel is sequential, so the redrawn values also steer
-which variant is measured next, as they would in a laboratory.
+that variant; the evaluation labels are untouched. Three panels are compared at every level: the sequential
+one, where the redrawn values also steer which variant is measured next, as they would in a laboratory; the
+one-round one, fixed before any measurement, so the error reaches only the weighting step and the panel is
+the same at every level; and a random one of the same size.
 
 c = 0 is the paper's analysis and reproduces it row for row (checked in paper/v3_noise_results.py); c = 0.5, 1
 and 2 stand for a repeat experiment that is twice as precise as, as precise as, and half as precise as the
@@ -76,9 +78,12 @@ def job(item, name):
         order_random = list(y.index[np.random.default_rng([1, rep]).permutation(pool)[:max(vp.KS)]])
         for scen, tp in tps.items():
             rows.append((0.0, scen, rep, 0, "default", vp.score(tp.prior_prediction().to_numpy(), yv, test)))
+            # fixed before any measurement, so it does not move with the noise: computed once per scenario
+            order_oneround = list(tp.suggest(max(vp.KS), y.index[pool]))
             for c in LEVELS:
                 measured = pd.Series(yv + c * draw, index=y.index)   # c = 0 is exactly the labels of v3_paper.py
                 panels = {"pilot": tp.suggest(max(vp.KS), y.index[pool], oracle=measured),
+                          "oneround": order_oneround,
                           "random": order_random}
                 for method, panel in panels.items():
                     for k in vp.KS:

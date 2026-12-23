@@ -43,7 +43,7 @@ def check_against_the_paper(u, ds):
         print("summary.tsv is not here: the level-0 check is skipped")
         return
     S = pd.read_csv(path, sep="\t")
-    S = S[(S.dataset == ds) & S.method.isin(["pilot", "random", "default"])].set_index(["scenario", "method", "k"]).rho
+    S = S[(S.dataset == ds) & S.method.isin(["pilot", "oneround", "random", "default"])].set_index(["scenario", "method", "k"]).rho
     mine = u.xs(0.0, level="noise").groupby(["scenario", "method", "k"]).mean()
     j = mine.to_frame("noise0").join(S.to_frame("paper"), how="inner")
     worst = (j.noise0 - j.paper).abs().max()
