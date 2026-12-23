@@ -294,7 +294,10 @@ The base model fits raw-scale labels and predictions with a single-track slope p
 s^2)$ (the anchor keeps the positive prior) and no shared residual; five Kircher development experiments
 set $\alpha$, $\beta$, $\pi$ and $r$. Earlier diagnostics of it, which included later test units and
 Enformer and mouse-cell analyses, found below-default means at $k=2$ in all Siraj scenarios and poor
-performance in neurons (Table~S1).
+performance in neurons (Table~S1). Constraints 1 and 3 of the selection rule guard against those two
+weaknesses, so which constraints were imposed is informed by units later used for testing, though their
+values were measured on development units alone; both push the configuration towards caution rather than
+towards a larger gain.
 
 Configuration selection used AlphaGenome predictions on 62 of 125 Siraj loci and 79 of 159 neuron
 regions. It maximised the mean gain over the base model across Siraj scenarios at $k=8$, with a
@@ -486,9 +489,10 @@ system, so it should be checked in a new one.
 \subsection{Limitations}
 
 The panels are retrospective: the measurements the method is given and the held-out labels come from one
-experiment. Redrawing each measurement with its reported standard error left 89--92\% of the $k=8$ Siraj
-gain, and 63--76\% at twice that error, while a random panel fell below the default (Section~S2.2,
-Fig.~S2). Performance in new patient-derived lines remains to be measured. Earlier base-model diagnostics included some later test units, and homologous
+experiment. Redrawing each measurement with its reported standard error left 89--92\% of the $k=8$
+sequential Siraj gain, and 63--76\% at twice that error, while a random panel fell below the default
+(Section~S2.2, Fig.~S2); the one-round panel, which the software fixes before any measurement, was not
+redrawn this way, so only its weighting step would feel the error. Performance in new patient-derived lines remains to be measured. Earlier base-model diagnostics included some later test units, and homologous
 sequence can remain after fold exclusion. The AlphaGenome 2 panels hold 20--25 conditions, training-window exposure is unassessed, and the
 service changed its output mid-run by up to 0.046 in a score, with no way to retrieve the earlier
 version (Section~S3.2). The benchmarks cover single substitutions in
