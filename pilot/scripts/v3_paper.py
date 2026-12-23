@@ -62,7 +62,11 @@ DATASETS = {
     "mouse": ("data/kircher_mouse/proxy_variants_alphagenome.tsv", "predictions/alphagenome_all", AG, "mouse", False),
     "siraj_fold": ("data/siraj_ref/proxy_variants.tsv", "predictions/siraj_all", "FOLD", "siraj", False),
     "kircher_fold": ("data/variants_grch38.tsv", "predictions/alphagenome_all", "FOLD", "kircher", False),
-    "siraj_enf": ("data/enformer/siraj_ref_proxy_variants.tsv", "predictions/enformer_siraj", "ENFORMER", "siraj40", False),
+    # all 63 test loci (docs/internal/enformer_siraj63_zh.md); the first analysis had the 20 of them among its 40 loci
+    "siraj_enf": ("data/enformer/siraj63_ref_proxy_variants.tsv", "predictions/enformer_siraj", "ENFORMER", "siraj", False),
+    # device cross-check: the same 63 loci, all scored on one device (20 of them rescored; enformer_siraj63_zh.md, 4)
+    "siraj_enf_onedevice": ("data/enformer/siraj63_ref_proxy_variants.tsv", "predictions/enformer_siraj_onedevice",
+                            "ENFORMER", "siraj", False),
     "kircher_enf": ("data/variants_grch38.tsv", "predictions/enformer_kircher", "ENFORMER", "kircher", False),
     "neuron_enf": ("data/kosicki/proxy_variants_enformer.tsv", "predictions/kosicki_enformer", "ENFORMER", "neuron", False),
     "mouse_enf": ("data/kircher_mouse/proxy_variants_enformer.tsv", "predictions/enformer_kircher_mouse", "ENFORMER", "mouse", False),
@@ -70,6 +74,17 @@ DATASETS = {
     # all its tracks, imputed ones included (secondary)
     "siraj_ag2": ("data/ag2/siraj_ref_proxy_variants.tsv", "predictions/siraj_ag2", "AG2", "siraj", False),
     "siraj_ag2_all": ("data/ag2/siraj_ref_proxy_variants.tsv", "predictions/siraj_ag2", "AG2_ALL", "siraj", False),
+    # the other three datasets, each with its own panel (docs/internal/ag2_extension_zh.md)
+    "kircher_ag2": ("data/variants_grch38.tsv", "predictions/kircher_ag2", "AG2", "kircher", False),
+    "kircher_ag2_all": ("data/variants_grch38.tsv", "predictions/kircher_ag2", "AG2_ALL", "kircher", False),
+    "mouse_ag2": ("data/kircher_mouse/proxy_variants_alphagenome.tsv", "predictions/mouse_ag2", "AG2", "mouse", False),
+    "mouse_ag2_all": ("data/kircher_mouse/proxy_variants_alphagenome.tsv", "predictions/mouse_ag2", "AG2_ALL", "mouse", False),
+    "neuron_ag2": ("data/ag2/neuron_proxy_variants.tsv", "predictions/neuron_ag2", "AG2", "neuron", False),
+    "neuron_ag2_all": ("data/ag2/neuron_proxy_variants.tsv", "predictions/neuron_ag2", "AG2_ALL", "neuron", False),
+    # descriptive comparison: the 334 parts scored before the API change put back (ag2_extension_zh.md, section 10)
+    "neuron_ag2_mixed": ("data/ag2/neuron_proxy_variants.tsv", "predictions/neuron_ag2_mixed", "AG2", "neuron", False),
+    "neuron_ag2_mixed_all": ("data/ag2/neuron_proxy_variants.tsv", "predictions/neuron_ag2_mixed", "AG2_ALL", "neuron",
+                             False),
 }
 MOUSE = ["RET", "UC88", "TCF7L2", "ZFAND3", "ZRSh-13", "ZRSh-13h2"]
 

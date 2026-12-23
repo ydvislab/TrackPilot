@@ -54,7 +54,7 @@ tracks by their measured effects. On 63 held-out Siraj loci, with matched tracks
 with related tracks available, or both masked, one round of eight measurements per cell type raised mean
 Spearman correlation over the label-free default by 0.031, 0.044 and 0.068; sequential selection added at
 most 0.006. Only with both masked did any locus-averaged correlation drop by over 0.05 (3 of 63). Mean gains
-were positive on 11 Kircher regions; all four prespecified AlphaGenome 2 tests passed. In 80
+were positive on 11 Kircher regions; all five prespecified AlphaGenome 2 tests passed, over four assays. In 80
 neuronal regions with weak defaults, no mean change exceeded 0.011.\\
 \textbf{Availability and implementation.} MIT-licensed Python package and command-line tool on \href{https://github.com/ydvislab/TrackPilot}{GitHub}.\\
 \textbf{Contact.} \href{mailto:yangwang@cnic.cn}{yangwang@cnic.cn}.\\
@@ -101,9 +101,12 @@ default was weak, mean changes were negligible.
 \caption{Track accuracy and pilot selection. (a) Spearman correlation of each of 1,018 AlphaGenome tracks
 with the measured effects of the 1,353 \textit{IRF4} enhancer substitutions in SK-MEL-28; 24\% are negative
 (red). Blue: the seven proxy tracks (six melanocyte, one SK-MEL-5). Dashed: the all-available-track mean,
-proxies included (about 0.35), and the proxy mean (about 0.65). (b) The sequential benchmark: prior weights
-for the tracks and the matched anchor, selection by disagreement, measurement and update, then posterior
-averaging.}
+proxies included (about 0.35), and the proxy mean (about 0.65). (b) The method: prior weights for the tracks
+and the matched anchor, selection by disagreement, measurement and update, then posterior averaging. The two
+loops are the two ways of ordering the measurements, and differ in what each encloses: the dashed loop turns
+inside step \protect\cnum{2}, so all $k$ variants are chosen before anything is measured (one round); the
+solid loop passes through step \protect\cnum{3}, so each choice follows the measurement of the one before it
+($k$ rounds, the sequential benchmark).}
 \label{fig:overview}
 \end{figure*}
 
@@ -123,7 +126,7 @@ We discard tracks with missing scores or zero variance and divide each remaining
 its population standard deviation across variants without centring. Defaults rank means of these
 scaled scores. \emph{Masking} excludes tracks from the candidate hypotheses. Matched tracks contain a keyword of the target biosample
 in their biosample or track name; related tracks have one of a predefined list of biosample names
-(Table~S18). In Kircher, proxy tracks substitute for missing exact matches.
+(Table~S23). In Kircher, proxy tracks substitute for missing exact matches.
 
 \begin{center}
 \small
@@ -198,7 +201,9 @@ j^\ast=\arg\max_{j}\ \sum_t w_t\bigl(\mu_{t,j}-\textstyle\sum_{t'}w_{t'}\mu_{t',
 the largest weighted variance across hypothesis means, starting from $\mu_{t,j}=z_{t,j}$ and the prior
 weights. This predictive-mean
 disagreement heuristic is related to Box--Hill model discrimination
-\citep{box1967discrimination,rainforth2024modern}.
+\citep{box1967discrimination,rainforth2024modern}. Choosing instead by expected information gain over the
+100 hypotheses of largest weight changed the mean correlation by at most 0.002 and took 8.6 times as long,
+and over 300 hypotheses 24.8 times (Section~S2.1).
 
 Sequential selection refits after each measurement. One-round selection instead gives each chosen
 variant its current weighted mean as a provisional label and refits the weights and variance scale on
@@ -207,8 +212,10 @@ the transformed scale; the final fit uses the real measurements.
 The Python CLI reads precomputed scores and track metadata. \texttt{trackpilot suggest} returns an
 ordered one-round panel ($k=8$ by default); \texttt{trackpilot predict} returns \texttt{prediction},
 the posterior average scored here, and \texttt{prediction\_checked}, which falls back to the default
-when a permutation check finds no signal in the labels (Section~S2.1). Each step took about 5\,s on one
-CPU core for 1,353 variants and 1,018 tracks.
+when a permutation check finds no signal in the labels (Section~S2.1). On one core and one thread, for a
+locus of 600 substitutions and 1,018 tracks, reading the scores took 1.41\,s and preparing the model
+0.20\,s, once per element; choosing the eight variants then took 35\,ms and the fit with the posterior
+prediction 3\,ms (Section~S2.1).
 
 \subsection{Assays and prediction tracks}
 
@@ -216,7 +223,7 @@ CPU core for 1,353 variants and 1,018 tracks.
 disease-associated regulatory elements by saturation mutagenesis MPRA. We used 22 human-cell experiments
 (five on five development regions, 17 on 11 test regions) and six on five regions in the mouse cell
 lines Neuro-2a, MIN6 and NIH/3T3. Five human test regions with no exact match, and the mouse assays, use
-human proxy biosamples assigned from metadata (Table~S18).
+human proxy biosamples assigned from metadata (Table~S23).
 
 \textbf{Siraj et al.} \citep{siraj2026functional,siraj2025data} measured substitutions in 200-bp
 oligonucleotides around fine-mapped trait variants in K562 and HepG2. We used 125 of 128 loci, excluding
@@ -233,14 +240,16 @@ measurements across 159 regions.
 transposase-accessible chromatin).
 Scores are alternate-minus-reference changes in $\log_2(1+\text{summed signal})$ over the 501\,bp
 centred on the variant. Enformer (1,322 such human tracks, 196-kb context) scored the Kircher test and
-mouse-cell regions, 40 random Siraj loci and the neuronal regions \citep{avsec2021enformer}; it sums
+mouse-cell regions, the 63 Siraj test loci and the neuronal regions \citep{avsec2021enformer}; it sums
 the 128-bp bins that overlap those 501\,bp.
 
 AlphaGenome 2 (client 2.1.0, default checkpoint, 1-Mb context) returns one condition per request
 \citep{deepmind2026alphagenome2}. Under the API time budget we chose 22 conditions: K562, HepG2,
 six related conditions for each and eight randomly drawn others. The primary set contains predictions
 for 47 tracks annotated as observed (four HepG2 and five K562). The secondary set adds 129 imputed
-tracks (Section~S3, Table~S14).
+tracks (Section~S3.1, Table~S14). The same rule later gave one panel per further dataset, scored after the
+Siraj tests: 25 conditions and 49 observed tracks for Kircher, 20 and 32 for the mouse cells and for the
+neurons, whose scattered variants were scored one at a time (Section~S3.2, Table~S18).
 
 \subsection{Evaluation}
 \label{sec:eval}
@@ -285,7 +294,10 @@ The base model fits raw-scale labels and predictions with a single-track slope p
 s^2)$ (the anchor keeps the positive prior) and no shared residual; five Kircher development experiments
 set $\alpha$, $\beta$, $\pi$ and $r$. Earlier diagnostics of it, which included later test units and
 Enformer and mouse-cell analyses, found below-default means at $k=2$ in all Siraj scenarios and poor
-performance in neurons (Table~S1).
+performance in neurons (Table~S1). Constraints 1 and 3 of the selection rule guard against those two
+weaknesses, so which constraints were imposed is informed by units later used for testing, though their
+values were measured on development units alone; both push the configuration towards caution rather than
+towards a larger gain.
 
 Configuration selection used AlphaGenome predictions on 62 of 125 Siraj loci and 79 of 159 neuron
 regions. It maximised the mean gain over the base model across Siraj scenarios at $k=8$, with a
@@ -293,8 +305,8 @@ tolerance of 0.005 on losses against the Siraj defaults at $k=2$ and $k=4$, the 
 model at $k=8$ and the unprofiled neuron default at $k=8$ (Section~S1.2, Tables~S2--S3). We froze the
 configuration and code, then ran the prespecified decisions once with sequential panels on the 63
 Siraj loci, 11 Kircher regions and 80 neuron regions excluded from selection. The one-round analysis
-was added afterwards on the same splits. The Enformer evaluation uses 20 of the 40 scored Siraj loci
-and the same Kircher and neuron test regions.
+was added afterwards on the same splits. The Enformer evaluation uses all 63 Siraj test loci and the
+same Kircher and neuron test regions.
 
 \textbf{Prespecified decisions.} V1 tests for a sequential gain over the base model in unprofiled
 Siraj at $k=8$ ($P<0.05$). V2 requires the profiled Siraj gain at $k=8$ to have a lower bound above
@@ -308,7 +320,9 @@ condition rule, tests and code were fixed before any prediction was requested, a
 before the test loci were scored (Section~S3). A1 and A2 repeat V2 and V3; A3 requires an unprofiled
 mean gain of at least 0.030 at $k=8$ and $P<0.05$ by a one-sided signed-rank test; A4 a positive
 related-only mean at $k=16$ with $P<0.05$. Transfer is declared if A1 $\wedge$ A2 $\wedge$ (A3 $\vee$
-A4) holds with observed tracks; the imputed-track analysis repeats the tests (Table~S15).
+A4) holds with observed tracks; the imputed-track analysis repeats the tests (Table~S15). The extension to the
+other three datasets was specified, panels included, before they were scored; its one test, B1, repeats
+V4 in the unprofiled neurons (Section~S3.2, Table~S19).
 
 \textbf{Training-window exposure.} A sensitivity analysis rescored the same splits with AlphaGenome
 checkpoints whose held-out folds contain every training window overlapping the unit; the folds group
@@ -442,33 +456,46 @@ Adding 129 imputed tracks also passed all four tests, although the unprofiled me
 the default at $k=1$ (Tables~S15--S17).
 
 With fold exclusion, defaults weakened and $k=8$ gains were 0.044--0.073 on Siraj and 0.011 and
-0.061 on Kircher (Table~S5). With Enformer, gains were 0.046--0.069 on 20 Siraj test loci and 0.031
+0.061 on Kircher (Table~S5). With Enformer, gains were 0.039--0.074 on the 63 Siraj test loci and 0.031
 and 0.121 on Kircher. In mouse cells, the two human-proxy scenarios on five regions gave descriptive
 gains of 0.020--0.048 with AlphaGenome and 0.043--0.056 with Enformer (Table~S7). In these analyses
 the mean fell up to 0.025 below the default with one or two measurements and at most 0.002 from
 three onwards. Enformer neuronal defaults were 0.050--0.070 and \tp{} fell as much
 as 0.018 below them.
 
+AlphaGenome 2 on the other three datasets put all three sources on the same four assays, with panels of
+32--49 observed tracks, so only their gains compare (Section~S3.2, Tables~S18--S22). B1 held in the
+unprofiled neurons ($-0.003$, lower bound $-0.015$), with and without imputed tracks, and no neuronal mean
+change exceeded 0.015. Descriptive $k=8$ gains were 0.034 and 0.086 on Kircher (AlphaGenome: 0.034 and
+0.089) and 0.089 and $-0.007$ on the mouse regions (0.048 and 0.020).
+
 \section{Discussion}
 
 Gains were largest where defaults were weakest, in unprofiled Siraj and masked Kircher. Across Siraj
-loci the gain rose with the gap between the default and the evaluation-label best track: 0.092--0.200
-in the quarter of loci with the largest gap, $-0.002$ to 0.014 in the smallest (Section~S2.1). The gap is unknown before measuring, so this shows where gains arose, not when to run a
-pilot. Neurons show that a weak default alone does not imply that any candidate track carries assay
+loci the gain rose with the gap between the default and the evaluation-label best track. Unprofiled, it was
+0.200 in the quarter of loci with the largest gap, where every locus improved, and $-0.002$ in the quarter with
+the smallest, where 7 of 16 did; profiled, 0.092 and 0.007 (Table~S10, Fig.~S1). The gap is unknown before
+measuring, so this shows where gains arose, not when to run a pilot; what the software does instead is return
+the label-free default when the measured labels carry little evidence (Section~S2.1). Neurons show that a weak default alone does not imply that any candidate track carries assay
 signal.
 
 The auxiliary analyses each test one alternative explanation: fold exclusion, training on test
-sequences; Enformer and AlphaGenome 2, one model or track set; mouse cells, a human assay; the
-same-panel baselines, that generic regression or model selection would do as well. The Siraj results
+sequences; Enformer and AlphaGenome 2, each now on all four assays, one model or track set; mouse
+cells, a human assay; the same-panel baselines, that generic regression or model selection would do as
+well. The Siraj results
 support ordering the whole panel at once from precomputed scores. The benefit depends on the assay
 system, so it should be checked in a new one.
 
 \subsection{Limitations}
 
-The panels are retrospective and inherit reporter noise, and performance in new patient-derived lines
-remains to be measured. Earlier base-model diagnostics included some later test units, and homologous
-sequence can remain after fold exclusion. The AlphaGenome 2 analysis covers 63 Siraj loci and 22
-conditions and leaves training-window exposure unassessed. The benchmarks cover single substitutions in
+The panels are retrospective: the measurements the method is given and the held-out labels come from one
+experiment. Redrawing each measurement with its reported standard error left 89--92\% of the $k=8$
+sequential Siraj gain, and 63--76\% at twice that error, while a random panel fell below the default
+(Section~S2.2, Fig.~S2); the one-round panel, which the software fixes before any measurement, was not
+redrawn this way, so only its weighting step would feel the error. Performance in new patient-derived lines remains to be measured. Earlier base-model diagnostics included some later test units, and homologous
+sequence can remain after fold exclusion. The AlphaGenome 2 panels hold 20--25 conditions, training-window exposure is unassessed, and the
+service changed its output mid-run by up to 0.046 in a score, with no way to retrieve the earlier
+version (Section~S3.2). The benchmarks cover single substitutions in
 short elements, the endpoint is the rank of signed reporter effects, and absolute Siraj correlations
 remain moderate at $k=8$.
 
@@ -509,7 +536,7 @@ from the \href{https://github.com/kircherlab/MPRA_SaturationMutagenesis}{Kircher
 saturation mutagenesis data are available from Zenodo under CC-BY-NC \citep{siraj2025data} and are not redistributed
 with TrackPilot. The neuron MPRA data are available from ENCODE (ENCSR548AQS, files ENCFF958ZLG and ENCFF752NFF, CC
 BY 4.0) \citep{kosicki2025mpra}. The development/test split, selection rule, test specifications, the AlphaGenome 2
-condition panel, code for regenerating predictions (AlphaGenome and AlphaGenome 2 need the user's own API key), and
+condition panels of all four assays, code for regenerating predictions (AlphaGenome and AlphaGenome 2 need the user's own API key), and
 derived tables are available on \href{https://github.com/ydvislab/TrackPilot}{GitHub}.
 
 \bibliographystyle{abbrvnat}

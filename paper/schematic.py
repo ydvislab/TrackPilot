@@ -32,8 +32,8 @@ def line(xs, ys, color=st.INK, lw=0.6, **kw):
     return dict(kind="line", xs=list(xs), ys=list(ys), color=color, lw=lw, **kw)
 
 
-def arrow(p, q, color=st.INK, lw=0.9, rad=0.0, **kw):
-    return dict(kind="arrow", p=p, q=q, color=color, lw=lw, rad=rad, **kw)
+def arrow(p, q, color=st.INK, lw=0.9, rad=0.0, dash=False, **kw):
+    return dict(kind="arrow", p=p, q=q, color=color, lw=lw, rad=rad, dash=dash, **kw)
 
 
 def text(x, y, runs, size=8, ha="left", color=st.INK, bold=False, rot=0, **kw):
@@ -74,6 +74,7 @@ def draw_mpl(ax, shapes):
         elif k == "arrow":
             ax.add_patch(FancyArrowPatch(s["p"], s["q"], arrowstyle="-|>", mutation_scale=8, lw=s["lw"],
                                          color=s["color"], shrinkA=0, shrinkB=0, zorder=z,
+                                         linestyle=(0, (2.4, 1.6)) if s.get("dash") else "-",
                                          connectionstyle=f"arc3,rad={s['rad']}"))
         elif k == "text":
             ax.text(s["x"], s["y"], mathtext(s["runs"]), ha=s["ha"], va="center" if s["rot"] else "baseline",
@@ -109,13 +110,16 @@ def to_pptx(shapes, path, size, pictures=()):
     def Y(y):                      # figure inches (y up) -> slide EMU (y down)
         return Inches(H - y)
 
-    def style_line(shape, color, lw, head=False):
+    def style_line(shape, color, lw, head=False, dash=False):
         ln = shape.line
         if color is None or lw <= 0:
             ln.fill.background()
             return
         ln.color.rgb = rgb(color)
         ln.width = Pt(lw)
+        if dash:
+            from pptx.enum.dml import MSO_LINE_DASH_STYLE
+            ln.dash_style = MSO_LINE_DASH_STYLE.DASH
         if head:
             el = ln._get_or_add_ln()
             for tag in ("a:headEnd", "a:tailEnd"):
@@ -208,7 +212,7 @@ def to_pptx(shapes, path, size, pictures=()):
                     q.append(ln_.find(qn("a:pt")))
                     geom.remove(ln_)
                 sh.fill.background()
-            style_line(sh, s["color"], s["lw"], head=True)
+            style_line(sh, s["color"], s["lw"], head=True, dash=s.get("dash", False))
             sh.shadow.inherit = False
         elif k == "text":
             add_text(tree, s)

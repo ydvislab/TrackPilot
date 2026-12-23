@@ -1,0 +1,29 @@
+dataset	model	scenario	units	default	trackpilot_k8	best_track	gain_k8
+kircher	AlphaGenome 1	all	11	0.4077	0.4419	0.4743	0.0342
+kircher	AlphaGenome 1	hide_matched	11	0.3017	0.3903	0.4640	0.0886
+kircher	Enformer	all	11	0.3433	0.3748	0.4211	0.0314
+kircher	Enformer	hide_matched	11	0.2200	0.3406	0.4123	0.1206
+kircher	AlphaGenome 2 (observed)	all	11	0.4318	0.4656	0.4809	0.0338
+kircher	AlphaGenome 2 (observed)	hide_matched	11	0.2693	0.3552	0.3974	0.0859
+kircher	AlphaGenome 2 (all)	all	11	0.4405	0.4717	0.4981	0.0312
+kircher	AlphaGenome 2 (all)	hide_matched	11	0.3168	0.3715	0.4188	0.0547
+mouse	AlphaGenome 1	all	5	0.2320	0.2796	0.3399	0.0476
+mouse	AlphaGenome 1	hide_matched	5	0.2460	0.2661	0.3398	0.0200
+mouse	Enformer	all	5	0.1896	0.2456	0.3085	0.0559
+mouse	Enformer	hide_matched	5	0.1925	0.2358	0.3080	0.0432
+mouse	AlphaGenome 2 (observed)	all	5	0.1988	0.2876	0.3263	0.0888
+mouse	AlphaGenome 2 (observed)	hide_matched	5	0.2634	0.2564	0.3174	-0.0070
+mouse	AlphaGenome 2 (all)	all	5	0.2175	0.2837	0.3343	0.0662
+mouse	AlphaGenome 2 (all)	hide_matched	5	0.2718	0.2589	0.3281	-0.0129
+neuron	AlphaGenome 1	all	80	0.0713	0.0673	0.4356	-0.0040
+neuron	AlphaGenome 1	hide_exact	80	0.0556	0.0526	0.4350	-0.0031
+neuron	AlphaGenome 1	hide_matched	80	0.0485	0.0526	0.4335	0.0040
+neuron	Enformer	all	80	0.0704	0.0554	0.4450	-0.0150
+neuron	Enformer	hide_exact	80	0.0505	0.0463	0.4447	-0.0042
+neuron	Enformer	hide_matched	80	0.0538	0.0459	0.4436	-0.0079
+neuron	AlphaGenome 2 (observed)	all	80	0.0688	0.0589	0.3106	-0.0098
+neuron	AlphaGenome 2 (observed)	hide_exact	80	0.0639	0.0585	0.2996	-0.0055
+neuron	AlphaGenome 2 (observed)	hide_matched	80	0.0407	0.0375	0.2636	-0.0032
+neuron	AlphaGenome 2 (all)	all	80	0.0754	0.0624	0.3447	-0.0130
+neuron	AlphaGenome 2 (all)	hide_exact	80	0.0666	0.0573	0.3338	-0.0092
+neuron	AlphaGenome 2 (all)	hide_matched	80	0.0432	0.0415	0.3065	-0.0017

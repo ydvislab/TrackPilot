@@ -2,7 +2,9 @@
 pilot/scripts/run_v3_extra.sh).
 
 Inputs (local only, they hold measured effects): pilot/results/v3_paper/<dataset>.tsv.gz and, where present, the
-further methods of the same runs in pilot/results/v3_extra/<dataset>.tsv.gz (same units, pools and held-out variants)
+further methods of the same runs in pilot/results/v3_extra/<dataset>.tsv.gz (same units, pools and held-out variants).
+A dataset or a method this run does not produce keeps the rows the table already holds (keep_other_datasets), so
+rerunning part of the pipeline changes that part and nothing else.
 Outputs (tracked; Siraj-derived rows under CC-BY-NC 4.0):
   results/v3/by_unit.tsv   mean Spearman correlation per unit (locus or region), scenario, method and k, averaged over
                            repeats and over the cell types or experiments of the unit, with the unit's label-free default
@@ -38,12 +40,40 @@ def wil(x):
     return wilcoxon(x, alternative="greater").pvalue if len(x) >= 2 else np.nan
 
 
+def keep_other_datasets(new, name):
+    """Keep the rows this run did not produce, by dataset and by method.
+
+    The per-element runs of pilot/results/v3_paper and v3_extra are large and were deleted after they had been
+    summarised here, so a rerun sees only what has been scored again. The table is the record of the rest. Rows are
+    therefore replaced per dataset *and method*: a dataset scored again without its further analyses (v3_extra is
+    absent, so no eig, coda, uniform, ... rows) keeps those methods as they stand instead of losing them. What was
+    kept is printed. Delete the table to build it from the runs alone.
+    """
+    path = os.path.join(OUT, name)
+    if not os.path.exists(path):
+        return new
+    old = pd.read_csv(path, sep="\t")
+    cols = list(old.columns)   # keep the column order of the table, so that a rerun changes rows and not layout
+    key = [c for c in ("dataset", "method") if c in old.columns and c in new.columns]
+    old = old[~pd.MultiIndex.from_frame(old[key]).isin(pd.MultiIndex.from_frame(new[key].drop_duplicates()))]
+    if len(old):
+        n = old.groupby("dataset").method.nunique()
+        print(f"{name}: kept {len(old)} rows this run did not produce: "
+              + ", ".join(f"{ds} ({c} method{'s' if c > 1 else ''})" for ds, c in n.items()))
+    out = pd.concat([new, old], ignore_index=True).sort_values("dataset", kind="stable", ignore_index=True)
+    assert set(out.columns) == set(cols), f"{name}: columns differ from the table on disk"
+    return out[cols]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     units, rows = [], []
     for f in sorted(glob.glob(os.path.join(IN, "*.tsv.gz"))):
         d = pd.read_csv(f, sep="\t")
         ds = d.dataset.iloc[0]
+        if "_ag2" in ds or ds.endswith("_onedevice"):
+            continue   # AlphaGenome 2: paper/ag2_results.py and paper/ag2_extension_results.py -> results/ag2;
+            # siraj_enf_onedevice is the Enformer device cross-check of docs/internal/enformer_siraj63_zh.md
         x = os.path.join(EXTRA, os.path.basename(f))
         if os.path.exists(x):
             d = pd.concat([d, pd.read_csv(x, sep="\t")], ignore_index=True)
@@ -68,10 +98,12 @@ def main():
                           f"{key}_better": int((diff > 0).sum()), f"{key}_p": wil(diff)})
             r["harm005"] = int(((g.rho - g.default) < -0.05).sum())
             rows.append(r)
-    pd.concat(units).to_csv(os.path.join(OUT, "by_unit.tsv"), sep="\t", index=False, float_format="%.5f")
-    s = pd.DataFrame(rows)
+    u, s = pd.concat(units), pd.DataFrame(rows)
+    u, s = (keep_other_datasets(x, name) for x, name in [(u, "by_unit.tsv"), (s, "summary.tsv")])
+    u.to_csv(os.path.join(OUT, "by_unit.tsv"), sep="\t", index=False, float_format="%.5f")
     s.to_csv(os.path.join(OUT, "summary.tsv"), sep="\t", index=False, float_format="%.5g")
-    print(f"wrote {OUT}/by_unit.tsv, {OUT}/summary.tsv ({len(s)} rows)")
+    print(f"wrote {OUT}/by_unit.tsv, {OUT}/summary.tsv ({len(s)} rows, "
+          f"{s.dataset.nunique()} datasets: {', '.join(sorted(s.dataset.unique()))})")
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ DEFAULT_NAME = {"all": "matched mean", "hide_exact": "related-cell mean", "hide_
 DATA = {  # dataset: (label, units word)
     "siraj": ("Siraj, 63 loci", "loci"), "kircher": ("Kircher, 11 regions", "regions"),
     "neuron": ("Neurons, 80 regions", "regions"), "mouse": ("Mouse cells, 5 regions", "regions"),
-    "siraj_enf": ("Enformer: Siraj, 20 loci", "loci"), "kircher_enf": ("Enformer: Kircher, 11 regions", "regions"),
+    "siraj_enf": ("Enformer: Siraj, 63 loci", "loci"), "kircher_enf": ("Enformer: Kircher, 11 regions", "regions"),
     "neuron_enf": ("Enformer: neurons, 80 regions", "regions"), "mouse_enf": ("Enformer: mouse cells, 5 regions", "regions"),
     "siraj_fold": ("Held-out-fold checkpoints: Siraj, 63 loci", "loci"),
     "kircher_fold": ("Held-out-fold checkpoints: Kircher, 11 regions", "regions"),
@@ -679,10 +679,187 @@ def table_ag2_k():
         "llrrrrrr", head, out)
 
 
+A2X_DS = [("kircher", "Kircher, 11 regions"), ("mouse", "Mouse cells, 5 regions"), ("neuron", "Neurons, 80 regions")]
+A2X_SCEN = {"kircher": ["all", "hide_matched"], "mouse": ["all", "hide_matched"],
+            "neuron": ["all", "hide_exact", "hide_matched"]}
+
+
+def ag2x_summary():
+    """results/ag2/extension_summary.tsv (paper/ag2_extension_results.py), or None before the extension run."""
+    p = f"{A2R}/extension_summary.tsv"
+    return pd.read_csv(p, sep="\t") if os.path.exists(p) else None
+
+
+def ag2x_row(a2x, ds, tracks, scen, method, k):
+    r = a2x[(a2x.tracks == f"{ds}/{tracks}") & (a2x.scenario == scen) & (a2x.method == method) & (a2x.k == k)]
+    return None if r.empty else r.iloc[0]
+
+
+def ag2x_tracks(ds=None):
+    t = pd.read_csv(f"{A2R}/extension_tracks.tsv", sep="\t")
+    return t if ds is None else t[t.dataset == ds]
+
+
+def ag2x_n(ds):
+    t = ag2x_tracks(ds)
+    return {"observed": int(t[t.imputation_mode == "observed"].tracks.sum()), "all": int(t.tracks.sum())}
+
+
+def table_ag2x_panel():
+    """The condition panel of each of the three datasets (docs/internal/ag2_conditions_<ds>.tsv)."""
+    roles = [("matched", "Matched"), ("related", "Related"), ("other", "Other, drawn at random")]
+    body = []
+    for ds, label in A2X_DS:
+        panel = pd.read_csv(f"docs/internal/ag2_conditions_{ds}.tsv", sep="\t")
+        t = ag2x_tracks(ds)
+        body += heading(6, f"{label}: {len(panel)} conditions", not body)
+        for role, rlabel in roles:
+            g, names = t[t.role == role], panel[panel.role == role].biosample_name
+            if not len(names):
+                continue
+            obs = g[g.imputation_mode == "observed"].groupby("output_type").tracks.sum()
+            body.append(f"{rlabel} & " + "; ".join(tex(n) for n in names) + " & "
+                        + " & ".join(str(int(obs.get(o, 0))) for o in A2_OUT)
+                        + f" & {int(g[g.imputation_mode != 'observed'].tracks.sum())} \\\\")
+        obs = t[t.imputation_mode == "observed"].groupby("output_type").tracks.sum()
+        body.append(r"\quad All & & " + " & ".join(str(int(obs.get(o, 0))) for o in A2_OUT)
+                    + f" & {int(t[t.imputation_mode != 'observed'].tracks.sum())} \\\\")
+    head = (r" & & \multicolumn{3}{c}{Observed tracks} & \\ \cmidrule(lr){3-5}"
+            r" Role & Conditions (biosample) & CAGE & DNase & ATAC & Imputed")
+    return float_table(
+        "tab:ag2xpanel",
+        r"AlphaGenome 2 condition panels of the Kircher, mouse-cell and neuron test units, chosen from metadata by the"
+        r" rule fixed before scoring (Section~S3.2), and their candidate tracks.",
+        r"One panel per dataset, each with its own matched conditions; the related list is defined for the neurons"
+        r" only, as with AlphaGenome. Observed tracks are the candidates of the primary analysis; imputed tracks were"
+        r" added only in the secondary analysis. Sources:"
+        r" \texttt{docs/internal/ag2\_conditions\_\{kircher,mouse,neuron\}.tsv},"
+        r" \texttt{results/ag2/extension\_tracks.tsv}.",
+        r"P{2.6cm}Lrrrr", head, body, x=True)
+
+
+def table_ag2x_tests():
+    """B1 and the mixed-set comparison (results/ag2/extension_decision.txt)."""
+    pat = re.compile(r"^(B1[\w-]*) neurons, unprofiled, k=(\d+): TrackPilot - default = ([+-]\d\.\d+), one-sided 95% "
+                     r"lower bound ([+-]\d\.\d+).*?, (\d+)/(\d+) regions better -> (HOLDS|FAILS)")
+    body, blocks = [], re.split(r"^== ", open(f"{A2R}/extension_decision.txt").read(), flags=re.M)[1:]
+    for blk in blocks:
+        name = ("Observed tracks (primary; the decision)" if blk.startswith("PRIMARY") else
+                "All tracks, imputed ones included (secondary)" if blk.startswith("SECONDARY") else
+                "Mixed set, " + ("observed tracks" if "observed tracks" in blk.splitlines()[0] else "all tracks")
+                + " (descriptive)")
+        body += heading(5, name, not body)
+        for line in blk.splitlines():
+            m = pat.match(line)
+            if m:
+                test, k, mean, lb, better, units, res = m.groups()
+                body.append(f"{'B1' if test == 'B1' else 'B1 style'} & unprofiled, $k={k}$ & {f(float(mean))} & "
+                            f"{f(float(lb))} & {better}/{units} & {res.lower()} \\\\")
+            elif line.startswith("DECISION"):
+                body += [r"\cmidrule(l){2-6}", r" & \multicolumn{5}{@{}l}{Decision: "
+                         + ("V4 holds on AlphaGenome 2" if "HOLDS" in line else "not supported") + r"} \\"]
+    return float_table(
+        "tab:ag2xtests",
+        r"Test B1 of the frozen method with AlphaGenome 2 on the 80 neuron test regions, specified before any"
+        r" prediction of these datasets (20 repeats).",
+        r"B1 repeats V4 of the main text: the one-sided 95\% bootstrap lower bound (LB) of the mean difference over"
+        r" regions must exceed the non-inferiority margin $-0.02$. Kircher and the mouse cells carry no test, as with"
+        r" AlphaGenome. The mixed set puts back the 334 neuron parts scored before the API output changed"
+        r" (Section~S3.2, Table~\ref{tab:ag2xapi}); it is descriptive. Source:"
+        r" \texttt{results/ag2/extension\_decision.txt}.",
+        r"llrrll", r"Test & Comparison & Mean & LB & Better & Result", body, x=True)
+
+
+def table_ag2x_models():
+    """The three models on the units AlphaGenome 2 scored (results/ag2/three_models.tsv)."""
+    v = pd.read_csv(f"{A2R}/three_models.tsv", sep="\t")
+    body = []
+    for ds, label in A2X_DS:
+        n = ag2x_n(ds)
+        body += heading(6, label, not body)
+        for model in ["AlphaGenome 1", "Enformer", "AlphaGenome 2 (observed)", "AlphaGenome 2 (all)"]:
+            name = {"AlphaGenome 1": "AlphaGenome", "Enformer": "Enformer",
+                    "AlphaGenome 2 (observed)": f"AlphaGenome 2, {n['observed']} observed tracks",
+                    "AlphaGenome 2 (all)": f"AlphaGenome 2, all {n['all']} tracks"}[model]
+            for i, scen in enumerate(A2X_SCEN[ds]):
+                r = v[(v.dataset == ds) & (v.model == model) & (v.scenario == scen)]
+                if r.empty:
+                    continue
+                r = r.iloc[0]
+                body.append(f"{name if i == 0 else ''} & {SCEN[scen]} & {f(r.default, sign=False)} & "
+                            f"{f(r.trackpilot_k8, sign=False)} & {f(r.gain_k8)} & {f(r.best_track, sign=False)} \\\\")
+    return float_table(
+        "tab:ag2xmodels",
+        r"The Kircher, mouse-cell and neuron test units with AlphaGenome, Enformer and AlphaGenome 2; mean Spearman"
+        r" $\rho$ over units, 20 repeats.",
+        r"The same units, splits and repeats for every model. AlphaGenome: all CAGE, DNase and ATAC tracks of human"
+        r" biosamples (1,018); Enformer: 1,322 such tracks; AlphaGenome 2: the panels of"
+        r" Table~\ref{tab:ag2xpanel}. Gain: \tp{} minus the default. Best track: the single track chosen with all"
+        r" held-out labels, a reference no method can use. Descriptive: the candidate tracks differ in number and"
+        r" kind. Sources: \texttt{results/v3/by\_unit.tsv}, \texttt{results/ag2/three\_models.tsv}.",
+        r"llrrrr", r"Model & Scenario & Default & \tp{}, $k=8$ & Gain & Best track", body)
+
+
+def table_ag2x_k():
+    """Accuracy against k on the three datasets, both track sets (results/ag2/extension_summary.tsv)."""
+    a2x = ag2x_summary()
+    ks = [1, 2, 4, 8, 16]
+    head = (r" & & \multicolumn{4}{c}{Mean Spearman $\rho$} & & \\" "\n" r"\cmidrule(lr){3-6}" "\n"
+            r"Scenario & $k$ & Default & \tp{} & Random & Largest effects & $\Delta$ (95\% interval) & Best track")
+    out = []
+    for ds, label in A2X_DS:
+        n = ag2x_n(ds)
+        for tr in ["observed", "all"]:
+            out += heading(8, f"{label}: {n[tr]} observed tracks (primary)" if tr == "observed" else
+                           f"{label}: all {n[tr]} tracks, imputed ones included (secondary)", not out)
+            for i, scen in enumerate(A2X_SCEN[ds]):
+                if i:
+                    out.append(BLOCK)
+                best = ag2x_row(a2x, ds, tr, scen, "best_track", 0)
+                for k in ks:
+                    p = ag2x_row(a2x, ds, tr, scen, "pilot", k)
+                    if p is None:
+                        continue
+                    cells = [f(p.default, sign=False), f(p.rho, sign=False)]
+                    for m in ["random", "topeffect"]:
+                        r = ag2x_row(a2x, ds, tr, scen, m, k)
+                        cells.append(f(r.rho, sign=False) if r is not None else "--")
+                    cells += [ci(p.vs_default, p.lo, p.hi),
+                              f(best.rho, sign=False) if k == ks[0] and best is not None else ""]
+                    out.append(f"{SCEN[scen] if k == ks[0] else ''} & {k} & " + " & ".join(cells) + r" \\")
+    return long_table(
+        "tab:ag2xk", r"Accuracy against the number of measured variants $k$ with AlphaGenome 2 on the Kircher,"
+        r" mouse-cell and neuron test units (20 repeats; mean over units).",
+        r"Columns as in Table~\ref{tab:ag2k}. Source: \texttt{results/ag2/extension\_summary.tsv}.",
+        "llrrrrrr", head, out)
+
+
+def table_ag2x_api():
+    """The neuron parts scored before and after the API output changed (results/ag2/neuron_api_change.tsv)."""
+    t = pd.read_csv(f"{A2R}/neuron_api_change.tsv", sep="\t")
+    body = [f"{tex(r.region)} & {int(r.parts)} & {r.written_first[5:16]} & {r.max_abs_diff:.4f} & "
+            f"{r.mean_abs_diff:.5f} & {r.min_pearson:.5f} & {r.min_track_spearman:.4f} \\\\" for r in t.itertuples()]
+    body += [r"\midrule", f"All & {int(t.parts.sum())} & & {t.max_abs_diff.max():.4f} & {t.mean_abs_diff.mean():.5f} & "
+             f"{t.min_pearson.min():.5f} & {t.min_track_spearman.min():.4f} \\\\"]
+    return float_table(
+        "tab:ag2xapi",
+        r"The neuron requests repeated after the AlphaGenome 2 service changed its output: the 334 parts written"
+        r" before the change against their rescored versions (Section~S3.2).",
+        r"One row per region. Part: one region and condition, 544--1,936 scores. Written: local time of the first"
+        r" part of the region, 2026. The last three columns compare the two versions over the scores of the region"
+        r" (Pearson and the smallest per-track Spearman correlation). KOSR028--030 were written after the change and"
+        r" are identical. The paper's results use the rescored version throughout. Source:"
+        r" \texttt{results/ag2/neuron\_api\_change.tsv}.",
+        r"lllrrrr",
+        r"Region & Parts & Written & Max $|$diff$|$ & Mean $|$diff$|$ & Pearson & Min track $\rho$", body)
+
+
 def supp_ag2():
     if ag2_summary() is None:
         return
     parts = [table_ag2_panel(), table_ag2_tests(), table_ag2_models(), table_ag2_k()]
+    if ag2x_summary() is not None:
+        parts += [table_ag2x_panel(), table_ag2x_tests(), table_ag2x_models(), table_ag2x_k(), table_ag2x_api()]
     open("paper/supp_ag2.tex", "w", encoding="utf8").write("\n\n".join(parts) + "\n")
 
 

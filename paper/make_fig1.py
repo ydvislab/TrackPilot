@@ -21,8 +21,8 @@ from figstyle import plt  # noqa: E402
 
 E = "IRF4"
 TABLE = "results/a1/figdata/fig1_irf4_track_rho.tsv"
-W, H = st.TEXT_W, 2.50   # inches
-TITLE_Y = 2.38            # baseline of the panel titles, inches
+W, H = st.TEXT_W, 2.78   # inches (the taller panel b carries both ways of running the panel)
+TITLE_Y = 2.66            # baseline of the panel titles, inches
 
 
 def extract():
@@ -77,7 +77,7 @@ def problem(fig, table):
     print(tr.groupby("output_type").rho.agg(["size", "median", "min", "max"]).round(3).to_string())
 
     rows = tr.groupby("output_type").rho.median().sort_values(ascending=False).index.tolist()
-    ax = axes_in(fig, 0.50, 0.40, 2.16, 1.80)
+    ax = axes_in(fig, 0.50, 0.40, 2.16, 2.08)
     rng = np.random.default_rng(0)    # vertical jitter within a row only; x is each track's value
     for r, otype in enumerate(rows):
         g = tr[tr.output_type == otype]
@@ -179,7 +179,7 @@ def schematic_shapes():
     x1, x2, xy, x3, xh = 3.16, 4.29, 5.29, 5.44, 6.57   # left edges: matrices, measured column, predictions
     S.append(sc.text(x0, TITLE_Y, "(b)", bold=True, z=6, group="title"))
     S.append(sc.text(x0 + 0.22, TITLE_Y, "TrackPilot", z=6, group="title"))
-    S.append(sc.rect(4.20, 0.63, 2.06, 1.57, fill="#fdf0e8", radius=0.06, z=-5))
+    S.append(sc.rect(4.20, 0.63, 2.06, 1.89, fill="#fdf0e8", radius=0.06, z=-5))
     prior_cols = [grey_bar] * nc + [st.MATCHED]
 
     # 1: prior from metadata
@@ -209,9 +209,16 @@ def schematic_shapes():
     S.append(sc.arrow((x1 + mw + 0.05, yrow), (x2 - 0.05, yrow), z=5, group="flow"))
     S.append(sc.arrow((x2 + mw + 0.03, yrow), (xy - 0.03, yrow), st.TP, z=5, group="flow"))
     S.append(sc.arrow((x3 + mw + 0.05, yrow), (xh - 0.05, yrow), z=5, group="flow"))
-    S.append(sc.arrow((x3 + mw / 2, base + 0.34), (x2 + mw / 2, base + 0.34), st.TP, rad=0.20, z=5, group="loop"))
-    S.append(sc.text((x2 + x3 + mw) / 2, base + 0.50, [("repeat ", False), ("k", True), (" times", False)],
-                     ha="center", z=6, group="loop"))
+    # the two ways of ordering the measurements, told apart by what each loop encloses: the dashed loop turns
+    # inside step 2, so all k variants are chosen before anything is measured; the solid one passes through
+    # step 3, so each choice follows the measurement of the one before it
+    S.append(sc.arrow((x2 + mw - 0.02, base + 0.33), (x2 + 0.02, base + 0.33), st.TP, rad=0.40, dash=True, z=5,
+                      group="one round"))
+    S.append(sc.text(x2 + mw / 2, base + 0.55, "one round", ha="center", z=6, group="one round"))
+    S.append(sc.arrow((x3 + mw / 2, base + 0.70), (x2 + mw / 2, base + 0.70), st.TP, rad=0.18, z=5,
+                      group="sequential"))
+    S.append(sc.text((x2 + x3 + mw) / 2, base + 0.86, [("k", True), (" rounds", False)], ha="center", z=6,
+                     group="sequential"))
     command(x1, x2 + mw, "trackpilot suggest")
     command(x3, xh + 0.17, "trackpilot predict")
     return S
