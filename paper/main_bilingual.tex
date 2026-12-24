@@ -314,9 +314,12 @@ the posterior average scored here, and \texttt{prediction\_checked}, which falls
 when a permutation check finds no signal in the labels (Section~S2.1). On one core and one thread, for a
 locus of 600 substitutions and 1,018 tracks, reading the scores took 1.41\,s and preparing the model
 0.20\,s, once per element; choosing the eight variants then took 35\,ms and the fit with the posterior
-prediction 3\,ms (Section~S2.1).
+prediction 3\,ms (Section~S2.1). \texttt{trackpilot ask} turns one request, in Chinese or English, into one of
+these commands with rules in the package and no language service: it can name only files and options that exist,
+asks for whichever piece the request leaves out instead of guessing, and prints the command without running it
+unless \texttt{-{}-run} is given (Section~S5).
 
-{\zhon Python 命令行工具读取预先算好的分数和轨道元数据。\texttt{trackpilot suggest} 返回一个有序的单轮面板（默认 $k=8$）；\texttt{trackpilot predict} 返回 \texttt{prediction}（本文评估的后验平均）和 \texttt{prediction\_checked}（当置换检验在标签中找不到信号时退回默认预测；补充第 S2.1 节）。在单核单线程下，对一个含 600 个替换的位点和 1,018 条轨道，读取分数耗时 1.41\,秒、模型准备 0.20\,秒，两者每个元件只做一次；此后选出 8 个变异耗时 35\,毫秒，拟合与后验预测 3\,毫秒（补充第 S2.1 节）。\par}
+{\zhon Python 命令行工具读取预先算好的分数和轨道元数据。\texttt{trackpilot suggest} 返回一个有序的单轮面板（默认 $k=8$）；\texttt{trackpilot predict} 返回 \texttt{prediction}（本文评估的后验平均）和 \texttt{prediction\_checked}（当置换检验在标签中找不到信号时退回默认预测；补充第 S2.1 节）。在单核单线程下，对一个含 600 个替换的位点和 1,018 条轨道，读取分数耗时 1.41\,秒、模型准备 0.20\,秒，两者每个元件只做一次；此后选出 8 个变异耗时 35\,毫秒，拟合与后验预测 3\,毫秒（补充第 S2.1 节）。\texttt{trackpilot ask} 把一句中文或英文的请求转成上述命令之一，解析由软件包内的规则完成，不使用语言服务：它只能点名真实存在的文件和选项，请求中缺少的部分由它反问而不是猜测，并且只打印命令、不执行，除非给出 \texttt{-{}-run}（补充第 S5 节）。\par}
 \bipar
 
 \subsection{Assays and prediction tracks\texorpdfstring{\ \ {\normalfont\mdseries\color{zhtext}实验数据与预测轨道}}{ 实验数据与预测轨道}}

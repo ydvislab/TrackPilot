@@ -288,10 +288,40 @@ B1 仍然成立（表~\ref{tab:ag2xtests}）。
 扩展：\texttt{pilot/scripts/alphagenome2\_extend.py}、在 \texttt{kircher\_ag2}、\texttt{mouse\_ag2}、
 \texttt{neuron\_ag2} 及其 \texttt{\_all} 版本上运行 \texttt{v3\_paper.py run}、
 \texttt{pilot/scripts/ag2\_neuron\_mixed.py} 和 \texttt{paper/ag2\_extension\_results.py}；表格与插图：
-\texttt{paper/make\_supplement.py} 和 \texttt{paper/make\_all\_figures.sh}；S5 节的轨道计数：
+\texttt{paper/make\_supplement.py} 和 \texttt{paper/make\_all\_figures.sh}；S6 节的轨道计数：
 \texttt{paper/track\_rules.py}（\texttt{results/v3/track\_rules.tsv}）。\par}
 
-\section*{S5 匹配轨道与相关轨道}
+\section*{S5 自然语言交互}
+
+\texttt{trackpilot ask "..."} 把一句中文或英文的请求，转成读取数据表的三条命令之一：\texttt{validate}、
+\texttt{suggest} 或 \texttt{predict}。用 AlphaGenome 给区域打分和离线演示不在其范围内，会被明确拒绝。
+无论是否配置了语言服务，以下三条都成立。
+
+\textbf{默认使用软件包内的规则。}请求由 \texttt{src/trackpilot/intent.py} 中的规则解析，这些规则不打开任何文件、
+不运行任何东西；不联系任何服务，离线即可使用。除上述三条命令外，规则还能识别目标未说明的分析、关于某个选项的提问、
+关于已有报告中某一列的提问，以及询问本工具能做什么；其余一律拒绝，而不是去猜。
+
+\textbf{不作猜测。}\texttt{ask} 只通过 argparse 解析器的选项列表（\texttt{operations.py}）了解这些命令，
+因此它没有自己的选项、类型或默认值，也只能点名真实存在的文件。当请求没有写出某个文件、标签列或分析目标，
+或者当目录中有多个文件都可能充当同一个角色时，它只就这一项反问，一个都不挑。
+
+\textbf{不作执行。}\texttt{ask} 打印它将要运行的命令、它找到的输入，以及每一个参数（请求中写明的和默认的），然后停下。
+\texttt{-{}-run} 调用所打印命令本身调用的那个函数，参数由 argparse 从同一份 \texttt{argv} 解析，因此两者做的是同一件事；
+\texttt{-{}-preview} 只打印命令。关于报告的提问，由该报告及其运行记录来回答：对于 \texttt{prediction\_checked}，
+答案会指出适用性检查走的是哪一支，并给出该次运行的 $P$ 值、阈值和已测变异数。
+
+\textbf{可选的语言服务。}\texttt{ask -{}-llm} 让一个服务去读规则读不懂的请求。任何使用 OpenAI 兼容
+chat-completions 协议的服务都可以，托管的或用户自己机器上的皆可；请求只用标准库，因此安装不增加任何依赖。
+发送的内容是：把其中每个文件名和文件夹名替换为别名（\texttt{FILE1}、\texttt{FOLDER1}、\dots）之后的句子，
+以及各选项的定义；数据表、测量值、报告和真实路径都留在用户的机器上。服务以 JSON 作答，并要通过与规则相同的检查，
+因此它同样只能点名真实存在的命令、选项和文件，而且它不运行任何东西；用户读到的每一条消息都由软件包按请求的语言写出。
+配置文件保存服务地址、模型名、超时时间，以及存放密钥的环境变量的\emph{名字}，而不是密钥本身；密钥只放在授权请求头中发送，
+从不打印，也不写入运行记录或报告；\texttt{ALPHAGENOME\_API\_KEY} 不允许用作该变量，使语言服务与打分服务相互隔离。
+当服务连接不上、拒绝密钥、超时或返回无法使用的内容时，不运行任何东西：\texttt{ask} 说明原因，并给出规则对该请求的理解。
+\texttt{docs/ask\_llm.md} 给出按实际发送格式呈现的提示词；\texttt{tests/test\_intent.py} 和
+\texttt{tests/test\_llm.py}（后者针对一个模拟服务）覆盖这两条路径。
+
+\section*{S6 匹配轨道与相关轨道}
 
 正文中的各种情景，由屏蔽之前施加于每一条轨道的两条元数据规则定义（表~S23）。匹配轨道，或在被测细胞没有精确对应时的代理
 轨道，是指生物样本名或轨道名中含有被测细胞关键词之一的那些轨道。相关轨道只为 Siraj 和神经元定义，是指生物样本名恰好等于

@@ -433,9 +433,49 @@ extension of Section~S3.2: \texttt{pilot/scripts/alphagenome2\_extend.py}, \text
 \texttt{kircher\_ag2}, \texttt{mouse\_ag2}, \texttt{neuron\_ag2} and their \texttt{\_all} versions,
 \texttt{pilot/scripts/ag2\_neuron\_mixed.py} and \texttt{paper/ag2\_extension\_results.py}; tables and
 figures: \texttt{paper/make\_supplement.py} and \texttt{paper/make\_all\_figures.sh}; the track counts of
-Section~S5: \texttt{paper/track\_rules.py} (\texttt{results/v3/track\_rules.tsv}).\par}
+Section~S6: \texttt{paper/track\_rules.py} (\texttt{results/v3/track\_rules.tsv}).\par}
 
-\section*{S5 Matched and related tracks}
+\section*{S5 Natural-language interface}
+
+\texttt{trackpilot ask "..."} turns one request, written in Chinese or English, into one of the three commands
+that read the tables: \texttt{validate}, \texttt{suggest} or \texttt{predict}. Scoring regions with AlphaGenome
+and the offline demo are outside it and are refused by name. Three properties hold whether or not a language
+service is configured.
+
+\textbf{Rules in the package, by default.} The request is read by rules in
+\texttt{src/trackpilot/intent.py}, which open no file and run nothing; no service is contacted and the command
+works offline. Besides the three commands, the rules recognise an analysis whose goal the request does not state,
+a question about an option, a question about a column of an existing report, and a request to say what the tool
+can do; anything else is refused rather than guessed at.
+
+\textbf{Nothing is guessed.} \texttt{ask} knows the commands only through the options of the argparse parser
+(\texttt{operations.py}), so it has no option, type or default of its own, and it can name only files that exist.
+When the request leaves out a file, the label column or the goal of the analysis, or when several files in the
+folder could fill one role, it asks for that piece and chooses none.
+
+\textbf{Nothing is run.} \texttt{ask} prints the command it would run, the inputs it found and every argument,
+stated or default, and stops. \texttt{-{}-run} runs it by calling the function the printed command itself calls,
+with the arguments argparse parses from the same \texttt{argv}, so the two do the same thing; \texttt{-{}-preview}
+prints the command alone. A question about a report is answered from that report and its run record: for
+\texttt{prediction\_checked} the answer names the branch the applicability check took, with the $P$ value,
+the threshold and the number of measured variants of that run.
+
+\textbf{An optional language service.} \texttt{ask -{}-llm} lets a service read requests the rules do not
+understand. Any service with the OpenAI-compatible chat-completions protocol works, hosted or on the user's own
+computer, and requests use the standard library, so the install gains no dependency. Sent are the sentence, with
+every file and folder name replaced by an alias (\texttt{FILE1}, \texttt{FOLDER1}, \dots), and the definitions of
+the options; tables, measured values, reports and real paths stay on the user's computer. The service answers with
+JSON, which passes the same checks as the rules, so it too can name only commands, options and files that exist,
+and it runs nothing; every message the user reads is written by the package, in the language of the request. The
+configuration holds the address, the model, the timeout and the \emph{name} of the environment variable that holds
+the key, never the key, which is sent only in the authorization header and is never printed or written to a run
+record or report; \texttt{ALPHAGENOME\_API\_KEY} is refused as that variable, so the language service and the
+scoring service stay apart. When the service cannot be reached, refuses the key, times out or answers with
+something unusable, nothing is run: \texttt{ask} says why and shows what the rules make of the request.
+\texttt{docs/ask\_llm.md} gives the prompt as it is sent; \texttt{tests/test\_intent.py} and
+\texttt{tests/test\_llm.py}, the latter against a mock service, cover the two paths.
+
+\section*{S6 Matched and related tracks}
 
 The scenarios of the main text are defined by two metadata rules applied to every track before masking
 (Table~S23). Matched tracks, or proxy tracks where the assayed cells have no exact match, are those whose biosample
